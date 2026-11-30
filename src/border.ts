@@ -62,12 +62,18 @@ function stamp(mask: Float32Array, win: BorderWin, L: BorderLayer, w: number, h:
   if (lw <= 0 || lh <= 0) return;
   const cx = (hx0 + hx1) / 2, cy = (hy0 + hy1) / 2, hw = (hx1 - hx0) / 2, hh = (hy1 - hy0) / 2;
   const r = Math.min(Math.max(0, win.r) * scale, hw, hh);
-  const bx = hw - r, by = hh - r;
+  // 볼록한 변: 변이 타원 호. 가운데에서 상자 끝까지, 모서리에서 cv(ch)만큼 안쪽
+  const cv = Math.min(Math.max(0, win.cv || 0) * scale, hw - r), ch = Math.min(Math.max(0, win.ch || 0) * scale, hh - r);
+  const arc = (d: number, half: number, c: number) => { const t = d / half; return c * (1 - Math.sqrt(Math.max(0, 1 - t * t))); };
+  const colIn = new Float32Array(lw);
+  for (let i = 0; i < lw; i++) colIn[i] = ch ? arc(lx0 + i + 0.5 - cx, hw, ch) : 0;
   const loc = new Float32Array(lw * lh);
   let k = 0;
   for (let j = 0; j < lh; j++) {
-    const qy = Math.abs(ly0 + j + 0.5 - cy) - by;
+    const dy = ly0 + j + 0.5 - cy;
+    const bx = hw - r - (cv ? arc(dy, hh, cv) : 0);
     for (let i = 0; i < lw; i++, k++) {
+      const qy = Math.abs(dy) - (hh - r - colIn[i]);
       const qx = Math.abs(lx0 + i + 0.5 - cx) - bx;
       const ox = qx > 0 ? qx : 0, oy = qy > 0 ? qy : 0;
       const d = Math.sqrt(ox * ox + oy * oy) + Math.min(Math.max(qx, qy), 0) - r + off;

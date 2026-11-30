@@ -150,6 +150,7 @@ export function BorderEditor({ id }: { id: string }) {
         </div>
         <div class="row wrap" style="gap:6px;margin-top:8px">
           <button class="btn sm-btn" onClick={() => { upL((l) => { const w = Math.round(B.W / 3), h = Math.round(B.H / 3); l.wins.push({ t: 'hole', x: Math.round((B.W - w) / 2), y: Math.round((B.H - h) / 2), w, h, b: W0?.b ?? 0, f: W0?.f ?? 120, r: W0?.r ?? 0 }); }); setWinIdx(L.wins.length); }}>+ 창</button>
+          <button class="btn sm-btn" onClick={() => { upL((l) => { const w = Math.round(B.W * 0.8), h = Math.round(B.H * 0.8); l.wins.push({ t: 'hole', x: Math.round((B.W - w) / 2), y: Math.round((B.H - h) / 2), w, h, b: 0, f: W0?.f ?? 120, r: Math.round(h * 0.03), cv: Math.round(w * 0.09) }); }); setWinIdx(L.wins.length); }}>+ 볼록 옆면 창</button>
           <button class="btn sm-btn" onClick={() => { upL((l) => { const w = Math.round(B.W / 5); l.wins.push({ t: 'block', x: Math.round((B.W - w) / 2), y: 0, w, h: B.H, b: 0, f: Math.round(w / 2), r: 0 }); l.edgeOpen = true; }); setWinIdx(L.wins.length); }}>+ 세로 띠 (가리기)</button>
           <button class="btn sm-btn" onClick={() => { upL((l) => { const h = Math.round(B.H / 5); l.wins.push({ t: 'block', x: 0, y: Math.round((B.H - h) / 2), w: B.W, h, b: 0, f: Math.round(h / 2), r: 0 }); l.edgeOpen = true; }); setWinIdx(L.wins.length); }}>+ 가로 띠 (가리기)</button>
           {W0 && <button class="btn sm-btn" onClick={() => { upL((l) => { const c = { ...l.wins[wi], x: l.wins[wi].x + 40, y: l.wins[wi].y + 40 }; l.wins.push(c); }); setWinIdx(L.wins.length); }}>복제</button>}
@@ -176,6 +177,8 @@ export function BorderEditor({ id }: { id: string }) {
           {W0.t === 'hole' && <Slider label="보더 두께" value={W0.b} min={0} max={600} step={1} def={0} fmt={(v) => v + 'px'} unit="px" inputMax={LIM} onChange={(v) => upW((w) => { w.b = v; })} />}
           <Slider label="페더" value={W0.f} min={0} max={600} step={1} def={120} fmt={(v) => v + 'px'} unit="px" inputMax={LIM} onChange={(v) => upW((w) => { w.f = v; })} />
           <Slider label="모서리 라운드" value={W0.r} min={0} max={400} step={1} def={0} fmt={(v) => v + 'px'} unit="px" inputMax={LIM} onChange={(v) => upW((w) => { w.r = v; })} />
+          <Slider label="옆면 볼록 (좌우 곡선)" value={W0.cv || 0} min={0} max={Math.max(1, Math.round(W0.w / 2))} step={1} def={0} fmt={(v) => v + 'px'} unit="px" inputMax={LIM} onChange={(v) => upW((w) => { w.cv = v; })} />
+          <Slider label="위아래 볼록 (상하 곡선)" value={W0.ch || 0} min={0} max={Math.max(1, Math.round(W0.h / 2))} step={1} def={0} fmt={(v) => v + 'px'} unit="px" inputMax={LIM} onChange={(v) => upW((w) => { w.ch = v; })} />
         </div>}
 
         <div class="lbl" style="margin:16px 0 6px">페더 방식</div>
@@ -299,7 +302,8 @@ function BorderStage({ B, L, wi, only, boxes, snap, guide, onSelectWin, onChange
         {guide && <img class="map-overlay" src={guide.url} alt="" style={{ width: '100%', height: '100%', opacity: guide.op }} />}
         {boxes && L.wins.map((w, i) => (
           <div key={i} class={'bwin' + (i === wi ? ' sel' : '') + (w.t === 'block' ? ' block' : '')}
-            style={{ left: pct(w.x, B.W), top: pct(w.y, B.H), width: pct(w.w, B.W), height: pct(w.h, B.H) }}
+            style={{ left: pct(w.x, B.W), top: pct(w.y, B.H), width: pct(w.w, B.W), height: pct(w.h, B.H),
+              ...(w.cv || w.ch ? { borderRadius: `${w.cv ? pct(w.cv, w.w) : pct(Math.max(w.r, 0), w.w)} / ${w.ch ? pct(w.ch, w.h) : w.cv ? '50%' : pct(w.r, w.h)}` } : {}) }}
             onPointerDown={(e) => down(e as any, i, 'move')}>
             {w.t !== 'block' && w.b > 0 && w.w > 2 * w.b && w.h > 2 * w.b && (
               <div class="bhole" style={{ left: pct(w.b, w.w), right: pct(w.b, w.w), top: pct(w.b, w.h), bottom: pct(w.b, w.h) }} />

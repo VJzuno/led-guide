@@ -120,7 +120,8 @@ export interface Led {
 /* ---------- 보더 (프로젝트 안) ----------
  * 보더 묶음(BorderSet) = 캔버스 하나 + 레이어 여러 장. 레이어 하나가 보더 PNG 한 장.
  * 레이어 안의 창: hole = 영상이 보이는 창, block = 그 영역만 가림 */
-export interface BorderWin { t: 'hole' | 'block'; x: number; y: number; w: number; h: number; b: number; f: number; r: number }
+/** cv = 왼쪽·오른쪽 변을 바깥으로 볼록하게 (모서리가 안쪽으로 들어가는 양, px), ch = 위·아래 변을 볼록하게 */
+export interface BorderWin { t: 'hole' | 'block'; x: number; y: number; w: number; h: number; b: number; f: number; r: number; cv?: number; ch?: number }
 export interface BorderLayer {
   id: string;
   name: string;
