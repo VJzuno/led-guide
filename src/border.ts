@@ -148,10 +148,11 @@ export const toPng = (c: HTMLCanvasElement) =>
   new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('PNG 생성 실패 — 캔버스가 너무 큽니다'))), 'image/png'));
 
 const safe = (s: string) => (s || 'border').trim().replace(/[\\/:*?"<>|\s]+/g, '_').replace(/_+/g, '_').slice(0, 40);
-export function layerFileName(S: BorderSet, L: BorderLayer, i: number) {
-  return `${safe(S.name)}_${String(i + 1).padStart(2, '0')}_${safe(L.name)}_${S.W}x${S.H}${L.mode === 'matte' ? '_matte' : ''}.png`;
+/** 내보내기 파일 이름: 프로젝트명_레이어이름.png (해상도·번호 없이) */
+export function layerFileName(projectName: string, L: BorderLayer) {
+  return `${safe(projectName)}_${safe(L.name)}${L.mode === 'matte' ? '_matte' : ''}.png`;
 }
-export const mergedFileName = (S: BorderSet) => `${safe(S.name)}_MERGED_${S.W}x${S.H}.png`;
+export const mergedFileName = (projectName: string, S: BorderSet) => `${safe(projectName)}_${safe(S.name.replace(projectName + '_', '')) || 'Border'}_MERGED.png`;
 
 export function newLayer(id: string, name: string, W: number, H: number): BorderLayer {
   const w = Math.round(W * 0.75), h = Math.round(H * 0.75);

@@ -29,8 +29,8 @@ export const MOTION = {
   pngTime: 0.9,       // PNG 정지 프레임 시점
 };
 
-const F_TITLE = 'Anton, "IBM Plex Sans KR", sans-serif';
-const F_MONO = '"JetBrains Mono", "IBM Plex Sans KR", monospace';
+const F_TITLE = '"ZunoTitle", Pretendard, sans-serif';
+const F_MONO = 'Pretendard, sans-serif';
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const fmt = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
@@ -580,10 +580,10 @@ function fitText(ctx: CanvasRenderingContext2D, t: string, x: number, y: number,
 export async function loadGuideFonts() {
   try {
     await Promise.all([
-      document.fonts.load('40px Anton', 'ABC'),
-      document.fonts.load('500 20px "JetBrains Mono"', '0123'),
-      document.fonts.load('400 20px "IBM Plex Sans KR"', '가A'),
-      document.fonts.load('600 20px "IBM Plex Sans KR"', '가A'),
+      document.fonts.load('40px ZunoTitle', 'ABC가'),
+      document.fonts.load('500 20px Pretendard', '0123가A'),
+      document.fonts.load('400 20px Pretendard', '가A'),
+      document.fonts.load('600 20px Pretendard', '가A'),
       loadLogo(),
     ]);
   } catch { /* ignore */ }

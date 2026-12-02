@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { useStore, getBorder, getProject, updateBorder, uid, ask, toast, showSize, showOf, syncShowBorders } from '../store';
+import { useStore, getBorder, getProject, updateBorder, uid, ask, toast, showSize, showOf, syncShowBorders, ledsOfShow } from '../store';
 import { renderLayer, renderMerged, toPng, layerFileName, mergedFileName, newLayer } from '../border';
-import { deliver, deliverMany } from '../export';
+import { deliver, deliverMany, renderToCanvas } from '../export';
 import type { BorderSet, BorderLayer, BorderWin } from '../types';
 import { TopBar, NumInput, Seg, Toggle, Section, Slider } from './common';
 
@@ -35,9 +35,14 @@ export function BorderEditor({ id }: { id: string }) {
     setBusy('렌더링 중…');
     try {
       const files: { name: string; blob: Blob }[] = [];
+      const pname = getProject(B.projectId)?.name || 'ZUNO';
+      const used = new Map<string, number>();
       for (const l of list) {
-        const i = B.layers.indexOf(l);
-        files.push({ name: layerFileName(B, l, i), blob: await toPng(renderLayer(document.createElement('canvas'), B, l, 1)) });
+        // 같은 레이어 이름이 있으면 _2, _3 붙임
+        let name = layerFileName(pname, l);
+        const k = (used.get(name) || 0) + 1; used.set(name, k);
+        if (k > 1) name = name.replace(/\.png$/, `_${k}.png`);
+        files.push({ name, blob: await toPng(renderLayer(document.createElement('canvas'), B, l, 1)) });
       }
       setBusy('');
       await deliverMany(files);
@@ -49,7 +54,7 @@ export function BorderEditor({ id }: { id: string }) {
     try {
       const blob = await toPng(renderMerged(document.createElement('canvas'), B, 1));
       setBusy('');
-      await deliver(blob, mergedFileName(B));
+      await deliver(blob, mergedFileName(getProject(B.projectId)?.name || 'ZUNO', B));
     } catch (e: any) { toast(e?.message || '저장 실패'); }
     setBusy('');
   };
@@ -93,6 +98,16 @@ export function BorderEditor({ id }: { id: string }) {
         <Seg<'all' | 'one'> value={only ? 'one' : 'all'} onChange={(v) => setOnly(v === 'one')} options={[['all', `겹쳐 보기 (${visible.length})`], ['one', '선택 레이어만']]} />
         <button class={'chip' + (boxes ? ' on' : '')} onClick={() => setBoxes(!boxes)}>창 테두리</button>
         <button class={'chip' + (snap ? ' on' : '')} onClick={() => setSnap(!snap)}>스냅</button>
+        {(() => { const sh = showOf(B.projectId, B.showId); return sh ? ledsOfShow(B.projectId, sh.id) : []; })().map((l) => (
+          <button key={l.id} class="chip" onClick={async () => {
+            try {
+              const { canvas } = await renderToCanvas(l, 'IN');
+              const blob = await toPng(canvas);
+              if (guide) URL.revokeObjectURL(guide.url);
+              setGuide({ url: URL.createObjectURL(blob), op: guide?.op ?? 0.5 });
+            } catch (e: any) { toast(e?.message || '가이드를 못 불러왔어요'); }
+          }}>▦ LED 가이드: {l.name}</button>
+        ))}
         <label class="chip" style="position:relative">가이드 이미지
           <input type="file" accept="image/*" style="position:absolute;inset:0;opacity:0" onChange={(e) => {
             const f = (e.target as HTMLInputElement).files?.[0]; (e.target as HTMLInputElement).value = '';
@@ -100,7 +115,7 @@ export function BorderEditor({ id }: { id: string }) {
           }} />
         </label>
         {guide && <>
-          <input type="range" class="map-alpha" min={0.1} max={1} step={0.05} value={guide.op} aria-label="가이드 불투명도"
+          <input type="range" class="map-alpha" min={0.1} max={1} step={0.05} value={guide.op} aria-label="가이드 불투명도" title="가이드 불투명도"
             onInput={(e) => setGuide({ ...guide, op: +(e.target as HTMLInputElement).value })} />
           <button class="chip" onClick={() => { URL.revokeObjectURL(guide.url); setGuide(null); }}>가이드 지우기</button>
         </>}

@@ -1,3 +1,12 @@
+/* 폰트: Pretendard (앱과 같은 파일) */
+@font-face { font-family: 'Pretendard'; font-weight: 400; font-style: normal; font-display: swap; src: url('../fonts/Pretendard-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Pretendard'; font-weight: 500; font-style: normal; font-display: swap; src: url('../fonts/Pretendard-Medium.woff2') format('woff2'); }
+@font-face { font-family: 'Pretendard'; font-weight: 600; font-style: normal; font-display: swap; src: url('../fonts/Pretendard-SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'Pretendard'; font-weight: 700; font-style: normal; font-display: swap; src: url('../fonts/Pretendard-Bold.woff2') format('woff2'); }
+@font-face { font-family: 'Pretendard'; font-weight: 800; font-style: normal; font-display: swap; src: url('../fonts/Pretendard-ExtraBold.woff2') format('woff2'); }
+/* 제목용: 어떤 굵기로 불러도 ExtraBold (예전 Anton 자리) */
+@font-face { font-family: 'ZunoTitle'; font-weight: 100 900; font-style: normal; font-display: swap; src: url('../fonts/Pretendard-ExtraBold.woff2') format('woff2'); }
+
 /* ZUNO 도구 공통 스타일: 리퀴드 글래스 — 앱 본체(src/theme.css)와 같은 빛 배경 + 반투명 유리 면
  * hub.js 가 각 도구 <head> 맨 끝에 붙임. 화면에서만 적용 (인쇄·PDF·PNG 출력은 그대로) */
 @media screen {
@@ -101,4 +110,10 @@
 }
 @media screen {
   input:focus, select:focus, textarea:focus { border-color: #7FFFD2 !important; box-shadow: none !important; }
+}
+
+/* 폰트 전부 Pretendard (화면 UI만. 캔버스로 그리는 썸네일·로고는 각 도구 설정 그대로) */
+@media screen {
+  body, button, input, select, textarea, label, h1, h2, h3, h4, p, span, div { font-family: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif; }
+  :root { --font-ui: 'Pretendard', -apple-system, sans-serif !important; --font-num: 'Pretendard', -apple-system, sans-serif !important; }
 }

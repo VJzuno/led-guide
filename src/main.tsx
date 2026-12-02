@@ -2,16 +2,11 @@ import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { registerSW } from 'virtual:pwa-register';
 
-import '@fontsource/anton/latin-400.css';
-import '@fontsource/jetbrains-mono/latin-500.css';
-import '@fontsource/jetbrains-mono/latin-700.css';
-import '@fontsource/ibm-plex-sans-kr/400.css';
-import '@fontsource/ibm-plex-sans-kr/600.css';
 import './theme.css';
 import { startClickSound } from './click';
 startClickSound();
 
-import { state, set, useStore, applyAccent, answer, createProject, newBorderSet, addBorder, updateBorder, uid, toast } from './store';
+import { state, set, useStore, applyAccent, answer, createProject, newBorderSet, addBorder, updateBorder, defaultBorderName, uid, toast } from './store';
 import { loadAll, requestPersist } from './db';
 import { isUnlocked } from './lock';
 import { loadGuideFonts } from './render';
@@ -173,8 +168,8 @@ async function boot() {
     requestPersist();
     await restoreSyncMeta();
     importOldBorderMaker();
-    // Border 기본 이름 영어로 (예전 "보더 1" → "Border 1")
-    for (const b of state.borders) { const m = /^보더\s*(\d+)$/.exec(b.name || ''); if (m) updateBorder(b.id, (x) => { x.name = 'Border ' + m[1]; }); }
+    // Border 기본 이름 → 프로젝트명_Border (예전 "보더 1", "Border 1")
+    for (const b of state.borders) { const m = /^(보더|Border)\s*(\d+)$/.exec(b.name || ''); if (m) updateBorder(b.id, (x) => { x.name = defaultBorderName(b.projectId, +m[2]); }); }
   } catch (e) {
     console.error(e);
     alert('저장소를 열 수 없습니다. 개인정보 보호 모드인지 확인하세요.');

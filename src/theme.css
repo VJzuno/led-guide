@@ -1,3 +1,12 @@
+/* 폰트: Pretendard (public/fonts, 사용자 제공 OTF → woff2) */
+@font-face { font-family: 'Pretendard'; font-weight: 400; font-style: normal; font-display: swap; src: url('/fonts/Pretendard-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Pretendard'; font-weight: 500; font-style: normal; font-display: swap; src: url('/fonts/Pretendard-Medium.woff2') format('woff2'); }
+@font-face { font-family: 'Pretendard'; font-weight: 600; font-style: normal; font-display: swap; src: url('/fonts/Pretendard-SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'Pretendard'; font-weight: 700; font-style: normal; font-display: swap; src: url('/fonts/Pretendard-Bold.woff2') format('woff2'); }
+@font-face { font-family: 'Pretendard'; font-weight: 800; font-style: normal; font-display: swap; src: url('/fonts/Pretendard-ExtraBold.woff2') format('woff2'); }
+/* 제목용: 어떤 굵기로 불러도 ExtraBold (예전 Anton 자리) */
+@font-face { font-family: 'ZunoTitle'; font-weight: 100 900; font-style: normal; font-display: swap; src: url('/fonts/Pretendard-ExtraBold.woff2') format('woff2'); }
+
 /* ============ 앱 UI 컬러 (여기만 바꾸면 화면 색이 바뀜) ============ */
 :root {
   --bg: #000000;
@@ -874,3 +883,26 @@ details.sec:not([open]) > summary { border-radius: 6px; }
 .new-box:hover, .new-box:active { border-color: var(--ar-mint); color: var(--ar-mint); background: rgba(127,255,210,.04); }
 @media (min-width: 900px) { .show-col .new-box { flex: 1; margin-top: 8px; } }
 @media (min-width: 1024px) { .new-box { min-height: 150px; font-size: 16px; } .new-box .plus { font-size: 32px; } }
+
+/* ================================================================
+ * 미리보기 고정: 숫자를 고치거나 아래로 스크롤해도 미리보기는 그 자리에
+ * - 컴퓨터: 상단 바도 붙여 두고, 왼쪽 미리보기 칸은 그 아래에 고정
+ * - 폰·태블릿: 미리보기 화면만 맨 위에 붙음 (아래 설정만 스크롤)
+ * ================================================================ */
+@media (min-width: 1024px) {
+  .screen.compact > .topbar { position: sticky; top: 0; z-index: 30; background: var(--ar-bg); margin: 0 -28px 8px; padding: 8px 28px; }
+  .ed-main { top: 78px; max-height: calc(100dvh - 90px); }
+}
+@media (max-width: 1023.98px) {
+  .ed-main, .ed-main > .preview-wrap { display: contents; }
+  .ed-main .preview { position: sticky; top: calc(var(--sat) + 4px); z-index: 25; box-shadow: 0 8px 18px rgba(0,0,0,.55) !important; }
+}
+
+/* 폰트 전부 Pretendard (2026-12-02) */
+:root {
+  --f-title: 'ZunoTitle', 'Pretendard', -apple-system, sans-serif;
+  --f-body: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  --f-mono: 'Pretendard', -apple-system, sans-serif;
+}
+body, button, input, select, textarea { font-family: var(--f-body); }
+.num, .mono, .tag, .stat, table.coords { font-variant-numeric: tabular-nums; }

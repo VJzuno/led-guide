@@ -14,9 +14,10 @@ export async function ensureFontsFor(l: Led) {
   const text = [l.name, l.header, l.number, l.pitchModel, ...l.faces.map((f) => f.name)].join('') || 'A';
   try {
     await Promise.all([
-      document.fonts.load('400 20px "IBM Plex Sans KR"', text),
-      document.fonts.load('600 20px "IBM Plex Sans KR"', text),
-      document.fonts.load('40px Anton', text),
+      document.fonts.load('400 20px Pretendard', text),
+      document.fonts.load('500 20px Pretendard', text),
+      document.fonts.load('600 20px Pretendard', text),
+      document.fonts.load('40px ZunoTitle', text),
     ]);
   } catch { /* ignore */ }
 }
