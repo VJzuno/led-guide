@@ -98,7 +98,7 @@ export const getBorder = (id: string) => state.borders.find((b) => b.id === id);
 const defaultShow = (pid: string): Show => ({ id: pid + '-s1', name: '공연 1', order: 0 });
 export const showsOf = (p: Project): Show[] => (p.shows?.length ? [...p.shows].sort((a, b) => a.order - b.order) : [defaultShow(p.id)]);
 /** 항목이 실제로 속한 공연 id (없거나 지워진 공연이면 첫 공연) */
-const showKey = (p: Project, sid?: string) => { const ss = showsOf(p); return sid && ss.some((s) => s.id === sid) ? sid : ss[0].id; };
+export const showKey = (p: Project, sid?: string) => { const ss = showsOf(p); return sid && ss.some((s) => s.id === sid) ? sid : ss[0].id; };
 export const ledsOfShow = (pid: string, sid: string) => { const p = getProject(pid); return p ? ledsOf(pid).filter((l) => showKey(p, l.showId) === sid) : []; };
 export const bordersOfShow = (pid: string, sid: string) => { const p = getProject(pid); return p ? bordersOf(pid).filter((b) => showKey(p, b.showId) === sid) : []; };
 export const showOf = (pid: string, sid?: string) => { const p = getProject(pid); if (!p) return undefined; const k = showKey(p, sid); return showsOf(p).find((s) => s.id === k); };

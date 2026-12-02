@@ -4,7 +4,7 @@ import type { Led, GuideKind } from './types';
 import { safeName } from './layout';
 import { layoutFor, deliver } from './export';
 import { encodeCandidates, encodeFrames } from './video';
-import { toast } from './store';
+import { toast, getProject, showsOf, showKey } from './store';
 
 type DrawFn = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, frame: number, fps: number, o?: { border?: boolean; label?: string }) => void;
 let mod: Promise<{ drawFrameSun: DrawFn }> | null = null;
@@ -34,7 +34,15 @@ export async function exportFrameSun(l: Led, kind: GuideKind, fps: number, secon
   }
   if (!blob) throw lastErr instanceof Error ? lastErr : new Error('영상 만들기 실패');
   if (used.scale < 1) toast(`${used.w}×${used.h}로 줄여서 저장했어요 (원본 ${lay.W}×${lay.H})`);
-  const fpsTxt = String(fps).replace('.', '_');
-  const name = `${safeName(l.number || '00')}_${safeName(l.name)}_${kind === 'IN' ? 'INPUT' : 'OUTPUT'}_FrameSun_${fpsTxt}fps_${used.w}x${used.h}.mp4`;
+  const name = `${safeName(showName(l))}_${String(fps).replace('.', '_')}fps.mp4`;
   await deliver(blob, name);
+}
+
+/** 파일 이름용 공연명 (기본 이름 "공연 1"이면 프로젝트명) */
+function showName(l: Led) {
+  const p = getProject(l.projectId);
+  if (!p) return l.name;
+  const sid = showKey(p, l.showId);
+  const sh = showsOf(p).find((s) => s.id === sid);
+  return sh && !/^공연\s*\d+$/.test(sh.name) ? sh.name : p.name;
 }
