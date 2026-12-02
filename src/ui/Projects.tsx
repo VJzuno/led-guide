@@ -12,6 +12,7 @@ import { exportPngMany } from '../export';
 import type { GuideKind, Led } from '../types';
 import { TopBar, AppHeader, go, useSelection, timeAgo } from './common';
 import { onFirebaseHost } from '../cloud';
+import { cueShowsFor, selectCue, createCue } from '../tools';
 
 export function Projects() {
   useStore();
@@ -147,6 +148,8 @@ function ShowBlock({ pid, show, S, canDelete }: { pid: string; show: Show; S: Re
         </div>
       )}
 
+      <div class="show-cols">
+      <div class="show-col">
       <div class="show-sub">LED 가이드</div>
       {leds.length === 0 && <div class="small muted show-empty">아직 LED가 없어요.</div>}
       {leds.map((l) => {
@@ -173,7 +176,10 @@ function ShowBlock({ pid, show, S, canDelete }: { pid: string; show: Show; S: Re
         );
       })}
 
-      {!S.mode && <>
+      {!S.mode && <button class="btn block show-add-one" onClick={() => { const l = addLed(newLedInShow(pid, show.id)); go(`/led/${l.id}/in`); }}>+ LED</button>}
+      </div>
+
+      {!S.mode && <div class="show-col">
         <div class="show-sub">보더</div>
         {borders.length === 0 && <div class="small muted show-empty">보더 묶음이 없어요. 공연 LED 해상도로 만들어져요.</div>}
         {borders.map((b) => (
@@ -186,11 +192,34 @@ function ShowBlock({ pid, show, S, canDelete }: { pid: string; show: Show; S: Re
             <div class="row" style="gap:4px" onClick={(e) => e.stopPropagation()}><BorderMenu id={b.id} /></div>
           </div>
         ))}
-        <div class="show-add">
-          <button class="btn" onClick={() => { const l = addLed(newLedInShow(pid, show.id)); go(`/led/${l.id}/in`); }}>+ LED</button>
-          <button class="btn" onClick={() => { const b = addBorder(newBorderSet(pid, show.id)); go(`/border/${b.id}`); }}>+ 보더</button>
+        <button class="btn block show-add-one" onClick={() => { const b = addBorder(newBorderSet(pid, show.id)); go(`/border/${b.id}`); }}>+ 보더</button>
+      </div>}
+
+      {!S.mode && <CueColumn pid={pid} show={show} />}
+      </div>
+    </div>
+  );
+}
+
+/** 공연 카드 오른쪽: 이 공연에 연결된 큐시트 */
+function CueColumn({ pid, show }: { pid: string; show: Show }) {
+  const cues = cueShowsFor(pid, show.id);
+  const open = (id: string) => { selectCue(id); go('/tool/cuesheet'); };
+  return (
+    <div class="show-col">
+      <div class="show-sub">큐시트</div>
+      {cues.length === 0 && <div class="small muted show-empty">이 공연의 큐시트가 없어요.</div>}
+      {cues.map((c) => (
+        <div key={c.id} class="led-row" onClick={() => open(c.id)}>
+          <span class="no">♪</span>
+          <div style="min-width:0">
+            <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{c.name}</div>
+            <div class="small muted num">곡 {c.songs}개</div>
+          </div>
+          <span class="muted">›</span>
         </div>
-      </>}
+      ))}
+      <button class="btn block show-add-one" onClick={() => { const p = getProject(pid); const id = createCue(pid, show.id, [p?.name, show.name].filter(Boolean).join(' · ')); open(id); }}>+ 큐시트</button>
     </div>
   );
 }

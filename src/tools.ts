@@ -81,3 +81,35 @@ export function mergeTools(remote: ToolsData | undefined): string[] {
   }
   return changed;
 }
+
+/* ---------- 공연 ↔ 큐시트 연결 ----------
+ * 큐시트 공연에 zunoShow = "<프로젝트 id>/<공연 id>" 를 붙여서, 프로젝트 화면 공연 카드에서 바로 열고 만들기 */
+export interface CueShowInfo { id: string; name: string; songs: number; updatedAt: number }
+const readCue = (): CueStore => parseCue(get(CUESHEET)) || { shows: [], currentId: null };
+const writeCue = (st: CueStore) => {
+  set(CUESHEET, JSON.stringify(st));
+  set(stampKey(CUESHEET), String(Date.now()));
+  try { dispatchEvent(new StorageEvent('storage', { key: stampKey(CUESHEET) })); } catch { /* ignore */ } // 클라우드 올리기
+};
+export function cueShowsFor(pid: string, sid: string): CueShowInfo[] {
+  const link = `${pid}/${sid}`;
+  return readCue().shows.filter((sh) => sh.zunoShow === link).map((sh) => {
+    const its = ((sh.state as any)?.items || []) as any[];
+    return { id: sh.id, name: String(sh.name || '큐시트'), songs: its.filter((i) => String(i.title || i.text || '').trim()).length, updatedAt: sh.updatedAt || 0 };
+  }).sort((a, b) => b.updatedAt - a.updatedAt);
+}
+/** 큐시트 도구가 열릴 때 바로 이 공연을 보여주도록 (현재 공연 지정만, 동기화 대상 아님) */
+export function selectCue(id: string) {
+  const st = readCue();
+  st.currentId = id;
+  set(CUESHEET, JSON.stringify(st));
+}
+export function createCue(pid: string, sid: string, name: string): string {
+  const st = readCue();
+  const now = Date.now();
+  const id = Math.random().toString(36).slice(2, 10) + now.toString(36);
+  st.shows.push({ id, name, createdAt: now, updatedAt: now, cover: null, state: null, zunoShow: `${pid}/${sid}` });
+  st.currentId = id;
+  writeCue(st);
+  return id;
+}

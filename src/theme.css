@@ -782,3 +782,65 @@ details.sec:not([open]) > summary { border-radius: 6px; }
 .face-box.group span { background: var(--ar-mint); color: #0B0B0B; }
 .group-bar { margin-top: 6px; }
 .group-bar .num-input, .group-bar input { width: 84px; }
+
+/* ================================================================
+ * 공연 카드: LED 가이드 | 보더 | 큐시트 (넓은 화면에서 3칸, 폰은 위아래)
+ * ================================================================ */
+.show-col + .show-col { margin-top: 6px; }
+.show-add-one { margin-top: 12px; min-height: 44px; }
+@media (min-width: 900px) {
+  .show-cols { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0; margin-top: 6px; }
+  .show-col { padding: 0 16px; border-left: 1px solid var(--ar-line); display: flex; flex-direction: column; }
+  .show-col:first-child { padding-left: 0; border-left: 0; }
+  .show-col:last-child { padding-right: 0; }
+  .show-col + .show-col { margin-top: 0; }
+  .show-col .show-sub { margin-top: 8px; }
+  .show-col .show-add-one { margin-top: auto; }
+  .show-col > .led-row:last-of-type { margin-bottom: 12px; }
+}
+
+/* ================================================================
+ * 컴퓨터 화면 (가로 1024px 이상)
+ * - 하단 탭바 → 왼쪽 세로 사이드바
+ * - 화면 폭 넓게, 편집 화면은 왼쪽 미리보기(고정) + 오른쪽 설정
+ * ================================================================ */
+:root { --side-w: 0px; }
+@media (min-width: 1024px) {
+  :root { --side-w: 96px; }
+  .tabbar {
+    left: 0 !important; right: auto !important; top: 0 !important; bottom: 0 !important;
+    width: var(--side-w) !important; height: auto !important; max-width: none !important; margin: 0 !important;
+    flex-direction: column; justify-content: flex-start; gap: 4px;
+    padding: 16px 6px !important; border-radius: 0 !important;
+    border-top: 0 !important; border-right: 1px solid #000 !important;
+  }
+  .tabbar a { flex: none; min-height: 68px; font-size: 11px; text-align: center; border-radius: 6px; }
+  .tabbar a:hover { background: rgba(255,255,255,.04); }
+  #app { padding-left: var(--side-w); }
+  .screen { max-width: 1480px; padding-left: 28px; padding-right: 28px; padding-bottom: 40px; }
+  .app-header { margin-left: -28px !important; margin-right: -28px !important; padding-left: 28px !important; padding-right: 28px !important; }
+  .tool-screen { left: var(--side-w); bottom: 0; }
+  .sel-bar { left: calc(var(--side-w) + 12px); bottom: 12px; }
+  .toast { bottom: 24px; margin-left: calc(var(--side-w) / 2); }
+  .update-toast { bottom: 16px !important; left: calc(var(--side-w) + 12px); }
+  .calc-bar { left: var(--side-w); }
+  .screen.selecting { padding-bottom: 120px; }
+
+  /* 프로젝트 목록: 카드 더 넓게 */
+  .proj-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+
+  /* 편집 화면: 미리보기는 왼쪽에 붙어 있고, 설정은 오른쪽에서 스크롤 */
+  .ed { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); gap: 24px; align-items: start; }
+  .ed-main { position: sticky; top: 12px; max-height: calc(100dvh - 24px); overflow-y: auto; scrollbar-width: thin; }
+  .ed-side > details.sec:first-child, .ed-side > .card:first-child { margin-top: 0; }
+  .ed-side .fields.wide4 { grid-template-columns: repeat(2, 1fr); }
+  .ed-side .toggles { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1500px) {
+  .ed { grid-template-columns: minmax(0, 1fr) 500px; }
+}
+/* 마우스 쓰는 화면: 클릭 대상 표시 */
+@media (hover: hover) {
+  .led-row { cursor: pointer; }
+  .led-row:hover { background: rgba(255,255,255,.035); }
+}

@@ -61,6 +61,8 @@ export function BorderEditor({ id }: { id: string }) {
     <div class="screen compact">
       <TopBar title={B.name || '보더'} sub={`${getProject(B.projectId)?.name ?? ''} · ${showOf(B.projectId, B.showId)?.name ?? ''}`} back={`/project/${B.projectId}`} />
 
+<div class="ed">
+      <div class="ed-main">
       {follow && sz ? (
         <div class="canvas-row follow-row">
           <span class="lbl">캔버스</span>
@@ -113,6 +115,8 @@ export function BorderEditor({ id }: { id: string }) {
       {busy && <div class="small muted" style="margin-top:6px">{busy}</div>}
       <div class="small muted" style="margin-top:6px">캔버스 전체 크기 PNG. 아이폰은 공유 창 → <b>이미지 저장</b>, PC는 여러 장이면 ZIP 하나로 받아요.</div>
 
+      </div>
+      <div class="ed-side">
       {/* 레이어 */}
       <Section title="레이어" sub={`${B.layers.length}장 · 위쪽이 앞`} open>
         <div class="layer-list">
@@ -205,6 +209,8 @@ export function BorderEditor({ id }: { id: string }) {
       <Section title="묶음 이름">
         <input class="input" value={B.name} onInput={(e) => up((b) => { b.name = (e.target as HTMLInputElement).value; })} aria-label="보더 묶음 이름" />
       </Section>
+      </div>
+      </div>
     </div>
   );
 }

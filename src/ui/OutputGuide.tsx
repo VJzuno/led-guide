@@ -17,6 +17,8 @@ export function OutputGuide({ id }: { id: string }) {
       <TopBar title={`${l.number} ${l.name}`} sub={`${getProject(l.projectId)?.name ?? ''} · ② 아웃풋 가이드`} back={`/led/${id}/in`}
         right={<button class="btn" onClick={() => go(`/led/${id}/in`)}>← ① 인풋</button>} />
 
+<div class="ed">
+      <div class="ed-main">
       {/* 1. 출력 캔버스 크기 먼저 */}
       <div class="canvas-row">
         <span class="lbl">출력 캔버스</span>
@@ -48,6 +50,8 @@ export function OutputGuide({ id }: { id: string }) {
 
       <ExportButtons led={l} kind="OUT" video={false} onCopy={() => copyText(coordsText(l, lay))} />
 
+      </div>
+      <div class="ed-side">
       {/* 3. 자동 배치 규칙 */}
       <Section title="자동 배치" sub={o.manual ? '수동 배치 중' : undefined} open>
         <div class="opt-grid">
@@ -90,6 +94,8 @@ export function OutputGuide({ id }: { id: string }) {
           </table>
         </div>
       </Section>
+      </div>
+      </div>
     </div>
   );
 }

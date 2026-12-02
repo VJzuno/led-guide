@@ -23,6 +23,8 @@ export function InputGuide({ id }: { id: string }) {
       <TopBar title={`${l.number} ${l.name}`} sub={`${getProject(l.projectId)?.name ?? ''} · ① 인풋 가이드`} back={`/project/${l.projectId}`}
         right={<button class="btn" onClick={() => go(`/led/${id}/out`)}>② 아웃풋 →</button>} />
 
+<div class="ed">
+      <div class="ed-main">
       {/* 1. 인풋 캔버스 크기 먼저 (Resolume 컴포지션처럼) */}
       <div class="canvas-row">
         <span class="lbl">인풋 캔버스</span>
@@ -52,6 +54,8 @@ export function InputGuide({ id }: { id: string }) {
 
       <ExportButtons led={l} kind="IN" onCopy={() => copyText(coordsText(l, lay))} />
 
+      </div>
+      <div class="ed-side">
       {/* 3. 입력 */}
       <Section title="LED 정보 · 캐비닛" open>
         <div class="fields auto">
@@ -134,6 +138,8 @@ export function InputGuide({ id }: { id: string }) {
       <button class="btn big block" style="margin-top:12px;border-color:var(--accent)" onClick={() => go(`/led/${id}/out`)}>
         ② 아웃풋 가이드 만들기 →
       </button>
+      </div>
+      </div>
     </div>
   );
 }
