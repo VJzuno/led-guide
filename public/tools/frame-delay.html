@@ -49,7 +49,7 @@ body.full .stage { border: 0; border-radius: 0; position: fixed; inset: 0; z-ind
   <div class="row">
     <span class="label">모드</span>
     <div class="seg" id="modeSeg">
-      <button data-v="counter" aria-pressed="true">카운터</button>
+      <button data-v="sun" aria-pressed="true">FrameSun</button>
       <button data-v="flash">플래시 + 비프</button>
       <button data-v="sweep">스윕 바</button>
     </div>
@@ -73,13 +73,13 @@ body.full .stage { border: 0; border-radius: 0; position: fixed; inset: 0; z-ind
   </div>
   <div class="row">
     <span class="label">딜레이 계산</span>
-    <input type="number" id="srcMs" inputmode="decimal" placeholder="소스 초 12.345" step="0.001">
-    <input type="number" id="ledMs" inputmode="decimal" placeholder="LED 초 12.278" step="0.001">
+    <input type="number" id="srcMs" inputmode="decimal" placeholder="소스 번호 18" step="1">
+    <input type="number" id="ledMs" inputmode="decimal" placeholder="LED 번호 15" step="1">
     <span class="result" id="calcOut">–</span>
   </div>
   <details>
     <summary>사용법</summary>
-    <p><b>카운터</b>: 소스 화면(노트북·모니터)과 LED에 같은 화면을 띄우고, 둘이 한 장에 나오게 사진(연사)을 찍어요. 두 시간의 초 값(예: 12.345, 12.278)을 위 칸에 넣으면 딜레이가 ms와 프레임으로 나와요. 숫자가 번지면 아래 칸 줄(1의 자리·10의 자리 프레임)로 읽으세요.</p>
+    <p><b>FrameSun</b>: 1초가 기준 FPS 칸으로 나뉘고, 바늘이 한 프레임에 한 칸씩 돌아요. 매초 첫 프레임은 노란색이에요. 소스 화면과 LED가 한 장에 나오게 사진을 찍고 두 번호 차이를 보면 그게 딜레이 프레임 수예요 (예: 소스 18, LED 15 → 3프레임). 아래 칸에 두 번호를 넣으면 ms로 바꿔줘요. 공연장 LED 사이즈 영상은 LED 가이드 화면 → <b>프레임 테스트 영상</b>에서 뽑아요.</p>
     <p><b>플래시 + 비프</b>: 1초마다 흰 화면과 삑 소리가 같은 순간에 나요. 영상으로 찍어서 소리와 빛의 차이를 보면 AV 싱크를 확인할 수 있어요. 소리는 화면을 한 번 누른 뒤부터 나요.</p>
     <p><b>스윕 바</b>: 세로 막대가 일정한 속도로 지나가요. 찢어짐(티어링)이나 끊김을 눈으로 확인할 때 써요.</p>
     <p>전체화면에서는 화면을 두 번 눌러 나가요. 키보드: F 전체화면 · Space 일시정지 · 1·2·3 모드.</p>
@@ -89,11 +89,13 @@ body.full .stage { border: 0; border-radius: 0; position: fixed; inset: 0; z-ind
   <canvas id="cv"></canvas>
   <div class="hint" id="hint"></div>
 </div>
-<script>
+<script type="module">
+import { drawFrameSun, slotsFor } from './framesun.js';
 (() => {
   const $ = (id) => document.getElementById(id);
   const KEY = 'frameDelay.v1';
-  const S = Object.assign({ mode: 'counter', fps: 60 }, (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } })());
+  const S = Object.assign({ mode: 'sun', fps: 60 }, (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } })());
+  if (S.mode === 'counter') S.mode = 'sun';
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ mode: S.mode, fps: S.fps })); } catch (e) { /* ignore */ } };
 
   const cv = $('cv'), ctx = cv.getContext('2d', { alpha: false });
@@ -145,36 +147,6 @@ body.full .stage { border: 0; border-radius: 0; position: fixed; inset: 0; z-ind
   // 프레임 번호 = 경과 시간 × 기준 FPS (기기 주사율과 상관없이 같은 값 → 두 화면 비교 가능)
   const fnum = (ms) => Math.floor(ms * S.fps / 1000);
 
-  function cells(y, h, count, lit, label) {
-    const gap = Math.max(2, W * 0.004), x0 = W * 0.06, w = (W * 0.88 - gap * (count - 1)) / count;
-    ctx.font = font(h * 0.42, 600); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    for (let i = 0; i < count; i++) {
-      const x = x0 + i * (w + gap);
-      ctx.fillStyle = i === lit ? MINT : '#1c1c1c';
-      ctx.fillRect(x, y, w, h);
-      ctx.fillStyle = i === lit ? '#000' : '#555';
-      ctx.fillText(String(i), x + w / 2, y + h / 2);
-    }
-    ctx.textAlign = 'left'; ctx.fillStyle = '#777'; ctx.font = font(Math.max(10, h * 0.28), 400);
-    ctx.fillText(label, x0, y - h * 0.3);
-  }
-
-  function drawCounter(ms) {
-    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-    const f = fnum(ms);
-    const big = Math.min(W / 7.2, H * 0.3);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#fff'; ctx.font = font(big);
-    ctx.fillText(tc(ms), W / 2, H * 0.24);
-    ctx.fillStyle = MINT; ctx.font = font(big * 0.55);
-    ctx.fillText(`F ${pad(f, 6)}`, W / 2, H * 0.47);
-    ctx.fillStyle = '#777'; ctx.font = font(Math.max(10, big * 0.16), 400);
-    ctx.fillText(`@ ${S.fps} fps`, W / 2, H * 0.6);
-    const ch = Math.min(H * 0.1, W * 0.07);
-    cells(H * 0.7, ch, 10, f % 10, '프레임 1의 자리');
-    cells(H * 0.7 + ch * 1.6, ch, 10, Math.floor(f / 10) % 10, '프레임 10의 자리');
-  }
-
   let lastSec = -1, flashUntil = 0;
   function drawFlash(ms, now) {
     const sec = Math.floor(ms / 1000);
@@ -208,7 +180,7 @@ body.full .stage { border: 0; border-radius: 0; position: fixed; inset: 0; z-ind
     measure(now);
     if (!paused) frame++;
     const ms = elapsed(now);
-    if (S.mode === 'flash') drawFlash(ms, now); else if (S.mode === 'sweep') drawSweep(ms); else drawCounter(ms);
+    if (S.mode === 'flash') drawFlash(ms, now); else if (S.mode === 'sweep') drawSweep(ms); else drawFrameSun(ctx, 0, 0, W, H, fnum(ms), S.fps);
     requestAnimationFrame(loop);
   }
 
@@ -253,15 +225,15 @@ body.full .stage { border: 0; border-radius: 0; position: fixed; inset: 0; z-ind
     if (e.key === 'f' || e.key === 'F') { body.classList.contains('full') ? exitFull() : enterFull(); }
     else if (e.key === ' ') { e.preventDefault(); togglePause(); }
     else if (e.key === 'Escape') exitFull();
-    else if ('123'.includes(e.key)) { S.mode = ['counter', 'flash', 'sweep'][+e.key - 1]; save(); syncMode(); }
+    else if ('123'.includes(e.key)) { S.mode = ['sun', 'flash', 'sweep'][+e.key - 1]; save(); syncMode(); }
   });
 
-  // 딜레이 계산: 사진 속 두 타임코드의 초 값
+  // 딜레이 계산: 사진 속 두 FrameSun 번호 (1초를 넘어가면 한 바퀴 돈 것으로 봄)
   const calc = () => {
     const a = parseFloat($('srcMs').value), b = parseFloat($('ledMs').value);
     if (!isFinite(a) || !isFinite(b)) { $('calcOut').textContent = '–'; return; }
-    const d = Math.abs(a - b) * 1000, fr = d * S.fps / 1000;
-    $('calcOut').textContent = `${d.toFixed(0)} ms · ${fr.toFixed(1)} 프레임 @${S.fps}`;
+    const n = slotsFor(S.fps), fr = (((a - b) % n) + n) % n, d = fr * 1000 / S.fps;
+    $('calcOut').textContent = `${fr} 프레임 · ${d.toFixed(1)} ms @${S.fps}`;
   };
   $('srcMs').addEventListener('input', calc);
   $('ledMs').addEventListener('input', calc);

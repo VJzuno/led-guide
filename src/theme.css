@@ -829,6 +829,7 @@ details.sec:not([open]) > summary { border-radius: 6px; }
   .screen { max-width: 1480px; padding-left: 28px; padding-right: 28px; padding-bottom: 40px; }
   .app-header { margin-left: -28px !important; margin-right: -28px !important; padding-left: 28px !important; padding-right: 28px !important; }
   .tool-screen { left: var(--side-w); bottom: 0; }
+  .tool-screen > .app-header { margin-left: 0 !important; margin-right: 0 !important; }
   .sel-bar { left: calc(var(--side-w) + 12px); bottom: 12px; }
   .toast { bottom: 24px; margin-left: calc(var(--side-w) / 2); }
   .update-toast { bottom: 16px !important; left: calc(var(--side-w) + 12px); }
@@ -906,3 +907,10 @@ details.sec:not([open]) > summary { border-radius: 6px; }
 }
 body, button, input, select, textarea { font-family: var(--f-body); }
 .num, .mono, .tag, .stat, table.coords { font-variant-numeric: tabular-nums; }
+
+/* 프레임 테스트 영상 (FrameSun) */
+.frame-test { margin-top: 10px; padding: 12px; border: 1px solid var(--ar-line, #383637); border-radius: 6px; background: var(--ar-panel, #2C2C2C); display: flex; flex-direction: column; gap: 10px; }
+.ft-preview { width: 100%; display: block; background: #000; border-radius: 4px; }
+.ft-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ft-row .lbl { min-width: 36px; font-size: 12px; color: var(--muted, #8E8E8E); }
+.ft-row .seg { flex: 1; overflow-x: auto; }

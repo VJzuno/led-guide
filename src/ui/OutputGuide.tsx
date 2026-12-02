@@ -3,6 +3,7 @@ import { outputLayout, coordsText, fullFit } from '../layout';
 import { copyText } from '../export';
 import type { Led, OutputPreset, Flow, Align } from '../types';
 import { TopBar, NumInput, Seg, Section, OptionToggles, TypoControls, GuidePreview, ExportButtons, LogoPicker, go } from './common';
+import { FrameTestExport } from './FrameTest';
 
 export function OutputGuide({ id }: { id: string }) {
   useStore();
@@ -49,6 +50,8 @@ export function OutputGuide({ id }: { id: string }) {
       {lay.overflow && <div class="warn">일부 면이 캔버스를 넘칩니다 (빨간 점선)</div>}
 
       <ExportButtons led={l} kind="OUT" video={false} onCopy={() => copyText(coordsText(l, lay))} />
+
+      <FrameTestExport led={l} kind="OUT" />
 
       </div>
       <div class="ed-side">

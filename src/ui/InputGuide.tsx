@@ -7,6 +7,7 @@ import {
   GuidePreview, ExportButtons, LogoPicker, MotionControls, go,
 } from './common';
 import { ImportMapButton } from './ImportMap';
+import { FrameTestExport } from './FrameTest';
 
 export function InputGuide({ id }: { id: string }) {
   useStore();
@@ -53,6 +54,8 @@ export function InputGuide({ id }: { id: string }) {
       {lay.overflow && <div class="warn">일부 면이 캔버스를 벗어났습니다</div>}
 
       <ExportButtons led={l} kind="IN" onCopy={() => copyText(coordsText(l, lay))} />
+
+      <FrameTestExport led={l} kind="IN" />
 
       </div>
       <div class="ed-side">
