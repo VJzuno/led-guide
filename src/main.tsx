@@ -11,7 +11,7 @@ import './theme.css';
 import { startClickSound } from './click';
 startClickSound();
 
-import { state, set, useStore, applyAccent, answer, createProject, newBorderSet, addBorder, uid, toast } from './store';
+import { state, set, useStore, applyAccent, answer, createProject, newBorderSet, addBorder, updateBorder, uid, toast } from './store';
 import { loadAll, requestPersist } from './db';
 import { isUnlocked } from './lock';
 import { loadGuideFonts } from './render';
@@ -77,7 +77,7 @@ function importOldBorderMaker() {
     const p = createProject('이전 Border Maker');
     const b = newBorderSet(p.id);
     b.W = o.W || 1920; b.H = o.H || 1080; b.follow = false;
-    b.name = '이전 보더';
+    b.name = '이전 Border';
     b.layers = [{
       id: uid(), name: '레이어 1', visible: true,
       wins: o.wins.map((w: any) => ({ t: w.t === 'block' ? 'block' : 'hole', x: +w.x || 0, y: +w.y || 0, w: +w.w || 1, h: +w.h || 1, b: +w.b || 0, f: +w.f || 0, r: +w.r || 0 })),
@@ -173,6 +173,8 @@ async function boot() {
     requestPersist();
     await restoreSyncMeta();
     importOldBorderMaker();
+    // Border 기본 이름 영어로 (예전 "보더 1" → "Border 1")
+    for (const b of state.borders) { const m = /^보더\s*(\d+)$/.exec(b.name || ''); if (m) updateBorder(b.id, (x) => { x.name = 'Border ' + m[1]; }); }
   } catch (e) {
     console.error(e);
     alert('저장소를 열 수 없습니다. 개인정보 보호 모드인지 확인하세요.');

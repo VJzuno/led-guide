@@ -9,7 +9,7 @@ const PRESETS: [number, number][] = [[1920, 1080], [3840, 2160], [3840, 1080], [
 const LIM = 16384;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(v)));
 
-/** 보더 묶음 편집: 캔버스 하나 + 레이어 여러 장 (레이어 = 보더 PNG 한 장) */
+/** Border 묶음 편집: 캔버스 하나 + 레이어 여러 장 (레이어 = Border PNG 한 장) */
 export function BorderEditor({ id }: { id: string }) {
   useStore();
   const B = getBorder(id);
@@ -22,7 +22,7 @@ export function BorderEditor({ id }: { id: string }) {
   const [guide, setGuide] = useState<{ url: string; op: number } | null>(null);
   useEffect(() => { if (B) syncShowBorders(B.projectId); });
 
-  if (!B || B.deletedAt) return <div class="screen"><TopBar title="보더 없음" back="/projects" /></div>;
+  if (!B || B.deletedAt) return <div class="screen"><TopBar title="Border 없음" back="/projects" /></div>;
   const L = B.layers.find((l) => l.id === layerId) || B.layers[0];
   const wi = Math.min(winIdx, Math.max(0, (L?.wins.length || 1) - 1));
   const W0 = L?.wins[wi];
@@ -59,7 +59,7 @@ export function BorderEditor({ id }: { id: string }) {
 
   return (
     <div class="screen compact">
-      <TopBar title={B.name || '보더'} sub={`${getProject(B.projectId)?.name ?? ''} · ${showOf(B.projectId, B.showId)?.name ?? ''}`} back={`/project/${B.projectId}`} />
+      <TopBar title={B.name || 'Border'} sub={`${getProject(B.projectId)?.name ?? ''} · ${showOf(B.projectId, B.showId)?.name ?? ''}`} back={`/project/${B.projectId}`} />
 
 <div class="ed">
       <div class="ed-main">
@@ -178,7 +178,7 @@ export function BorderEditor({ id }: { id: string }) {
               <button key={t} class="chip" onClick={() => upW(f)}>{t}</button>
             ))}
           </div>
-          {W0.t === 'hole' && <Slider label="보더 두께" value={W0.b} min={0} max={600} step={1} def={0} fmt={(v) => v + 'px'} unit="px" inputMax={LIM} onChange={(v) => upW((w) => { w.b = v; })} />}
+          {W0.t === 'hole' && <Slider label="Border 두께" value={W0.b} min={0} max={600} step={1} def={0} fmt={(v) => v + 'px'} unit="px" inputMax={LIM} onChange={(v) => upW((w) => { w.b = v; })} />}
           <Slider label="페더" value={W0.f} min={0} max={600} step={1} def={120} fmt={(v) => v + 'px'} unit="px" inputMax={LIM} onChange={(v) => upW((w) => { w.f = v; })} />
           <Slider label="모서리 라운드" value={W0.r} min={0} max={400} step={1} def={0} fmt={(v) => v + 'px'} unit="px" inputMax={LIM} onChange={(v) => upW((w) => { w.r = v; })} />
           <Slider label="옆면 볼록 (좌우 곡선)" value={W0.cv || 0} min={0} max={Math.max(1, Math.round(W0.w / 2))} step={1} def={0} fmt={(v) => v + 'px'} unit="px" inputMax={LIM} onChange={(v) => upW((w) => { w.cv = v; })} />
@@ -207,7 +207,7 @@ export function BorderEditor({ id }: { id: string }) {
       </Section>
 
       <Section title="묶음 이름">
-        <input class="input" value={B.name} onInput={(e) => up((b) => { b.name = (e.target as HTMLInputElement).value; })} aria-label="보더 묶음 이름" />
+        <input class="input" value={B.name} onInput={(e) => up((b) => { b.name = (e.target as HTMLInputElement).value; })} aria-label="Border 묶음 이름" />
       </Section>
       </div>
       </div>

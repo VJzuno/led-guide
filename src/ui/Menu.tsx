@@ -22,7 +22,7 @@ export function Menu({ sub }: { sub?: string }) {
     ['/tool/cuesheet', '큐시트 메이커', '곡 번호·제목 썸네일 PNG'],
     ['/tool/framedelay', '프레임 딜레이 테스트', '소스 ↔ LED 지연 · AV 싱크 · 끊김 확인'],
     ['/recent', '최근 내보낸 파일', `${state.exportsMeta.length}개`],
-    ['trash', '휴지통', '삭제한 프로젝트 / LED / 보더 복구'],
+    ['trash', '휴지통', '삭제한 프로젝트 / LED / Border 복구'],
     ['backup', '동기화', onFirebaseHost() ? (cloudUser() ? `클라우드 동기화 · ${cloudUser()!.email}` : 'Google 로그인하면 폰·PC 실시간 동기화') : needsBackup() ? `바뀐 항목 ${changedSinceBackup()}개 · 동기화 필요` : isLinked() ? `구글 드라이브 ${ago(lastDriveSync())}` : `마지막 저장 ${ago(lastBackupAt())}`],
     ['settings', '설정', '포인트 컬러, 기본 프리셋'],
     ['about', 'About', '앱 소개'],
@@ -54,7 +54,7 @@ function About() {
       <TopBar title="About" back="/menu" />
       <div class="card stack">
         <h3>Zuno Workspace</h3>
-        <p class="muted" style="margin:0">VJ 작업 도구 모음. 프로젝트 안에서 LED 가이드(인풋·아웃풋)와 보더를 만들고, 3D 로고 · SPVS 보고서 · 큐시트까지 한 앱에서 씁니다.</p>
+        <p class="muted" style="margin:0">VJ 작업 도구 모음. 프로젝트 안에서 LED 가이드(인풋·아웃풋)와 Border를 만들고, 3D 로고 · SPVS 보고서 · 큐시트까지 한 앱에서 씁니다.</p>
         <p class="muted" style="margin:0">모든 데이터는 이 기기 안(IndexedDB)에만 저장되며, 오프라인에서도 입력·수정·PNG 추출이 모두 됩니다. 기기를 바꾸거나 앱을 지우기 전에는 백업 · 복원에서 JSON으로 백업하세요.</p>
       </div>
       <div class="card">
@@ -107,7 +107,7 @@ function Trash() {
           </div>
         ))}
       </div>}
-      {borders.length > 0 && <div class="section-title">보더</div>}
+      {borders.length > 0 && <div class="section-title">Border</div>}
       {borders.length > 0 && <div class="card">
         {borders.map((b) => (
           <div key={b.id} class="list-item">
@@ -232,7 +232,7 @@ function CloudCard() {
   if (!u) return (
     <div class="card stack accent">
       <div style="font-weight:600">클라우드 동기화</div>
-      <div class="small muted">Google 계정으로 로그인하면 폰·PC가 <b>실시간으로</b> 맞춰져요. 한 번 로그인하면 계속 유지돼요. LED·보더·프로젝트와 3D 로고·SPVS 보고서·큐시트 데이터가 모두 들어가요.</div>
+      <div class="small muted">Google 계정으로 로그인하면 폰·PC가 <b>실시간으로</b> 맞춰져요. 한 번 로그인하면 계속 유지돼요. LED·Border·프로젝트와 3D 로고·SPVS 보고서·큐시트 데이터가 모두 들어가요.</div>
       <button class="btn primary big block" disabled={busy || !s.online} onClick={login}>{busy ? '로그인 중…' : 'G  Google로 로그인'}</button>
       {!s.online && <div class="small" style="color:var(--danger)">오프라인이에요. 인터넷에 연결된 뒤 로그인하세요.</div>}
     </div>

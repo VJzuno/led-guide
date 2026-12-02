@@ -38,7 +38,7 @@ export function Projects() {
               <div class="row wrap" style="gap:6px;margin-top:8px">
                 <span class="tag">공연 {showsOf(p).length}</span>
                 <span class="tag">LED {leds.length}</span>
-                <span class="tag">보더 {bs.length}</span>
+                <span class="tag">Border {bs.length}</span>
               </div>
               <div class="small muted num" style="margin-top:8px">{timeAgo(last)}</div>
             </a>
@@ -49,7 +49,7 @@ export function Projects() {
   );
 }
 
-/** 프로젝트 하나: LED 메이커 + 보더 */
+/** 프로젝트 하나: LED 메이커 + Border */
 export function ProjectView({ id }: { id: string }) {
   useStore();
   const p = getProject(id);
@@ -118,7 +118,7 @@ export function ProjectView({ id }: { id: string }) {
   );
 }
 
-/** 공연 하나: 같은 LED 해상도로 묶인 LED 가이드 + 보더 */
+/** 공연 하나: 같은 LED 해상도로 묶인 LED 가이드 + Border */
 function ShowBlock({ pid, show, S, canDelete }: { pid: string; show: Show; S: ReturnType<typeof useSelection>; canDelete: boolean }) {
   const [menu, setMenu] = useState(false);
   const leds = ledsOfShow(pid, show.id);
@@ -141,7 +141,7 @@ function ShowBlock({ pid, show, S, canDelete }: { pid: string; show: Show; S: Re
             <button class="btn" aria-label="공연 아래로" onClick={() => moveShow(pid, show.id, 1)}>▼ 아래로</button>
             <button class="btn" onClick={() => { duplicateShow(pid, show.id); setMenu(false); toast('공연 복제됨'); }}>복제</button>
             {canDelete && <button class="btn danger" onClick={async () => {
-              if (await ask(`"${show.name}" 공연을 삭제할까요?\n안의 LED ${leds.length}개 · 보더 ${borders.length}개는 휴지통으로 갑니다.`, '삭제')) { removeShow(pid, show.id); toast('공연 삭제됨'); }
+              if (await ask(`"${show.name}" 공연을 삭제할까요?\n안의 LED ${leds.length}개 · Border ${borders.length}개는 휴지통으로 갑니다.`, '삭제')) { removeShow(pid, show.id); toast('공연 삭제됨'); }
             }}>삭제</button>}
             <button class="btn ghost" onClick={() => setMenu(false)}>닫기</button>
           </div>
@@ -151,7 +151,6 @@ function ShowBlock({ pid, show, S, canDelete }: { pid: string; show: Show; S: Re
       <div class="show-cols">
       <div class="show-col">
       <div class="show-sub">LED 가이드</div>
-      {leds.length === 0 && <div class="small muted show-empty">아직 LED가 없어요.</div>}
       {leds.map((l) => {
         const lay = inputLayout(l);
         const on = S.has(l.id);
@@ -176,12 +175,12 @@ function ShowBlock({ pid, show, S, canDelete }: { pid: string; show: Show; S: Re
         );
       })}
 
-      {!S.mode && <button class="btn block show-add-one" onClick={() => { const l = addLed(newLedInShow(pid, show.id)); go(`/led/${l.id}/in`); }}>+ LED</button>}
+      {!S.mode && (() => { const add = () => { const l = addLed(newLedInShow(pid, show.id)); go(`/led/${l.id}/in`); };
+        return leds.length ? <button class="btn block show-add-one" onClick={add}>+ LED</button> : <NewBox label="LED" onClick={add} />; })()}
       </div>
 
       {!S.mode && <div class="show-col">
-        <div class="show-sub">보더</div>
-        {borders.length === 0 && <div class="small muted show-empty">보더 묶음이 없어요. 공연 LED 해상도로 만들어져요.</div>}
+        <div class="show-sub">Border</div>
         {borders.map((b) => (
           <div key={b.id} class="led-row" onClick={() => go(`/border/${b.id}`)}>
             <span class="no">▢</span>
@@ -192,7 +191,8 @@ function ShowBlock({ pid, show, S, canDelete }: { pid: string; show: Show; S: Re
             <div class="row" style="gap:4px" onClick={(e) => e.stopPropagation()}><BorderMenu id={b.id} /></div>
           </div>
         ))}
-        <button class="btn block show-add-one" onClick={() => { const b = addBorder(newBorderSet(pid, show.id)); go(`/border/${b.id}`); }}>+ 보더</button>
+        {(() => { const add = () => { const b = addBorder(newBorderSet(pid, show.id)); go(`/border/${b.id}`); };
+          return borders.length ? <button class="btn block show-add-one" onClick={add}>+ Border</button> : <NewBox label="BORDER" onClick={add} />; })()}
       </div>}
 
       {!S.mode && <CueColumn pid={pid} show={show} />}
@@ -201,14 +201,18 @@ function ShowBlock({ pid, show, S, canDelete }: { pid: string; show: Show; S: Re
   );
 }
 
+/** 칸이 비었을 때: 큰 점선 박스 "+ NEW ○○" */
+function NewBox({ label, onClick }: { label: string; onClick: () => void }) {
+  return <button class="new-box" onClick={onClick}><span class="plus">+</span><span>NEW {label}</span></button>;
+}
+
 /** 공연 카드 오른쪽: 이 공연에 연결된 큐시트 */
 function CueColumn({ pid, show }: { pid: string; show: Show }) {
   const cues = cueShowsFor(pid, show.id);
   const open = (id: string) => { selectCue(id); go('/tool/cuesheet'); };
   return (
     <div class="show-col">
-      <div class="show-sub">큐시트</div>
-      {cues.length === 0 && <div class="small muted show-empty">이 공연의 큐시트가 없어요.</div>}
+      <div class="show-sub">Cuesheet</div>
       {cues.map((c) => (
         <div key={c.id} class="led-row" onClick={() => open(c.id)}>
           <span class="no">♪</span>
@@ -219,17 +223,18 @@ function CueColumn({ pid, show }: { pid: string; show: Show }) {
           <span class="muted">›</span>
         </div>
       ))}
-      <button class="btn block show-add-one" onClick={() => { const p = getProject(pid); const id = createCue(pid, show.id, [p?.name, show.name].filter(Boolean).join(' · ')); open(id); }}>+ 큐시트</button>
+      {(() => { const add = () => { const p = getProject(pid); const id = createCue(pid, show.id, [p?.name, show.name].filter(Boolean).join(' · ')); open(id); };
+        return cues.length ? <button class="btn block show-add-one" onClick={add}>+ Cuesheet</button> : <NewBox label="CUESHEET" onClick={add} />; })()}
     </div>
   );
 }
 
 function BorderMenu({ id }: { id: string }) {
   const [open, setOpen] = useState(false);
-  if (!open) return <button class="btn icon ghost" aria-label="보더 메뉴" onClick={() => setOpen(true)}>⋯</button>;
+  if (!open) return <button class="btn icon ghost" aria-label="Border 메뉴" onClick={() => setOpen(true)}>⋯</button>;
   return (
     <div class="row" style="gap:4px">
-      <button class="chip" onClick={() => { duplicateBorder(id); setOpen(false); toast('보더 묶음 복제됨'); }}>복제</button>
+      <button class="chip" onClick={() => { duplicateBorder(id); setOpen(false); toast('Border 묶음 복제됨'); }}>복제</button>
       <button class="chip" style="color:var(--danger)" onClick={() => { trashBorder(id); toast('휴지통으로 이동'); }}>삭제</button>
       <button class="chip" onClick={() => setOpen(false)}>✕</button>
     </div>

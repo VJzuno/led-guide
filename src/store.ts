@@ -245,7 +245,7 @@ export function newBorderSet(projectId: string, showId?: string): BorderSet {
   const sz = showSize(projectId, showId);
   const W = sz?.w || 1920, H = sz?.h || 1080;
   const n = (showId ? bordersOfShow(projectId, showId) : bordersOf(projectId)).length + 1;
-  return { id: uid(), projectId, showId, follow: true, order: now, name: '보더 ' + n, W, H, layers: [newLayer(uid(), '레이어 1', W, H)], createdAt: now, updatedAt: now };
+  return { id: uid(), projectId, showId, follow: true, order: now, name: 'Border ' + n, W, H, layers: [newLayer(uid(), '레이어 1', W, H)], createdAt: now, updatedAt: now };
 }
 export function addBorder(b: BorderSet) {
   state.borders = [...state.borders, b];

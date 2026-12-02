@@ -844,3 +844,33 @@ details.sec:not([open]) > summary { border-radius: 6px; }
   .led-row { cursor: pointer; }
   .led-row:hover { background: rgba(255,255,255,.035); }
 }
+
+/* 컴퓨터: 프로젝트 화면 크게 (글자·줄·버튼) */
+@media (min-width: 1024px) {
+  .proj-name { font-size: 28px; }
+  .proj-grid .proj-card { padding: 22px; }
+  .proj-grid .tag { font-size: 13px; padding: 4px 10px; }
+  .show-card { padding: 26px 28px; margin-bottom: 22px; }
+  .show-name { font-size: 34px; }
+  .show-head .small { font-size: 14px; }
+  .show-sub { font-size: 13px; margin-top: 14px; }
+  .show-card .led-row { min-height: 74px; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 14px; }
+  .show-card .led-row .no { font-size: 20px; }
+  .show-card .led-row > div > div:first-child { font-size: 18px; }
+  .show-card .led-row .small { font-size: 14px; }
+  .show-card .led-row .tag { font-size: 14px; padding: 6px 12px; }
+  .show-card .show-empty { font-size: 14px; padding: 10px 0; }
+  .show-card .show-add-one { min-height: 52px; font-size: 16px; }
+  .show-card .btn.icon { min-width: 40px; min-height: 40px; font-size: 18px; }
+  .add-show { min-height: 60px; font-size: 16px; }
+  .topbar h1 { font-size: 32px; }
+}
+
+/* 빈 칸: 큰 점선 박스 NEW ○○ */
+.new-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 120px; margin-top: 10px;
+  background: transparent; border: 1.5px dashed var(--ar-line); border-radius: 6px; color: var(--ar-muted);
+  font: 600 14px/1.2 var(--f-mono); letter-spacing: .08em; cursor: pointer; transition: border-color .15s, color .15s, background .15s; }
+.new-box .plus { font-size: 26px; font-weight: 400; line-height: 1; }
+.new-box:hover, .new-box:active { border-color: var(--ar-mint); color: var(--ar-mint); background: rgba(127,255,210,.04); }
+@media (min-width: 900px) { .show-col .new-box { flex: 1; margin-top: 8px; } }
+@media (min-width: 1024px) { .new-box { min-height: 150px; font-size: 16px; } .new-box .plus { font-size: 32px; } }
