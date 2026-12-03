@@ -168,8 +168,14 @@ async function boot() {
     requestPersist();
     await restoreSyncMeta();
     importOldBorderMaker();
-    // Border 기본 이름 → 프로젝트명_Border (예전 "보더 1", "Border 1")
-    for (const b of state.borders) { const m = /^(보더|Border)\s*(\d+)$/.exec(b.name || ''); if (m) updateBorder(b.id, (x) => { x.name = defaultBorderName(b.projectId, +m[2]); }); }
+    // Border 기본 이름 → 기준LED이름_Border (예전 "보더 1", "Border 1", "프로젝트명_Border 2")
+    for (const b of state.borders) {
+      const pn = (state.projects.find((p) => p.id === b.projectId)?.name || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const m = /^(?:보더|Border)\s*(\d+)$/.exec(b.name || '') || (pn ? new RegExp(`^${pn}_Border(?:\\s+(\\d+))?$`).exec(b.name || '') : null);
+      if (!m) continue;
+      const nn = defaultBorderName(b.projectId, +(m[1] || 1), b.showId);
+      if (nn !== b.name) updateBorder(b.id, (x) => { x.name = nn; });
+    }
   } catch (e) {
     console.error(e);
     alert('저장소를 열 수 없습니다. 개인정보 보호 모드인지 확인하세요.');

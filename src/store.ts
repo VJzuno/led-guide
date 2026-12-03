@@ -241,16 +241,25 @@ export function duplicateProject(id: string) {
 
 /* ---------- 보더 묶음 ---------- */
 /** 기본 이름: 프로젝트명_Border (두 번째부터 _Border 2) */
-export function defaultBorderName(projectId: string, n: number) {
-  const p = getProject(projectId)?.name || 'ZUNO';
-  return `${p}_Border${n > 1 ? ' ' + n : ''}`;
+/** Border·내보내기 파일 이름 앞부분: 그 공연의 기준 LED(첫 LED) 이름 → 없으면 공연 이름 → 프로젝트 이름 */
+export function borderBaseName(projectId: string, showId?: string) {
+  const p = getProject(projectId);
+  if (!p) return 'ZUNO';
+  const sid = showKey(p, showId);
+  const led = ledsOfShow(projectId, sid)[0];
+  if (led?.name?.trim()) return led.name.trim();
+  const sh = showsOf(p).find((s) => s.id === sid);
+  return sh && !/^공연\s*\d+$/.test(sh.name) ? sh.name : p.name || 'ZUNO';
+}
+export function defaultBorderName(projectId: string, n: number, showId?: string) {
+  return `${borderBaseName(projectId, showId)}_Border${n > 1 ? ' ' + n : ''}`;
 }
 export function newBorderSet(projectId: string, showId?: string): BorderSet {
   const now = Date.now();
   const sz = showSize(projectId, showId);
   const W = sz?.w || 1920, H = sz?.h || 1080;
   const n = (showId ? bordersOfShow(projectId, showId) : bordersOf(projectId)).length + 1;
-  return { id: uid(), projectId, showId, follow: true, order: now, name: defaultBorderName(projectId, n), W, H, layers: [newLayer(uid(), '레이어 1', W, H)], createdAt: now, updatedAt: now };
+  return { id: uid(), projectId, showId, follow: true, order: now, name: defaultBorderName(projectId, n, showId), W, H, layers: [newLayer(uid(), '레이어 1', W, H)], createdAt: now, updatedAt: now };
 }
 export function addBorder(b: BorderSet) {
   state.borders = [...state.borders, b];

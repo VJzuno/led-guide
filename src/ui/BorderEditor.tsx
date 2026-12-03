@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { useStore, getBorder, getProject, updateBorder, uid, ask, toast, showSize, showOf, syncShowBorders, ledsOfShow } from '../store';
+import { useStore, getBorder, getProject, updateBorder, uid, ask, toast, showSize, showOf, syncShowBorders, ledsOfShow, borderBaseName } from '../store';
 import { renderLayer, renderMerged, toPng, layerFileName, mergedFileName, newLayer } from '../border';
 import { deliver, deliverMany, renderToCanvas } from '../export';
 import type { BorderSet, BorderLayer, BorderWin } from '../types';
@@ -35,7 +35,7 @@ export function BorderEditor({ id }: { id: string }) {
     setBusy('렌더링 중…');
     try {
       const files: { name: string; blob: Blob }[] = [];
-      const pname = getProject(B.projectId)?.name || 'ZUNO';
+      const pname = borderBaseName(B.projectId, B.showId);
       const used = new Map<string, number>();
       for (const l of list) {
         // 같은 레이어 이름이 있으면 _2, _3 붙임
@@ -54,7 +54,7 @@ export function BorderEditor({ id }: { id: string }) {
     try {
       const blob = await toPng(renderMerged(document.createElement('canvas'), B, 1));
       setBusy('');
-      await deliver(blob, mergedFileName(getProject(B.projectId)?.name || 'ZUNO', B));
+      await deliver(blob, mergedFileName(borderBaseName(B.projectId, B.showId), B));
     } catch (e: any) { toast(e?.message || '저장 실패'); }
     setBusy('');
   };
