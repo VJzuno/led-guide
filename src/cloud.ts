@@ -1,7 +1,7 @@
 /* 클라우드 동기화 (Firebase · 커플앱/LiMiNaL과 같은 방식)
  * - 구글 로그인(Firebase Auth): 한 번 로그인하면 계속 유지 (1시간 만료 없음)
  * - Firestore 실시간 리스너: 다른 기기에서 바꾸면 거의 바로 이 기기에 반영
- * - 이 기기에서 바꾸면 1.5초 뒤 바뀐 항목만 올림. 오프라인이면 Firestore가 모아 뒀다가 온라인 되면 보냄
+ * - 이 기기에서 바꾸면 0.25초 뒤 바뀐 항목만 바로 올림 (서버 확인은 기다리지 않음). 오프라인이면 Firestore가 모아 뒀다가 온라인 되면 보냄
  * - 데이터 위치: users/{uid}/projects|leds|borders|tools/{id}  (규칙: 본인 uid만)
  * - 항목마다 updatedAt 이 더 새로운 쪽이 이김. 휴지통(소프트 삭제)도 updatedAt 으로 전파, 영구 삭제는 문서 삭제 */
 import { initializeApp } from 'firebase/app';
@@ -10,7 +10,7 @@ import {
   GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, type User,
 } from 'firebase/auth';
 import {
-  initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  initializeFirestore, memoryLocalCache,
   collection, doc, onSnapshot, setDoc, deleteDoc, type Firestore, type Unsubscribe,
 } from 'firebase/firestore';
 import { firebaseConfig } from './firebase-config';
@@ -32,7 +32,8 @@ const cfg = { ...firebaseConfig, authDomain: isIOS() && /\.(web\.app|firebaseapp
 const app = initializeApp(cfg);
 const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence], popupRedirectResolver: browserPopupRedirectResolver });
 let db: Firestore | null = null;
-const getDb = () => (db ||= initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }));
+// 메모리 캐시: 데이터는 앱 자체 IndexedDB에 이미 있음. Firestore 디스크 캐시(여러 탭 관리)는 아이폰에서 시작·쓰기가 느려서 안 씀
+const getDb = () => (db ||= initializeFirestore(app, { localCache: memoryLocalCache() }));
 
 /* ---------- 상태 ---------- */
 export type CloudStatus = 'off' | 'connecting' | 'synced' | 'syncing' | 'offline' | 'error';
@@ -78,7 +79,7 @@ let unsubs: Unsubscribe[] = [];
 const synced: Record<Kind | 'tools', Map<string, number>> = { projects: new Map(), leds: new Map(), borders: new Map(), tools: new Map() };
 const ready = new Set<string>(); // 첫 서버 스냅샷을 받은 컬렉션
 let pushTimer: number | undefined;
-let pushing = false;
+let inflight = 0; // 서버 확인을 기다리는 쓰기 수 (기다리는 동안에도 다음 변경은 바로 보냄)
 
 const clean = (o: any) => JSON.parse(JSON.stringify(o)); // undefined 제거 (Firestore 금지)
 /** 큐시트처럼 큰 도구 값: 문서 한도(1MB) 넘으면 표지 이미지 빼고 올림 (표지는 열면 다시 만들어짐) */
@@ -124,36 +125,37 @@ function startSync(u: User) {
     if (!snap.metadata.fromCache) { ready.add('tools'); afterReady(); }
   }, (e) => setStatus('error', friendly(e))));
 }
-function stopSync() { unsubs.forEach((f) => f()); unsubs = []; ready.clear(); KINDS.forEach((k) => synced[k].clear()); synced.tools.clear(); }
+function stopSync() { unsubs.forEach((f) => f()); unsubs = []; ready.clear(); inflight = 0; KINDS.forEach((k) => synced[k].clear()); synced.tools.clear(); }
 
 /** 네 컬렉션 첫 스냅샷을 다 받으면: 이 기기에만 있거나 더 새로운 것 올리기 */
-function afterReady() { if (ready.size >= 4) schedulePush(0); }
+function afterReady() { schedulePush(0); }
 
-function schedulePush(ms = 600) {
+function schedulePush(ms = 250) {
   if (!user) return;
   clearTimeout(pushTimer);
   pushTimer = window.setTimeout(push, ms);
 }
 
-async function push() {
-  if (!user || ready.size < 4) return;
-  if (pushing) { schedulePush(800); return; }
-  pushing = true;
+/** 바뀐 항목만 바로 보냄. 서버 확인은 기다리지 않음 (큰 항목 하나가 늦어도 다른 변경이 막히지 않게)
+ *  컬렉션마다 서버 첫 스냅샷을 받은 뒤부터 그 컬렉션을 보냄 (안 받은 상태로 보내면 더 새 서버 값을 덮을 수 있음) */
+function push() {
+  if (!user) return;
   const base = `users/${user.uid}`;
   const jobs: Promise<unknown>[] = [];
-  try {
-    for (const kind of KINDS) {
-      const list = state[kind] as any[];
-      const ids = new Set(list.map((x) => x.id));
-      for (const it of list) {
-        const at = it.updatedAt || 0;
-        if ((synced[kind].get(it.id) ?? -1) >= at) continue;
-        synced[kind].set(it.id, at);
-        jobs.push(setDoc(doc(getDb(), `${base}/${kind}/${it.id}`), clean(it)));
-      }
-      // 이 기기에서 영구 삭제한 것
-      for (const id of [...synced[kind].keys()]) if (!ids.has(id)) { synced[kind].delete(id); jobs.push(deleteDoc(doc(getDb(), `${base}/${kind}/${id}`))); }
+  for (const kind of KINDS) {
+    if (!ready.has(kind)) continue;
+    const list = state[kind] as any[];
+    const ids = new Set(list.map((x) => x.id));
+    for (const it of list) {
+      const at = it.updatedAt || 0;
+      if ((synced[kind].get(it.id) ?? -1) >= at) continue;
+      synced[kind].set(it.id, at);
+      jobs.push(setDoc(doc(getDb(), `${base}/${kind}/${it.id}`), clean(it)));
     }
+    // 이 기기에서 영구 삭제한 것
+    for (const id of [...synced[kind].keys()]) if (!ids.has(id)) { synced[kind].delete(id); jobs.push(deleteDoc(doc(getDb(), `${base}/${kind}/${id}`))); }
+  }
+  if (ready.has('tools')) {
     const tools = collectTools();
     for (const { key } of TOOL_KEYS) {
       const t = tools[key];
@@ -165,14 +167,14 @@ async function push() {
       synced.tools.set(key, at);
       jobs.push(setDoc(doc(getDb(), `${base}/tools/${key}`), { value: v, at }));
     }
-    if (jobs.length) {
-      setStatus('syncing');
-      await Promise.all(jobs); // 오프라인이면 온라인 될 때 끝남
-    }
-    setStatus('synced');
-  } catch (e: any) {
-    setStatus('error', friendly(e));
-  } finally { pushing = false; }
+  }
+  if (!jobs.length) { if (!inflight && ready.size >= 4 && status !== 'synced') setStatus('synced'); return; }
+  inflight += jobs.length;
+  setStatus('syncing');
+  for (const j of jobs) {
+    j.then(() => { if (--inflight === 0) setStatus('synced'); })
+      .catch((e) => { inflight--; setStatus('error', friendly(e)); });
+  }
 }
 
 let started = false;
