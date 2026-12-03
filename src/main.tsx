@@ -22,6 +22,7 @@ import { Lock } from './ui/Lock';
 import { Projects, ProjectView } from './ui/Projects';
 import { BorderEditor } from './ui/BorderEditor';
 import { Club } from './ui/Club';
+import { Home } from './ui/Home';
 import { ToolFrame } from './ui/ToolFrame';
 import { InputGuide } from './ui/InputGuide';
 import { OutputGuide } from './ui/OutputGuide';
@@ -110,11 +111,12 @@ function App() {
   else if (parts[0] === 'tool' && parts[1] === 'framedelay') { page = <ToolFrame src="tools/frame-delay.html" title="프레임 딜레이 테스트" back="/menu" />; tab = 'menu'; }
   else if (parts[0] === 'recent') { page = <Recent />; tab = 'menu'; }
   else if (parts[0] === 'menu') { page = <Menu sub={parts[1]} />; tab = 'menu'; }
-  else page = <Projects />;
+  else if (parts[0] === 'projects') page = <Projects />;
+  else { page = <Home />; tab = 'home'; }
 
-  // 하단바: 프로젝트(LED 메이커·보더) / 클럽(3D 로고 · SPVS 보고서 등) / 더보기
-  const tabs: [string, string, 'folder' | 'club' | 'doc' | 'more', string][] = [
-    ['projects', '/projects', 'folder', '프로젝트'], ['club', '/club', 'club', '클럽'],
+  // 하단바: 홈 / 행사(프로젝트: LED 가이드·Border·큐시트) / 클럽(3D 로고 · SPVS 보고서 등) / 더보기
+  const tabs: [string, string, 'home' | 'folder' | 'club' | 'doc' | 'more', string][] = [
+    ['home', '/', 'home', '홈'], ['projects', '/projects', 'folder', '행사'], ['club', '/club', 'club', '클럽'],
     ['menu', '/menu', 'more', '더보기'],
   ];
 

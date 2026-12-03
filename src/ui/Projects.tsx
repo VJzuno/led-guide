@@ -19,7 +19,7 @@ export function Projects() {
   const list = liveProjects();
   return (
     <div class="screen has-header">
-      <AppHeader title="프로젝트" right={<button class="ah-round" aria-label="새 프로젝트" onClick={() => { const p = createProject(); go(`/project/${p.id}`); }}>+</button>} />
+      <AppHeader title="행사" right={<button class="ah-round" aria-label="새 행사" onClick={() => { const p = createProject(); go(`/project/${p.id}`); }}>+</button>} />
       {!onFirebaseHost() && (
         <a class="card sync-card accent" href="#/menu/backup" style="margin:0 0 12px">
           <span class="sync-ic">→</span>
@@ -27,7 +27,7 @@ export function Projects() {
           <span class="chip on">방법</span>
         </a>
       )}
-      {list.length === 0 && <div class="card empty">프로젝트가 없습니다. <b>+ 새 프로젝트</b>로 시작하세요.</div>}
+      {list.length === 0 && <div class="card empty">행사가 없습니다. <b>+</b>로 새 행사를 만드세요.</div>}
       <div class="proj-grid">
         {list.map((p) => {
           const leds = ledsOf(p.id), bs = bordersOf(p.id);
@@ -59,7 +59,7 @@ export function ProjectView({ id }: { id: string }) {
   const [busy, setBusy] = useState('');
   const [menu, setMenu] = useState(false);
   useEffect(() => { syncShowBorders(id); });
-  if (!p || p.deletedAt) return <div class="screen"><TopBar title="프로젝트 없음" back="/projects" /></div>;
+  if (!p || p.deletedAt) return <div class="screen"><TopBar title="행사 없음" back="/projects" /></div>;
 
   const picked = S.picked.map(getLed).filter(Boolean) as Led[];
   const doExport = async (kinds: GuideKind[]) => {
@@ -82,16 +82,16 @@ export function ProjectView({ id }: { id: string }) {
 
   return (
     <div class={'screen' + (S.mode ? ' selecting' : '')}>
-      <TopBar title={p.name || '이름 없음'} sub="프로젝트" back="/projects" right={
+      <TopBar title={p.name || '이름 없음'} sub="행사" back="/projects" right={
         S.mode ? <button class="btn" onClick={S.exit}>완료</button>
-          : <button class="btn icon ghost" aria-label="프로젝트 메뉴" onClick={() => setMenu(!menu)}>⋯</button>
+          : <button class="btn icon ghost" aria-label="행사 메뉴" onClick={() => setMenu(!menu)}>⋯</button>
       } />
       {menu && !S.mode && (
         <div class="card stack" style="margin-bottom:12px">
-          <input class="input" value={p.name} aria-label="프로젝트 이름" onInput={(e) => updateProject(id, { name: (e.target as HTMLInputElement).value })} />
+          <input class="input" value={p.name} aria-label="행사 이름" onInput={(e) => updateProject(id, { name: (e.target as HTMLInputElement).value })} />
           <div class="row wrap">
-            <button class="btn" onClick={() => { duplicateProject(id); setMenu(false); toast('프로젝트 복제됨'); }}>복제</button>
-            <button class="btn danger" onClick={async () => { if (await ask('프로젝트를 휴지통으로 옮길까요?\n더보기 → 휴지통에서 복구할 수 있습니다.', '휴지통으로')) { trashProject(id); go('/projects'); toast('휴지통으로 이동'); } }}>삭제</button>
+            <button class="btn" onClick={() => { duplicateProject(id); setMenu(false); toast('행사 복제됨'); }}>복제</button>
+            <button class="btn danger" onClick={async () => { if (await ask('행사를 휴지통으로 옮길까요?\n더보기 → 휴지통에서 복구할 수 있습니다.', '휴지통으로')) { trashProject(id); go('/projects'); toast('휴지통으로 이동'); } }}>삭제</button>
             <button class="btn ghost" onClick={() => setMenu(false)}>닫기</button>
           </div>
         </div>
