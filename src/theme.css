@@ -914,3 +914,17 @@ body, button, input, select, textarea { font-family: var(--f-body); }
 .ft-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .ft-row .lbl { min-width: 36px; font-size: 12px; color: var(--muted, #8E8E8E); }
 .ft-row .seg { flex: 1; overflow-x: auto; }
+
+/* 컴퓨터: 오른쪽 설정 칸 넓게 + 면 목록은 이름 한 줄 전체, 아래 줄에 크기·갭·버튼 (이름 안 잘리게) */
+@media (min-width: 1024px) {
+  .ed-side .face-head { display: none; }
+  .ed-side .face-row { grid-template-columns: 18px minmax(0, 1fr) 70px auto; grid-template-areas: "i n n n" ". s g b"; row-gap: 6px; padding: 8px 0; }
+  .ed-side .face-row .idx { grid-area: i; }
+  .ed-side .face-row .fname { grid-area: n; }
+  .ed-side .face-row .fsize { grid-area: s; }
+  .ed-side .face-row .fgap { grid-area: g; }
+  .ed-side .face-row .fbtn { grid-area: b; align-self: start; }
+}
+@media (min-width: 1400px) {
+  .ed { grid-template-columns: minmax(0, 1fr) 580px; }
+}
