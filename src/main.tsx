@@ -105,17 +105,17 @@ function App() {
   else if (parts[0] === 'border' && parts[1]) page = <BorderEditor id={parts[1]} key={parts[1]} />;
   else if (parts[0] === 'club' && parts[1] === 'logo' || parts[0] === 'logo') { page = <ToolFrame src="tools/metal-logo.html" title="3D 로고" back="/club" />; tab = 'club'; }
   else if (parts[0] === 'club') { page = <Club />; tab = 'club'; }
-  else if (parts[0] === 'report') { page = <ToolFrame src="tools/worklog.html" title="SPVS 보고서" />; tab = 'report'; }
+  else if (parts[0] === 'club' && parts[1] === 'report' || parts[0] === 'report') { page = <ToolFrame src="tools/worklog.html" title="SPVS 보고서" back="/club" />; tab = 'club'; }
   else if (parts[0] === 'tool' && parts[1] === 'cuesheet') { page = <ToolFrame src="tools/cuesheet.html" title="큐시트 메이커" back="/menu" />; tab = 'menu'; }
   else if (parts[0] === 'tool' && parts[1] === 'framedelay') { page = <ToolFrame src="tools/frame-delay.html" title="프레임 딜레이 테스트" back="/menu" />; tab = 'menu'; }
   else if (parts[0] === 'recent') { page = <Recent />; tab = 'menu'; }
   else if (parts[0] === 'menu') { page = <Menu sub={parts[1]} />; tab = 'menu'; }
   else page = <Projects />;
 
-  // 하단바: 프로젝트(LED 메이커·보더) / 클럽(3D 로고 등) / SPVS 보고서 / 더보기
+  // 하단바: 프로젝트(LED 메이커·보더) / 클럽(3D 로고 · SPVS 보고서 등) / 더보기
   const tabs: [string, string, 'folder' | 'club' | 'doc' | 'more', string][] = [
     ['projects', '/projects', 'folder', '프로젝트'], ['club', '/club', 'club', '클럽'],
-    ['report', '/report', 'doc', 'SPVS 보고서'], ['menu', '/menu', 'more', '더보기'],
+    ['menu', '/menu', 'more', '더보기'],
   ];
 
   return (
