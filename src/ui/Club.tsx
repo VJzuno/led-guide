@@ -1,20 +1,28 @@
-import { AppHeader } from './common';
+import { AppHeader, Icon } from './common';
+import { DEFAULT_LOGO_URL } from '../render';
 
-/** 클럽 탭: 클럽 공연용 도구 모음 (3D 로고 · SPVS 보고서. 기능은 계속 추가) */
-const ITEMS: [string, string, string][] = [
-  ['/club/logo', '3D 로고', '메탈 로고 루프 영상 · 알파'],
-  ['/club/report', 'SPVS 보고서', '근무일지 · 보고서 PDF'],
+/** 클럽 탭: 클럽 공연용 도구 모음 (3D 로고 · SPVS 보고서. 기능은 계속 추가)
+ *  16:9 큰 타일. 컴퓨터는 여러 줄, 폰은 한 줄에 하나 */
+type Item = { href: string; title: string; sub: string; art: 'logo' | 'doc' };
+const ITEMS: Item[] = [
+  { href: '/club/logo', title: '3D 로고', sub: '메탈 로고 루프 영상 · 알파', art: 'logo' },
+  { href: '/club/report', title: 'SPVS 보고서', sub: '근무일지 · 보고서 PDF', art: 'doc' },
 ];
 
 export function Club() {
   return (
     <div class="screen has-header">
       <AppHeader title="클럽" />
-      <div class="card">
-        {ITEMS.map(([href, t, d]) => (
-          <a key={href} class="list-item" href={'#' + href}>
-            <div class="grow"><div style="font-weight:600">{t}</div><div class="small muted">{d}</div></div>
-            <span class="muted">›</span>
+      <div class="club-grid">
+        {ITEMS.map((it) => (
+          <a key={it.href} class="club-tile" href={'#' + it.href}>
+            <div class="club-art">
+              {it.art === 'logo' ? <img src={DEFAULT_LOGO_URL} alt="" /> : <span class="club-ic"><Icon name="doc" /></span>}
+            </div>
+            <div class="club-txt">
+              <div class="club-title">{it.title}</div>
+              <div class="club-sub">{it.sub}</div>
+            </div>
           </a>
         ))}
       </div>
