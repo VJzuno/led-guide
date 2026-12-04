@@ -746,3 +746,24 @@ export function useSelection(order: string[]) {
   const exit = () => { setMode(false); setSel(new Set()); anchor.current = null; };
   return { mode, setMode, picked, has: (id: string) => sel.has(id), click, setMany, all: () => setSel(new Set(order)), exit };
 }
+
+/** 로고 이미지를 앱 통일 색(민트)으로. 배경이 꽉 찬(투명 아닌) 이미지는 색을 입히면 네모가 되니 원본 그대로 */
+export function TintImg({ src, alt = '', class: cls = '', onClick }: { src: string; alt?: string; class?: string; onClick?: () => void }) {
+  const [opaque, setOpaque] = useState(false);
+  useEffect(() => {
+    let off = false;
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = 24; c.height = 24;
+        const g = c.getContext('2d')!; g.drawImage(im, 0, 0, 24, 24);
+        const d = g.getImageData(0, 0, 24, 24).data;
+        const a = [0, 23, 24 * 23, 24 * 24 - 1].map((i) => d[i * 4 + 3]);
+        if (!off) setOpaque(a.every((v) => v > 240));
+      } catch { /* 다른 출처 이미지: 그냥 색 입힘 */ }
+    };
+    im.src = src;
+    return () => { off = true; };
+  }, [src]);
+  return <img src={src} alt={alt} class={(cls + (opaque ? '' : ' tint')).trim()} onClick={onClick} />;
+}

@@ -55,6 +55,15 @@ input:focus { outline: none; border-color: var(--mint); }
 .scale input[type=number] { width: 72px; flex: none; }
 .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .btns button { flex: 1 1 auto; font-size: 12px; padding: 6px 8px; }
+.key { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.key .krow { display: flex; gap: 6px; align-items: center; }
+.key .krow button { flex: 1 1 auto; font-size: 12px; padding: 6px 8px; }
+.key .sw { width: 22px; height: 22px; flex: none; border-radius: 4px; border: 1px solid #555; background: repeating-conic-gradient(#333 0 25%, #262626 0 50%) 0 0 / 8px 8px; }
+.key .sl { display: grid; grid-template-columns: 56px 1fr 34px; gap: 8px; align-items: center; margin-top: 8px; font-size: 11.5px; color: var(--dim); }
+.key .sl input { accent-color: var(--mint); width: 100%; }
+.key .sl b { font-weight: 500; color: var(--text); text-align: right; }
+button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B; font-weight: 700; }
+#stage.picking canvas { cursor: crosshair !important; }
 .hint { font-size: 11.5px; color: var(--dim); margin-top: 6px; }
 .seg { display: flex; gap: 4px; }
 .seg button { flex: 1; font-size: 12px; }
@@ -88,9 +97,9 @@ input:focus { outline: none; border-color: var(--mint); }
   </section>
 
   <section class="box">
-    <h2>로고 <span style="font-weight:500">1~2개</span><span class="sp"></span><button class="ghost" id="autoLay" style="font-size:11px;padding:4px 8px">자동 배치</button></h2>
+    <h2>로고 <span style="font-weight:500">1~2개</span><span class="sp"></span><button class="ghost" id="selAll" style="font-size:11px;padding:4px 8px">둘 다 선택</button><button class="ghost" id="autoLay" style="font-size:11px;padding:4px 8px">자동 배치</button></h2>
     <div id="logos" style="display:flex;flex-direction:column;gap:10px"></div>
-    <div class="hint">미리보기에서 로고를 끌어서 옮기고, 휠로 크기를 바꿀 수 있어요. 방향키 1px · Shift+방향키 10px. 가운데 근처에서는 가운데에 붙어요. X·Y는 로고 가운데 좌표예요.</div>
+    <div class="hint">끌어서 이동 · 모서리 핸들로 크기(비율 고정) · 휠로 크기. <b>Shift+클릭</b> 또는 <b>둘 다 선택</b>으로 두 로고를 같이 옮겨요. 방향키 1px · Shift+방향키 10px. 가운데 근처에서는 가운데에 붙어요(Alt 누르면 안 붙음). X·Y는 로고 가운데 좌표.</div>
   </section>
 
   <section class="box">
@@ -126,34 +135,82 @@ input:focus { outline: none; border-color: var(--mint); }
     bg: saved.bg || 'transparent',
     presets: Array.isArray(saved.presets) && saved.presets.length ? saved.presets : DEFAULT_PRESETS.slice(),
     fname: saved.fname || '',
-    logos: [null, null], // { img, src, iw, ih, scale, x, y }  x·y = 로고 가운데 (px)
+    /* 로고: { src, orig(원본 Image), od(원본 ImageData), ow, oh, key, img(그릴 이미지), cx, cy(원본 안 잘라낸 위치), iw, ih, scale, x, y }
+       x·y = 로고(보이는 부분) 가운데 (프레임 px) */
+    logos: [null, null],
     sel: 0,
+    group: new Set(), // 같이 선택된 로고들
   };
   const persist = () => {
     try { localStorage.setItem(KEY, JSON.stringify({ W: S.W, H: S.H, bg: S.bg, presets: S.presets, fname: S.fname })); } catch {}
   };
+  const selected = () => [...S.group].filter((i) => S.logos[i]);
+  const selectOnly = (i) => { S.sel = i; S.group = new Set([i]); };
 
-  /* ---------- 로고 이미지: 이 기기 IndexedDB에 보관 (다음에 열어도 그대로) ---------- */
+  /* ---------- 로고 이미지: 이 기기 IndexedDB에 보관 ---------- */
   const idb = () => new Promise((res, rej) => { const r = indexedDB.open('zuno-djlogo', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
   const idbSet = async (k, v) => { try { const d = await idb(); d.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch {} };
   const idbGet = async (k) => { try { const d = await idb(); return await new Promise((res) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch { return null; } };
   let saveT;
-  const saveLogos = () => { clearTimeout(saveT); saveT = setTimeout(() => idbSet('logos', S.logos.map((l) => l && { src: l.src, scale: l.scale, x: l.x, y: l.y })), 300); };
+  const saveLogos = () => { clearTimeout(saveT); saveT = setTimeout(() => idbSet('logos', S.logos.map((l) => l && { src: l.src, scale: l.scale, x: l.x, y: l.y, key: l.key })), 300); };
 
-  /* 투명 여백 잘라내기 (로고 파일 바깥 빈 공간 때문에 크기·가운데가 어긋나지 않게) */
+  /* 투명 여백 잘라내기 */
   function trim(img) {
     const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
     const x = c.getContext('2d'); x.drawImage(img, 0, 0);
     let d; try { d = x.getImageData(0, 0, c.width, c.height).data; } catch { return null; }
-    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
-    for (let y = 0; y < c.height; y++) for (let i = 0; i < c.width; i++) if (d[(y * c.width + i) * 4 + 3] > 8) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-    if (x1 < 0 || (x0 === 0 && y0 === 0 && x1 === c.width - 1 && y1 === c.height - 1)) return null;
-    const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
-    o.getContext('2d').drawImage(c, -x0, -y0);
+    const r = alphaBox(d, c.width, c.height);
+    if (!r || (r.x === 0 && r.y === 0 && r.w === c.width && r.h === c.height)) return null;
+    const o = document.createElement('canvas'); o.width = r.w; o.height = r.h;
+    o.getContext('2d').drawImage(c, -r.x, -r.y);
     return o.toDataURL('image/png');
+  }
+  function alphaBox(d, w, h) {
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) if (d[(y * w + i) * 4 + 3] > 8) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
   }
   const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
   const fileToSrc = (f) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+
+  function makeLogo(img, src) {
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    let od = null; try { od = g.getImageData(0, 0, c.width, c.height); } catch {}
+    return { src, orig: img, od, ow: c.width, oh: c.height, key: null, img, cx: 0, cy: 0, iw: c.width, ih: c.height, scale: 1, x: S.W / 2, y: S.H / 2 };
+  }
+
+  /* ---------- 색상 키 (누끼): 고른 색과 가까운 픽셀을 투명하게 ----------
+     tol = 이 거리(%) 안은 완전히 투명 · soft = 그 바깥으로 이만큼 부드럽게 */
+  function buildKeyed(l) {
+    if (!l.key || !l.od) { l.img = l.orig; l.kx = 0; l.ky = 0; l.kw = l.ow; l.kh = l.oh; return; }
+    const { r, g, b, tol, soft } = l.key;
+    const src = l.od.data, out = new ImageData(l.ow, l.oh), d = out.data;
+    const t = tol * 4.4167, s = Math.max(0.0001, soft * 4.4167); // 441.67 = 최대 RGB 거리
+    for (let i = 0; i < src.length; i += 4) {
+      const dr = src[i] - r, dg = src[i + 1] - g, db = src[i + 2] - b;
+      const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+      let a = src[i + 3];
+      if (dist <= t) a = 0; else if (dist < t + s) a = a * (dist - t) / s;
+      d[i] = src[i]; d[i + 1] = src[i + 1]; d[i + 2] = src[i + 2]; d[i + 3] = a;
+    }
+    const bx = alphaBox(d, l.ow, l.oh) || { x: 0, y: 0, w: l.ow, h: l.oh };
+    const c = document.createElement('canvas'); c.width = l.ow; c.height = l.oh;
+    c.getContext('2d').putImageData(out, 0, 0);
+    const o = document.createElement('canvas'); o.width = bx.w; o.height = bx.h;
+    o.getContext('2d').drawImage(c, -bx.x, -bx.y);
+    l.img = o; l.kx = bx.x; l.ky = bx.y; l.kw = bx.w; l.kh = bx.h;
+  }
+  /* 키를 바꿔도 로고가 그 자리에 그대로 있게 (잘라낸 영역이 바뀌어도 원본 기준 위치 유지) */
+  function applyKey(l) {
+    const s = l.scale;
+    const ox = l.x - l.iw * s / 2 - l.cx * s, oy = l.y - l.ih * s / 2 - l.cy * s; // 원본 왼쪽 위 (프레임 px)
+    buildKeyed(l);
+    l.cx = l.kx; l.cy = l.ky; l.iw = l.kw; l.ih = l.kh;
+    l.x = ox + (l.cx + l.iw / 2) * s; l.y = oy + (l.cy + l.ih / 2) * s;
+  }
+  let keyRaf = 0;
+  const reKey = (l) => { cancelAnimationFrame(keyRaf); keyRaf = requestAnimationFrame(() => { applyKey(l); saveLogos(); draw(); }); };
 
   async function setLogo(i, file) {
     if (!file || !file.type.startsWith('image/')) return;
@@ -162,12 +219,11 @@ input:focus { outline: none; border-color: var(--mint); }
     const t = trim(img);
     if (t) { src = t; img = await loadImg(src); }
     const other = S.logos[1 - i];
-    S.logos[i] = { img, src, iw: img.naturalWidth, ih: img.naturalHeight, scale: 1, x: S.W / 2, y: S.H / 2 };
-    S.sel = i;
+    S.logos[i] = makeLogo(img, src);
+    selectOnly(i);
     if (other) autoLayout(); else fitOne(i, 1);
     saveLogos(); renderPanel(); draw();
   }
-  /* 한 칸 안에 꽉 맞추기: 높이 80% · 칸 너비 90% 중 작은 쪽 */
   function fitOne(i, cols, col = 0) {
     const l = S.logos[i]; if (!l) return;
     const cw = S.W / cols;
@@ -192,29 +248,40 @@ input:focus { outline: none; border-color: var(--mint); }
     st.style.width = Math.round(S.W * view.k) + 'px';
     st.style.height = Math.round(S.H * view.k) + 'px';
     st.classList.toggle('solid', S.bg !== 'transparent');
-    // 미리보기 캔버스는 화면 픽셀만큼만 (큰 프레임도 가볍게)
     const dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = Math.max(1, Math.round(S.W * view.k * dpr)); cv.height = Math.max(1, Math.round(S.H * view.k * dpr));
   }
+  const HS = 9; // 모서리 핸들 크기 (화면 px)
   function draw() {
     const k = cv.width / S.W;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.save(); ctx.scale(k, k);
-    // 배경·로고는 프레임 좌표로
     ctx.clearRect(0, 0, S.W, S.H);
     if (S.bg !== 'transparent') { ctx.fillStyle = S.bg; ctx.fillRect(0, 0, S.W, S.H); }
     ctx.imageSmoothingQuality = 'high';
     for (const l of S.logos) if (l) { const b = box(l); ctx.drawImage(l.img, b.x, b.y, b.w, b.h); }
     ctx.restore();
-    // 가이드 (화면 좌표)
-    const lw = Math.max(1, devicePixelRatio || 1);
+    const dpr = cv.width / cv.getBoundingClientRect().width || 1;
+    const lw = Math.max(1, dpr);
+    const sel = selected();
     S.logos.forEach((l, i) => {
       if (!l) return;
-      const b = box(l);
-      ctx.save(); ctx.setLineDash(i === S.sel ? [] : [6, 5]);
-      ctx.strokeStyle = i === S.sel ? '#7FFFD2' : 'rgba(217,217,217,.55)'; ctx.lineWidth = lw * (i === S.sel ? 1.5 : 1);
-      ctx.strokeRect(b.x * k, b.y * k, b.w * k, b.h * k); ctx.restore();
+      const b = box(l), on = S.group.has(i);
+      ctx.save(); ctx.setLineDash(on ? [] : [6, 5]);
+      ctx.strokeStyle = on ? '#7FFFD2' : 'rgba(217,217,217,.55)'; ctx.lineWidth = lw * (on ? 1.5 : 1);
+      ctx.strokeRect(b.x * k, b.y * k, b.w * k, b.h * k);
+      if (on && sel.length === 1) { // 모서리 핸들
+        const h = HS * dpr;
+        ctx.fillStyle = '#7FFFD2'; ctx.strokeStyle = '#0B0B0B'; ctx.lineWidth = lw;
+        for (const [cx, cy] of corners(b)) { ctx.fillRect(cx * k - h / 2, cy * k - h / 2, h, h); ctx.strokeRect(cx * k - h / 2, cy * k - h / 2, h, h); }
+      }
+      ctx.restore();
     });
+    if (sel.length > 1) { // 같이 선택: 묶음 테두리
+      const g = groupBox(sel);
+      ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(127,255,210,.7)'; ctx.lineWidth = lw;
+      ctx.strokeRect(g.x * k - 4 * dpr, g.y * k - 4 * dpr, g.w * k + 8 * dpr, g.h * k + 8 * dpr); ctx.restore();
+    }
     if (snap.x || snap.y) {
       ctx.save(); ctx.strokeStyle = '#FF4FD8'; ctx.lineWidth = lw; ctx.beginPath();
       if (snap.x) { ctx.moveTo(cv.width / 2, 0); ctx.lineTo(cv.width / 2, cv.height); }
@@ -222,54 +289,114 @@ input:focus { outline: none; border-color: var(--mint); }
       ctx.stroke(); ctx.restore();
     }
     $('info').textContent = `${S.W} × ${S.H}px` + S.logos.map((l, i) => l ? ` · 로고${i + 1} ${Math.round(l.iw * l.scale)}×${Math.round(l.ih * l.scale)} @ ${Math.round(l.x)},${Math.round(l.y)}` : '').join('');
+    $('selAll').classList.toggle('on', sel.length > 1);
     syncNums();
   }
+  const corners = (b) => [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]];
+  function groupBox(ids) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const i of ids) { const b = box(S.logos[i]); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); }
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  }
 
-  /* ---------- 마우스 / 터치: 끌어서 옮기기, 휠로 크기 ---------- */
+  /* ---------- 마우스 / 터치 ---------- */
   const snap = { x: false, y: false };
   const toFrame = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * S.W, y: (e.clientY - r.top) / r.height * S.H }; };
+  const pxF = () => S.W / cv.getBoundingClientRect().width; // 화면 1px = 프레임 몇 px
   const hit = (p) => {
     const order = [S.sel, 1 - S.sel];
     for (const i of order) { const l = S.logos[i]; if (!l) continue; const b = box(l); if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return i; }
     return -1;
   };
-  let drag = null;
+  /* 모서리 핸들 찾기 (하나만 선택했을 때) → { i, c: 0~3 } */
+  const hitHandle = (p) => {
+    const sel = selected(); if (sel.length !== 1) return null;
+    const i = sel[0], b = box(S.logos[i]), r = (HS / 2 + 5) * pxF();
+    const cs = corners(b);
+    for (let c = 0; c < 4; c++) if (Math.abs(p.x - cs[c][0]) <= r && Math.abs(p.y - cs[c][1]) <= r) return { i, c };
+    return null;
+  };
+  const CURS = ['nwse-resize', 'nesw-resize', 'nesw-resize', 'nwse-resize'];
+
+  let drag = null, picking = -1;
   cv.addEventListener('pointerdown', (e) => {
-    const p = toFrame(e), i = hit(p);
-    if (i < 0) return;
-    S.sel = i; const l = S.logos[i];
-    drag = { i, dx: p.x - l.x, dy: p.y - l.y };
+    const p = toFrame(e);
+    if (picking >= 0) { pickColor(picking, p); return; }
+    const hd = hitHandle(p);
+    if (hd) {
+      const l = S.logos[hd.i], b = box(l), cs = corners(b);
+      const anchor = cs[3 - hd.c]; // 반대쪽 모서리를 고정
+      drag = { mode: 'resize', i: hd.i, ax: anchor[0], ay: anchor[1], sx: Math.sign(cs[hd.c][0] - anchor[0]) || 1, sy: Math.sign(cs[hd.c][1] - anchor[1]) || 1 };
+      cv.setPointerCapture(e.pointerId); return;
+    }
+    const i = hit(p);
+    if (i < 0) { if (!e.shiftKey && S.group.size > 1) { S.group = new Set([S.sel]); renderPanel(); draw(); } return; }
+    if (e.shiftKey || e.metaKey || e.ctrlKey) { // Shift+클릭: 같이 선택 / 빼기
+      if (S.group.has(i) && S.group.size > 1) { S.group.delete(i); S.sel = [...S.group][0]; }
+      else { S.group.add(i); S.sel = i; }
+    } else if (!S.group.has(i)) selectOnly(i);
+    else S.sel = i;
+    const ids = selected();
+    const g = groupBox(ids);
+    drag = { mode: 'move', hitI: i, shift: e.shiftKey || e.metaKey || e.ctrlKey, moved: false, ids, start: ids.map((j) => ({ j, x: S.logos[j].x, y: S.logos[j].y })), px: p.x, py: p.y, gcx: g.x + g.w / 2, gcy: g.y + g.h / 2 };
     cv.setPointerCapture(e.pointerId); renderPanel(); draw();
   });
   cv.addEventListener('pointermove', (e) => {
     const p = toFrame(e);
-    if (!drag) { cv.style.cursor = hit(p) >= 0 ? 'move' : 'default'; return; }
-    const l = S.logos[drag.i];
-    let x = p.x - drag.dx, y = p.y - drag.dy;
-    const th = 8 / view.k; // 화면에서 8px 안이면 가운데에 붙음
-    snap.x = !e.altKey && Math.abs(x - S.W / 2) < th; if (snap.x) x = S.W / 2;
-    snap.y = !e.altKey && Math.abs(y - S.H / 2) < th; if (snap.y) y = S.H / 2;
-    l.x = Math.round(x); l.y = Math.round(y);
+    if (!drag) {
+      if (picking >= 0) return;
+      const hd = hitHandle(p);
+      cv.style.cursor = hd ? CURS[hd.c] : hit(p) >= 0 ? 'move' : 'default';
+      return;
+    }
+    if (drag.mode === 'resize') {
+      const l = S.logos[drag.i];
+      // 비율 고정: 마우스까지 가로·세로 중 큰 쪽 기준
+      const s = clampN(Math.max(Math.max(0, (p.x - drag.ax) * drag.sx) / l.iw, Math.max(0, (p.y - drag.ay) * drag.sy) / l.ih), 0.01, 50);
+      l.scale = s;
+      l.x = drag.ax + drag.sx * l.iw * s / 2; l.y = drag.ay + drag.sy * l.ih * s / 2;
+      renderNumsOnly(); draw(); return;
+    }
+    let dx = p.x - drag.px, dy = p.y - drag.py;
+    if (!drag.moved && Math.hypot(dx, dy) < 3 * pxF()) return;
+    drag.moved = true;
+    const th = 8 * pxF();
+    const cx = drag.gcx + dx, cy = drag.gcy + dy;
+    snap.x = !e.altKey && Math.abs(cx - S.W / 2) < th; if (snap.x) dx = S.W / 2 - drag.gcx;
+    snap.y = !e.altKey && Math.abs(cy - S.H / 2) < th; if (snap.y) dy = S.H / 2 - drag.gcy;
+    for (const st of drag.start) { const l = S.logos[st.j]; l.x = Math.round(st.x + dx); l.y = Math.round(st.y + dy); }
     draw();
   });
-  const endDrag = () => { if (!drag) return; drag = null; snap.x = snap.y = false; saveLogos(); draw(); };
+  const endDrag = () => {
+    if (!drag) return;
+    // 같이 선택된 상태에서 끌지 않고 그냥 클릭 → 그 로고 하나만 선택 (모서리 핸들 보이게)
+    if (drag.mode === 'move' && !drag.moved && !drag.shift && S.group.size > 1) { selectOnly(drag.hitI); renderPanel(); }
+    drag = null; snap.x = snap.y = false; saveLogos(); draw(); };
   cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
   cv.addEventListener('wheel', (e) => {
     const i = hit(toFrame(e)); if (i < 0) return;
-    e.preventDefault(); S.sel = i;
+    e.preventDefault(); if (!S.group.has(i)) selectOnly(i);
     const l = S.logos[i];
     l.scale = clampN(l.scale * Math.exp(-e.deltaY * 0.0015), 0.01, 50);
     saveLogos(); renderPanel(); draw();
   }, { passive: false });
   addEventListener('keydown', (e) => {
     if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
-    const l = S.logos[S.sel]; if (!l) return;
+    if (e.key === 'Escape' && picking >= 0) { stopPick(); return; }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); selAll(); return; }
+    const ids = selected(); if (!ids.length) return;
     const d = e.shiftKey ? 10 : 1;
     const m = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[e.key];
     if (!m) return;
-    e.preventDefault(); l.x += m[0]; l.y += m[1]; saveLogos(); draw();
+    e.preventDefault(); for (const i of ids) { S.logos[i].x += m[0]; S.logos[i].y += m[1]; } saveLogos(); draw();
   });
-  // 붙여넣기: 선택한 칸(비어 있으면 빈 칸)에 로고
+  function selAll() {
+    const on = [0, 1].filter((i) => S.logos[i]);
+    if (on.length < 2) return;
+    S.group = selected().length > 1 ? new Set([S.sel]) : new Set(on);
+    renderPanel(); draw();
+  }
+  $('selAll').onclick = selAll;
   addEventListener('paste', (e) => {
     const f = [...(e.clipboardData?.files || [])].find((x) => x.type.startsWith('image/'));
     if (!f) return;
@@ -277,6 +404,28 @@ input:focus { outline: none; border-color: var(--mint); }
     const i = !S.logos[0] ? 0 : !S.logos[1] ? 1 : S.sel;
     setLogo(i, f);
   });
+
+  /* ---------- 스포이드 ---------- */
+  function startPick(i) {
+    picking = i; $('stage').classList.add('picking');
+    $('status').textContent = `로고 ${i + 1}에서 뺄 색을 미리보기에서 찍어 주세요 (Esc 취소)`;
+    renderPanel();
+  }
+  function stopPick() { picking = -1; $('stage').classList.remove('picking'); $('status').textContent = ''; renderPanel(); }
+  function pickColor(i, p) {
+    const l = S.logos[i];
+    if (!l?.od) { stopPick(); return; }
+    const s = l.scale, b = box(l);
+    const u = Math.floor((p.x - b.x) / s + l.cx), v = Math.floor((p.y - b.y) / s + l.cy);
+    if (u < 0 || v < 0 || u >= l.ow || v >= l.oh) { $('status').textContent = `로고 ${i + 1} 안쪽을 찍어 주세요 (Esc 취소)`; return; }
+    const d = l.od.data, o = (v * l.ow + u) * 4;
+    setKey(l, { r: d[o], g: d[o + 1], b: d[o + 2] });
+    stopPick();
+  }
+  function setKey(l, c) {
+    l.key = c ? { tol: 12, soft: 8, ...(l.key || {}), ...c } : null;
+    applyKey(l); saveLogos(); renderPanel(); draw();
+  }
 
   /* ---------- 왼쪽 패널 ---------- */
   function renderPresets() {
@@ -296,7 +445,6 @@ input:focus { outline: none; border-color: var(--mint); }
   function setSize(W, H, relayout) {
     W = clampN(Math.round(W) || 1, 16, 16384); H = clampN(Math.round(H) || 1, 16, 16384);
     const sx = W / S.W, sy = H / S.H;
-    // 크기가 바뀌면 로고 위치는 같은 비율 자리로 옮김
     for (const l of S.logos) if (l) { l.x = Math.round(l.x * sx); l.y = Math.round(l.y * sy); }
     S.W = W; S.H = H;
     $('W').value = W; $('H').value = H;
@@ -314,12 +462,13 @@ input:focus { outline: none; border-color: var(--mint); }
   };
   $('autoLay').onclick = () => { autoLayout(); saveLogos(); renderPanel(); draw(); };
 
+  const hex = (c) => '#' + [c.r, c.g, c.b].map((v) => v.toString(16).padStart(2, '0')).join('');
   function renderPanel() {
     const el = $('logos'); el.innerHTML = '';
     [0, 1].forEach((i) => {
       const l = S.logos[i];
       const card = document.createElement('div');
-      card.className = 'logo' + (l && i === S.sel ? ' sel' : '');
+      card.className = 'logo' + (l && S.group.has(i) ? ' sel' : '');
       if (!l) {
         card.innerHTML = `<div class="head">로고 ${i + 1}</div><button class="drop"><b>+ 로고 ${i + 1} 올리기</b><span>PNG 투명 배경 · 클릭 / 끌어다 놓기 / 붙여넣기</span></button>`;
         const dz = card.querySelector('.drop');
@@ -329,6 +478,7 @@ input:focus { outline: none; border-color: var(--mint); }
         dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove('over'); setLogo(i, e.dataTransfer.files[0]); };
         el.append(card); return;
       }
+      const k = l.key;
       card.innerHTML = `
         <div class="head"><span class="thumb"><img alt=""></span>로고 ${i + 1}<span class="sp"></span><span style="font-weight:500;color:var(--dim);font-size:11.5px" data-k="size"></span></div>
         <div class="lbl">크기 (%)</div>
@@ -340,29 +490,55 @@ input:focus { outline: none; border-color: var(--mint); }
         <div class="btns">
           <button data-a="fitH">높이 맞춤</button><button data-a="cx">가로 가운데</button><button data-a="cy">세로 가운데</button>
           <button data-a="swap">바꾸기</button><button data-a="del">빼기</button>
+        </div>
+        <div class="key">
+          <div class="lbl">배경 색 빼기 (누끼)</div>
+          <div class="krow">
+            <span class="sw"${k ? ` style="background:${hex(k)}"` : ''}></span>
+            <button data-a="pick" class="${picking === i ? 'pick' : ''}">${picking === i ? '찍는 중…' : '스포이드'}</button>
+            <button data-a="kw">흰색</button><button data-a="kb">검정</button>
+            <button data-a="koff" ${k ? '' : 'disabled'}>원래대로</button>
+          </div>
+          ${k ? `<div class="sl">범위<input type="range" min="0" max="60" step="1" data-k="tol" value="${k.tol}"><b data-k="tolv">${k.tol}</b></div>
+          <div class="sl">부드럽게<input type="range" min="0" max="40" step="1" data-k="soft" value="${k.soft}"><b data-k="softv">${k.soft}</b></div>` : ''}
         </div>`;
-      card.querySelector('.thumb img').src = l.src;
-      card.addEventListener('pointerdown', () => { if (S.sel !== i) { S.sel = i; draw(); el.querySelectorAll('.logo').forEach((c, j) => c.classList.toggle('sel', j === i && !!S.logos[j])); } });
-      const q = (k) => card.querySelector(`[data-k="${k}"]`);
-      const setScale = (pct) => { l.scale = clampN(pct, 1, 5000) / 100; saveLogos(); draw(); };
+      const th = card.querySelector('.thumb img');
+      if (l.img instanceof HTMLCanvasElement) l.img.toBlob((b) => b && (th.src = URL.createObjectURL(b))); else th.src = l.src;
+      card.addEventListener('pointerdown', (e) => {
+        if (S.group.has(i) || e.target.closest('[data-a="pick"]')) return;
+        selectOnly(i); draw(); el.querySelectorAll('.logo').forEach((c, j) => c.classList.toggle('sel', j === i && !!S.logos[j]));
+      });
+      const q = (kk) => card.querySelector(`[data-k="${kk}"]`);
+      const setScale = (pct) => { const ns = clampN(pct, 1, 5000) / 100; l.scale = ns; saveLogos(); draw(); };
       q('sr').addEventListener('input', (e) => setScale(+e.target.value));
       q('sn').addEventListener('change', (e) => setScale(+e.target.value));
       q('x').addEventListener('change', (e) => { l.x = Math.round(+e.target.value || 0); saveLogos(); draw(); });
       q('y').addEventListener('change', (e) => { l.y = Math.round(+e.target.value || 0); saveLogos(); draw(); });
-      card.querySelector('.btns').addEventListener('click', (e) => {
+      if (k) {
+        q('tol').addEventListener('input', (e) => { l.key.tol = +e.target.value; q('tolv').textContent = l.key.tol; reKey(l); });
+        q('soft').addEventListener('input', (e) => { l.key.soft = +e.target.value; q('softv').textContent = l.key.soft; reKey(l); });
+        const fin = () => renderThumb(l, th);
+        q('tol').addEventListener('change', fin); q('soft').addEventListener('change', fin);
+      }
+      card.addEventListener('click', (e) => {
         const a = e.target.closest('button')?.dataset.a; if (!a) return;
         if (a === 'fitH') { l.scale = (S.H * 0.8) / l.ih; }
         if (a === 'cx') l.x = Math.round(S.W / 2);
         if (a === 'cy') l.y = Math.round(S.H / 2);
         if (a === 'swap') { pickFile(i); return; }
-        if (a === 'del') { S.logos[i] = null; S.sel = S.logos[1 - i] ? 1 - i : 0; saveLogos(); renderPanel(); draw(); return; }
+        if (a === 'del') { S.logos[i] = null; S.group.delete(i); const o = 1 - i; S.sel = S.logos[o] ? o : 0; if (S.logos[o]) S.group = new Set([o]); saveLogos(); renderPanel(); draw(); return; }
+        if (a === 'pick') { if (picking === i) stopPick(); else startPick(i); return; }
+        if (a === 'kw') { setKey(l, { r: 255, g: 255, b: 255 }); return; }
+        if (a === 'kb') { setKey(l, { r: 0, g: 0, b: 0 }); return; }
+        if (a === 'koff') { setKey(l, null); return; }
         saveLogos(); draw();
       });
       el.append(card);
     });
     syncNums();
   }
-  /* 크기 %: 100% = 로고 원본 픽셀 크기 */
+  const renderThumb = (l, th) => { if (l.img instanceof HTMLCanvasElement) l.img.toBlob((b) => b && (th.src = URL.createObjectURL(b))); };
+  const renderNumsOnly = () => syncNums();
   function syncNums() {
     const cards = $('logos').children;
     [0, 1].forEach((i) => {
@@ -410,13 +586,21 @@ input:focus { outline: none; border-color: var(--mint); }
   /* ---------- 시작 ---------- */
   new ResizeObserver(() => { layoutStage(); draw(); }).observe($('stageWrap'));
   $('W').value = S.W; $('H').value = S.H;
+  S.group = new Set([0]);
   renderPresets(); renderBg(); renderPanel(); layoutStage(); draw();
   idbGet('logos').then(async (arr) => {
     if (!Array.isArray(arr)) return;
     for (let i = 0; i < 2; i++) {
       const a = arr[i]; if (!a?.src) continue;
-      try { const img = await loadImg(a.src); S.logos[i] = { img, src: a.src, iw: img.naturalWidth, ih: img.naturalHeight, scale: a.scale, x: a.x, y: a.y }; } catch {}
+      try {
+        const img = await loadImg(a.src);
+        const l = makeLogo(img, a.src);
+        if (a.key) { l.key = a.key; buildKeyed(l); l.cx = l.kx; l.cy = l.ky; l.iw = l.kw; l.ih = l.kh; }
+        l.scale = a.scale; l.x = a.x; l.y = a.y;
+        S.logos[i] = l;
+      } catch {}
     }
+    if (!S.logos[0] && S.logos[1]) selectOnly(1);
     renderPanel(); draw();
   });
 })();

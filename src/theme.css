@@ -976,7 +976,7 @@ body, button, input, select, textarea { font-family: var(--f-body); }
 .home-card:active { transform: scale(.99); }
 .home-art { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 12%; pointer-events: none; }
 .home-art img { width: 58%; max-width: 420px; height: auto; opacity: .95; filter: drop-shadow(0 10px 40px rgba(0,0,0,.45)); }
-.home-card.ace .home-art img { width: 40%; max-width: 300px; }
+.home-card.ace .home-art img { width: 62%; max-width: 460px; }
 .home-card.spvs .home-art img { width: 66%; max-width: 480px; }
 .home-top, .home-bottom { position: relative; }
 .home-count { display: inline-block; font-size: 12px; font-weight: 700; color: #0B0B0B; background: var(--accent); border-radius: 999px; padding: 4px 11px; }
@@ -1001,7 +1001,7 @@ body, button, input, select, textarea { font-family: var(--f-body); }
   .home-go { padding: 8px 12px !important; font-size: 0 !important; } /* 폰: 화살표만 */
   .home-go::after { content: '→'; font-size: 15px; }
   .home-art img, .home-card.spvs .home-art img { width: 46%; }
-  .home-card.ace .home-art img { width: 26%; }
+  .home-card.ace .home-art img { width: 46%; }
   .home-chips span { font-size: 11.5px; padding: 5px 10px; }
   .home-go { font-size: 13px; padding: 8px 14px; }
 }
@@ -1049,7 +1049,7 @@ body, button, input, select, textarea { font-family: var(--f-body); }
 @media (max-width: 700px) {
   .home-card { height: clamp(200px, calc((100dvh - 230px) / 2), 360px); }
   .home-art img, .home-card.spvs .home-art img { width: 58%; }
-  .home-card.ace .home-art img { width: 34%; }
+  .home-card.ace .home-art img { width: 58%; }
 }
 
 /* ACE: 준비 중 타일 */
@@ -1078,3 +1078,8 @@ body, button, input, select, textarea { font-family: var(--f-body); }
 
 /* 바깥 화면에서 내용이 한 화면에 들어가면 스크롤 잠금 (main.tsx fitLock) */
 html.fit-lock, html.fit-lock body { overflow: hidden; overscroll-behavior: none; }
+
+/* 로고 통일 색: 내가 준 로고들(SUPERVISION · CLUB ACE · 3D 로고 · 행사 로고)을 Resolume 민트 한 색으로
+   (index.html 의 #zuno-tint 필터. 배경이 꽉 찬 행사 로고는 TintImg 가 원본 그대로 둠) */
+img.tint { filter: url(#zuno-tint); opacity: .9 !important; }
+.home-art img.tint { filter: url(#zuno-tint) drop-shadow(0 10px 40px rgba(0,0,0,.45)); }

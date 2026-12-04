@@ -15,8 +15,8 @@ const ITEMS: Item[] = [
 ];
 
 function Art({ art }: { art: Item['art'] }) {
-  if (art === 'logo') return <img src={DEFAULT_LOGO_URL} alt="" />;
-  if (art === 'spvs') return <img class="spvs-logo" src={spvsLogo} alt="SUPERVISION" />;
+  if (art === 'logo') return <img class="tint" src={DEFAULT_LOGO_URL} alt="" />;
+  if (art === 'spvs') return <img class="spvs-logo tint" src={spvsLogo} alt="SUPERVISION" />;
   return <span class="club-word">{art === 'text' ? 'Aa' : art === 'dj' ? 'DJ' : 'IG'}</span>;
 }
 

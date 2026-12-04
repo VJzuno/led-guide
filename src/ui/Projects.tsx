@@ -10,7 +10,7 @@ import type { Show } from '../types';
 import { inputLayout } from '../layout';
 import { exportPngMany } from '../export';
 import type { GuideKind, Led } from '../types';
-import { TopBar, AppHeader, go, useSelection, timeAgo } from './common';
+import { TopBar, AppHeader, go, useSelection, timeAgo, TintImg } from './common';
 import { onFirebaseHost } from '../cloud';
 import { cueShowsFor, selectCue, createCue } from '../tools';
 
@@ -35,7 +35,7 @@ export function Projects() {
           return (
             <a key={p.id} class={'card proj-card' + (p.logo ? ' has-logo' : '')} href={`#/project/${p.id}`}>
               <div class="proj-name">{p.name || '이름 없음'}</div>
-              {p.logo && <div class="proj-logo"><img src={p.logo} alt="" /></div>}
+              {p.logo && <div class="proj-logo"><TintImg src={p.logo} /></div>}
               <div class="row wrap" style="gap:6px;margin-top:8px">
                 <span class="tag">공연 {showsOf(p).length}</span>
                 <span class="tag">LED {leds.length}</span>
@@ -165,7 +165,7 @@ function ProjectLogo({ id, logo }: { id: string; logo?: string }) {
   );
   return (
     <div class={'proj-logo-hero' + (over ? ' over' : '')} {...dnd}>
-      <img src={logo} alt="행사 로고" onClick={open} />
+      <TintImg src={logo} alt="행사 로고" onClick={open} />
       <div class="proj-logo-btns">
         <button class="btn sm-head" onClick={open}>바꾸기</button>
         <button class="btn sm-head ghost" onClick={async () => { if (await ask('행사 로고를 뺄까요?', '빼기')) updateProject(id, { logo: undefined }); }}>빼기</button>
