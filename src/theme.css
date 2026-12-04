@@ -1081,3 +1081,6 @@ html.fit-lock, html.fit-lock body { overflow: hidden; overscroll-behavior: none;
 
 /* 로고 통일 색: ACE 탭 로고만 Resolume 민트 (index.html 의 #zuno-tint 필터). 홈·행사(프로젝트)는 원본 색 그대로 */
 img.tint { filter: url(#zuno-tint); opacity: .9 !important; }
+/* ACE: DJ 인스타 타일 = 인스타 아이콘 (민트) */
+.club-art img.ig-icon { width: 22%; max-width: 120px; }
+@media (max-width: 700px) { .club-art img.ig-icon { width: 36%; max-width: 54px; } }

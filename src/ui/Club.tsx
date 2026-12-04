@@ -2,6 +2,7 @@ import { AppHeader } from './common';
 import { toast } from '../store';
 import { DEFAULT_LOGO_URL } from '../render';
 import spvsLogo from '../assets/supervision-logo.png';
+import igIcon from '../assets/ig-icon.png';
 
 /** ACE 탭 (CLUB ACE): 클럽 공연용 도구. 순서 = AutoText · DJ LOGO · DJ 인스타 · 3D 로고 · SPVS 보고서
  *  컴퓨터: 4:3 큰 타일 여러 줄 / 폰: 낮은 가로 타일로 다섯 개가 한 화면에 */
@@ -16,8 +17,9 @@ const ITEMS: Item[] = [
 
 function Art({ art }: { art: Item['art'] }) {
   if (art === 'logo') return <img class="tint" src={DEFAULT_LOGO_URL} alt="" />;
+  if (art === 'ig') return <img class="ig-icon tint" src={igIcon} alt="Instagram" />;
   if (art === 'spvs') return <img class="spvs-logo tint" src={spvsLogo} alt="SUPERVISION" />;
-  return <span class="club-word">{art === 'text' ? 'Aa' : art === 'dj' ? 'DJ' : 'IG'}</span>;
+  return <span class="club-word">{art === 'text' ? 'Aa' : 'DJ'}</span>;
 }
 
 export function Club() {

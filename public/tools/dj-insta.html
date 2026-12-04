@@ -27,6 +27,7 @@ button:hover { border-color: #5a5a5a; }
 button.primary { background: var(--mint); border-color: var(--mint); color: #0B0B0B; font-weight: 700; }
 button.on { background: var(--mint); border-color: var(--mint); color: #0B0B0B; font-weight: 700; }
 button.ghost { background: transparent; }
+button.ghost.on { background: var(--mint); border-color: var(--mint); color: #0B0B0B; }
 button:disabled { opacity: .4; cursor: default; }
 input[type=number], input[type=text] { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 4px; color: #fff; padding: 8px 9px; font: inherit; }
 input:focus { outline: none; border-color: var(--mint); }
@@ -77,6 +78,11 @@ input:focus { outline: none; border-color: var(--mint); }
     <div class="seg" id="fontSeg"></div>
     <div class="sl">크기<input type="range" id="size" min="70" max="140" step="1"><b id="sizeV"></b></div>
     <div class="sl">자간<input type="range" id="track" min="-10" max="20" step="1"><b id="trackV"></b></div>
+    <div class="row-btns" style="display:flex;gap:6px;margin-top:10px;align-items:center">
+      <span id="presetV" style="flex:1;font-size:11.5px;color:var(--dim)"></span>
+      <button id="presetSave" style="font-size:12px;padding:6px 10px">프리셋 저장</button>
+      <button id="presetReset" style="font-size:12px;padding:6px 10px">리셋</button>
+    </div>
     <div class="hint">기본은 원본과 가장 비슷한 Aldrich. 원본 글꼴 파일(.ttf · .otf)이 있으면 올려서 쓰세요.</div>
   </section>
 
@@ -84,6 +90,15 @@ input:focus { outline: none; border-color: var(--mint); }
     <h2>길이</h2>
     <div class="sl">전체<input type="range" id="dur" min="8" max="120" step="0.1"><b id="durV"></b></div>
     <div class="hint">기본 20초 (원본 32.9초 · 29.97fps). 바꾸면 글씨가 떠 있는 시간만 늘거나 줄어요.</div>
+  </section>
+
+  <section class="box">
+    <h2>중간에 ACE 로고<span class="sp"></span><button class="ghost" id="midOn" style="font-size:11px;padding:4px 10px">켜짐</button></h2>
+    <div id="midBox">
+      <div class="sl">돌 때<input type="range" id="midAt" min="4" max="60" step="0.5"><b id="midAtV"></b></div>
+      <div class="sl">ACE 유지<input type="range" id="midHold" min="1" max="30" step="0.5"><b id="midHoldV"></b></div>
+    </div>
+    <div class="hint" id="midHint">펼쳐진 상태에서 원이 한 번 돌아 ACE 로고를 보여주고, 정해진 시간 뒤 다시 돌아 인스타로 바뀌어요.</div>
   </section>
 
   <section class="box">
@@ -130,8 +145,11 @@ input:focus { outline: none; border-color: var(--mint); }
   const sv = load() || {};
   const S = {
     l1: sv.l1 ?? 'xxkokk', l2: sv.l2 ?? 'namkey.kr',
-    font: sv.font || 'Aldrich', size: sv.size || 100, track: sv.track ?? 2,
+    font: sv.font || 'Aldrich',
+    preset: sv.preset || { size: 100, track: 0 }, // 크기·자간 프리셋 (리셋하면 여기로)
+    size: sv.size ?? sv.preset?.size ?? 100, track: sv.track ?? sv.preset?.track ?? 0,
     dur: sv.dur || 20, bg: sv.bg || 'checker', fname: sv.fname || '',
+    mid: sv.mid ?? true, midAt: sv.midAt ?? 10, midHold: sv.midHold ?? 5, // 중간에 ACE 로고로 돌았다가 다시 인스타로
   };
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
   const N = () => Math.max(300, Math.round(S.dur * FPS));
@@ -166,6 +184,12 @@ input:focus { outline: none; border-color: var(--mint); }
 
   /* ---------- 한 프레임 그리기 ---------- */
   const CX = 960, CY = 409 + D / 2; // 원 가운데 (원본 829~1090, 409~670)
+  /* 중간 돌기 프레임 [인스타→ACE 시작, ACE→인스타 시작]. 다 펼친 뒤 ~ 접기 전에 안 들어가면 안 함 */
+  function midFlips(h) {
+    if (!S.mid) return null;
+    const a = Math.round(S.midAt * FPS), b = a + 18 + Math.round(S.midHold * FPS);
+    return a >= 113 && b + 18 <= 887 + h ? [a, b] : null;
+  }
   function state(f) {
     const h = hold();
     if (f < 10) return null;
@@ -175,7 +199,19 @@ input:focus { outline: none; border-color: var(--mint); }
     if (f < 63) return { flip: lut(FLIP, 63 - f) / D, face: 'ig', w: D };
     if (f < 84) return { circle: 1, face: 'ig', w: D };
     if (f < 113) return { circle: 1, face: 'ig', w: scaleW(lut(EXP, f - 84)) };
-    if (f < 887 + h) return { circle: 1, face: 'ig', w: fullW };
+    if (f < 887 + h) {
+      // 중간 돌기: midAt초에 인스타 → ACE, midHold초 뒤에 ACE → 인스타 (원본 뒤집기와 같은 18프레임)
+      const m = midFlips(h);
+      if (m) {
+        const [a, b] = m;
+        if (f >= a && f < a + 9) return { flip: lut(FLIP, f - a) / D, face: 'ig', w: fullW };
+        if (f >= a + 9 && f < a + 18) return { flip: lut(FLIP, a + 18 - f) / D, face: 'ace', w: fullW };
+        if (f >= a + 18 && f < b) return { circle: 1, face: 'ace', w: fullW };
+        if (f >= b && f < b + 9) return { flip: lut(FLIP, f - b) / D, face: 'ace', w: fullW };
+        if (f >= b + 9 && f < b + 18) return { flip: lut(FLIP, b + 18 - f) / D, face: 'ig', w: fullW };
+      }
+      return { circle: 1, face: 'ig', w: fullW };
+    }
     if (f < 915 + h) return { circle: 1, face: 'ig', w: scaleW(lut(COL, f - 887 - h)) };
     if (f < 928 + h) return { circle: 1, face: 'ig', w: D };
     if (f < 937 + h) return { circle: lut(OUT, f - 928 - h) / D, face: 'ig', w: D };
@@ -251,8 +287,14 @@ input:focus { outline: none; border-color: var(--mint); }
     $('l1').value = S.l1; $('l2').value = S.l2;
     $('size').value = S.size; $('sizeV').textContent = S.size + '%';
     $('track').value = S.track; $('trackV').textContent = S.track;
+    $('presetV').textContent = `프리셋 ${S.preset.size}% · 자간 ${S.preset.track}`;
     $('dur').value = S.dur; $('durV').textContent = S.dur.toFixed(1) + '초';
     $('fname').value = S.fname;
+    $('midAt').value = S.midAt; $('midAtV').textContent = S.midAt + '초';
+    $('midHold').value = S.midHold; $('midHoldV').textContent = S.midHold + '초';
+    $('midOn').textContent = S.mid ? '켜짐' : '꺼짐'; $('midOn').classList.toggle('on', S.mid);
+    $('midBox').style.opacity = S.mid ? 1 : .4;
+    midWarn();
     $('bgSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.bg === S.bg));
   }
   function changed() {
@@ -267,8 +309,21 @@ input:focus { outline: none; border-color: var(--mint); }
   $('l2').addEventListener('input', (e) => { S.l2 = e.target.value; changed(); toHold(); });
   $('size').addEventListener('input', (e) => { S.size = +e.target.value; $('sizeV').textContent = S.size + '%'; changed(); toHold(); });
   $('track').addEventListener('input', (e) => { S.track = +e.target.value; $('trackV').textContent = S.track; changed(); toHold(); });
-  $('dur').addEventListener('input', (e) => { S.dur = +e.target.value; $('durV').textContent = S.dur.toFixed(1) + '초'; changed(); });
+  /* 프리셋: 지금 크기·자간을 저장 → 리셋 누르면 그 값으로 돌아감 */
+  $('presetSave').onclick = () => { S.preset = { size: S.size, track: S.track }; persist(); syncPanel(); status(`프리셋 저장 · 크기 ${S.size}% · 자간 ${S.track}`); };
+  $('presetReset').onclick = () => { S.size = S.preset.size; S.track = S.preset.track; changed(); syncPanel(); toHold(); status('프리셋으로 돌아왔어요'); };
+  $('dur').addEventListener('input', (e) => { S.dur = +e.target.value; $('durV').textContent = S.dur.toFixed(1) + '초'; changed(); midWarn(); });
   $('fname').addEventListener('input', (e) => { S.fname = e.target.value; persist(); });
+  const midWarn = () => {
+    const ok = !S.mid || midFlips(hold());
+    $('midHint').textContent = ok ? '펼쳐진 상태에서 원이 한 번 돌아 ACE 로고를 보여주고, 정해진 시간 뒤 다시 돌아 인스타로 바뀌어요.'
+      : '⚠ 영상 길이 안에 안 들어가서 이번엔 안 돌아요. 돌 때를 앞당기거나 전체 길이를 늘려 주세요.';
+    $('midHint').style.color = ok ? '' : '#FFB86B';
+  };
+  const goMid = () => { if (!playing && S.mid) show(Math.round(S.midAt * FPS) + 3); };
+  $('midOn').onclick = () => { S.mid = !S.mid; changed(); syncPanel(); };
+  $('midAt').addEventListener('input', (e) => { S.midAt = +e.target.value; $('midAtV').textContent = S.midAt + '초'; changed(); midWarn(); goMid(); });
+  $('midHold').addEventListener('input', (e) => { S.midHold = +e.target.value; $('midHoldV').textContent = S.midHold + '초'; changed(); midWarn(); });
   $('bgSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-bg]'); if (!b) return; S.bg = b.dataset.bg; persist(); syncPanel(); layoutStage(); });
 
   /* 내 글꼴: 이 기기에만 보관 (IndexedDB) */
