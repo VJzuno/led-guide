@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ZUNO 문구 출력</title>
+<script src="render.js"></script>
+<script type="module" src="/src/autotext/cloud.ts"></script>
+<style>
+  html, body { margin: 0 !important; padding: 0 !important; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  body.black { background: #000; }
+  #stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transition: background-color .3s; }
+  #shown { display: block; opacity: 0; transform: scale(.985); transition-property: opacity, transform; transition-timing-function: ease; }
+  #shown.on { opacity: 1; transform: scale(1); }
+  #diag { position: fixed; left: 8px; top: 8px; z-index: 9; font: 13px/1.45 Consolas, monospace; color: #0f0; background: rgba(0,0,0,.8); padding: 6px 10px; border-radius: 4px; white-space: pre; display: none; }
+</style>
+</head>
+<body>
+<!-- OBS 브라우저 소스: 너비 1200 · 높이 369 -->
+<div id="stage"><canvas id="shown"></canvas></div>
+<div id="diag"></div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.get("bg") === "black") document.body.classList.add("black");
+  const shown = document.getElementById("shown"), stage = document.getElementById("stage"), diag = document.getElementById("diag");
+  const inFrame = window.top !== window;          // 조작판 안 미리보기인지
+
+  let cur = null, timer = null, style = { color: "#ffffff", scale: 1, fade: 350, textBg: "" };
+  const ratio = s => (style.scale || 1) * (s || 1);
+
+  // 현재 문구를 지금 상태(폰트·이모지)로 다시 배치
+  function relayout() {
+    if (!cur?.text || !cur.shown) return;
+    ZR.layoutText(shown, cur.text, innerWidth, innerHeight, ratio(cur.s), cur.rich);
+    cur.rsig = ZR.renderSig(cur.text);
+  }
+
+  function show(text, itemScale, rich) {
+    const sig = JSON.stringify([text, ratio(itemScale), rich || null]);
+    if (cur && cur.sig === sig) return;
+    const sameText = cur && cur.text === text && cur.shown;
+    cur = { text, s: itemScale, rich, sig, shown: sameText };
+    clearTimeout(timer);
+    if (sameText && text) { relayout(); return; }          // 크기만 바뀐 경우: 페이드 없이 즉시
+    const fade = Math.max(0, +style.fade || 0);
+    shown.style.transitionDuration = fade + "ms";
+    const wasOn = shown.classList.contains("on");
+    shown.classList.remove("on");
+    timer = setTimeout(async () => {
+      if (!text) { ZR.layoutText(shown, "", innerWidth, innerHeight); return; }
+      await ZR.prepare(text);
+      if (!cur || cur.sig !== sig) return;
+      cur.shown = true;
+      relayout();
+      requestAnimationFrame(() => requestAnimationFrame(() => shown.classList.add("on")));
+      // 늦게 준비된 폰트·이모지가 있으면 준비되는 대로 다시 배치
+      ZR.ready(text).then(() => { if (cur && cur.sig === sig && cur.rsig !== ZR.renderSig(text)) relayout(); });
+    }, wasOn ? fade : 0);
+  }
+
+  // 1초마다 점검: 못 받은 이모지 다시 시도, 상태가 바뀌었으면 다시 배치
+  setInterval(() => {
+    if (!cur?.text || !cur.shown) return;
+    ZR.retryFailed(cur.text);
+    if (cur.rsig !== ZR.renderSig(cur.text)) relayout();
+  }, 1000);
+  document.fonts?.addEventListener?.("loadingdone", () => relayout());
+
+  // 상태 보고: 조작판에서 OBS 화면 크기·폰트·이모지 상태를 확인할 수 있게
+  function report() {
+    const em = ZR.emojiStatus(cur?.text || "");
+    const info = {
+      page: "text", w: innerWidth, h: innerHeight, obs: !!window.obsstudio,
+      chrome: (navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1] || "?",
+      font: ZR.fontOk(), emojiTotal: em.total, emojiOk: em.ok,
+    };
+    if (q.get("debug") === "1") {
+      diag.style.display = "block";
+      diag.textContent = `${info.obs ? "OBS" : "브라우저"} · 화면 ${info.w}x${info.h} (1200x369 권장)\n폰트 이사만루: ${info.font ? "OK" : "없음"}\niOS 이모지: ${em.ok}/${em.total}\nChrome ${info.chrome}`;
+    }
+    if (inFrame) return;
+    window.ZAT && ZAT.report(info);
+  }
+  setInterval(report, 3000);
+  setTimeout(report, 1500);
+
+  function connect() {
+    ZAT.subscribe(st => {
+      const prev = JSON.stringify(style);
+      style = { ...style, ...(st.style || {}) };
+      shown.dataset.color = style.color || "#fff";
+      stage.style.background = style.textBg || "transparent";
+      if (prev !== JSON.stringify(style) && cur) { cur.sig = ""; }
+      const it = st.items.find(i => i.id === st.liveId);
+      show(ZR.clean(st.liveText), it?.scale, it?.rich);
+    });
+  }
+
+  addEventListener("resize", () => { relayout(); report(); });
+  (window.__zatReady ? connect() : addEventListener("zat-ready", connect, { once: true }));
+})();
+</script>
+</body>
+</html>

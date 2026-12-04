@@ -57,5 +57,16 @@ export default defineConfig({
       },
     }),
   ],
-  build: { target: 'es2020', assetsInlineLimit: 0 },
+  build: {
+    target: 'es2020', assetsInlineLimit: 0,
+    // 클럽 → AutoText: 조작판 + OBS 송출 화면 (앱 셸과 별도 페이지, 같은 Firebase 모듈을 묶어서 씀)
+    rollupOptions: {
+      input: {
+        main: 'index.html',
+        atPanel: 'tools/autotext/panel.html',
+        atOutput: 'tools/autotext/output.html',
+        atPhoto: 'tools/autotext/photo.html',
+      },
+    },
+  },
 });

@@ -12,6 +12,7 @@ export const TOOL_KEYS: { key: string; name: string }[] = [
   { key: 'borderMaker.v3', name: 'Border Maker' },
   { key: 'metalLogo.presets.v1', name: '3D 로고 프리셋' },
   { key: 'metalLogo.last.v1', name: '3D 로고 마지막 설정' },
+  { key: 'zunoAutoText.room', name: 'AutoText 방 코드' },
 ];
 const CUESHEET = 'cuesheet_maker_v1';
 

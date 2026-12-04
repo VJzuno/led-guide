@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ZUNO 사진 출력</title>
+<script src="render.js"></script>
+<script type="module" src="/src/autotext/cloud.ts"></script>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  body.black { background: #000; }
+  #box { position: absolute; inset: 0; opacity: 0; transform: scale(.985); transition-property: opacity, transform; transition-timing-function: ease; }
+  #box.on { opacity: 1; transform: scale(1); }
+</style>
+</head>
+<body>
+<!-- OBS 브라우저 소스: 너비 510 · 높이 510 -->
+<div id="box"><div class="pf" id="pf"><div class="bg"></div><img class="pic" alt=""></div></div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.get("bg") === "black") document.body.classList.add("black");
+  const box = document.getElementById("box"), pf = document.getElementById("pf");
+  let cur = null, timer = null, fade = 350;
+
+  function show(ph) {
+    const sig = JSON.stringify(ph || null);
+    if (cur && cur.sig === sig) return;
+    const sameFile = cur && ph && cur.ph && cur.ph.file === ph.file;
+    cur = { ph, sig };
+    clearTimeout(timer);
+    if (sameFile) { ZR.drawPhoto(pf, ph); return; }                 // 조정만 바뀜: 페이드 없이 바로
+    box.style.transitionDuration = fade + "ms";
+    const wasOn = box.classList.contains("on");
+    box.classList.remove("on");
+    timer = setTimeout(() => {
+      if (!ph) { ZR.drawPhoto(pf, null); return; }
+      const pre = new Image();
+      pre.onload = pre.onerror = () => {
+        if (!cur || cur.sig !== sig) return;
+        ZR.drawPhoto(pf, ph);
+        requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add("on")));
+      };
+      ZAT.photo(ph.file).then(u => { if (u) pre.src = u; else pre.onerror(); });
+    }, wasOn ? fade : 0);
+  }
+
+  const connect = () => ZAT.subscribe(st => {
+    fade = Math.max(0, +(st.style?.fade ?? 350));
+    const it = st.items.find(i => i.id === st.photoLiveId);
+    show(it?.photo || null);
+  });
+  (window.__zatReady ? connect() : addEventListener("zat-ready", connect, { once: true }));
+  addEventListener("resize", () => { if (cur?.ph) ZR.drawPhoto(pf, cur.ph); });
+
+  // 상태 보고 (OBS 소스 크기 확인용)
+  function report() {
+    if (window.top !== window) return;
+    window.ZAT && ZAT.report({ page: "photo", w: innerWidth, h: innerHeight, obs: !!window.obsstudio });
+  }
+  setInterval(report, 3000); setTimeout(report, 1500);
+})();
+</script>
+</body>
+</html>

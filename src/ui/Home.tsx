@@ -7,7 +7,7 @@ export function Home() {
   const n = state.projects.filter((p) => !p.deletedAt).length;
   const items: { href: string; title: string; sub: string; ic: 'folder' | 'club' }[] = [
     { href: '/projects', title: '행사', sub: `LED 가이드 · Border · 큐시트 · ${n}개`, ic: 'folder' },
-    { href: '/club', title: '클럽', sub: '3D 로고 · SPVS 보고서', ic: 'club' },
+    { href: '/club', title: '클럽', sub: '3D 로고 · SPVS 보고서 · AutoText', ic: 'club' },
   ];
   return (
     <div class="screen has-header">

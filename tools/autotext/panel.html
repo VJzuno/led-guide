@@ -1,0 +1,1174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZUNO AutoText</title>
+<script src="render.js"></script>
+<script type="module" src="/src/autotext/cloud.ts"></script>
+<style>
+  :root {
+    --bg: #1A1816; --panel: #2C2C2C; --panel2: #3A3A3A; --field: #111111; --line: #383637; --line2: #4E4C4A;
+    --text: #D9D9D9; --dim: #8E8E8E; --purple: #7FFFD2; --purple2: #7FFFD2; --purple-glow: rgba(127,255,210,.25);
+    --red: #ff3b5c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.45 "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; }
+  body { background: radial-gradient(1200px 500px at 70% -10%, rgba(127,255,210,.12), transparent 60%), var(--bg); min-height: 100vh; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 1px solid var(--line); background: var(--panel2); border-radius: 8px; padding: 7px 12px; }
+  button:hover { border-color: var(--line2); }
+  textarea, input[type=text] {
+    width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; outline: none;
+  }
+  textarea:focus, input[type=text]:focus { border-color: var(--purple); }
+  kbd { font-size: 11px; border: 1px solid currentColor; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; opacity: .7; }
+
+  /* ---------- 헤더 ---------- */
+  header {
+    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px;
+    padding: 10px 18px; background: rgba(26,24,22,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+  }
+  .logo { font-weight: 900; letter-spacing: .5px; white-space: nowrap; font-size: 16px; }
+  .logo b { color: var(--purple2); }
+  .onair { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px;
+    border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; background: var(--panel); }
+  .onair .tag { font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 4px; background: #3A3A3A; color: var(--dim); white-space: nowrap; }
+  .onair.live { border-color: var(--purple); box-shadow: 0 0 0 1px var(--purple) inset, 0 0 24px var(--purple-glow); }
+  .onair.live .tag { background: var(--red); color: #fff; animation: blink 1.6s infinite; }
+  @keyframes blink { 50% { opacity: .55; } }
+  .onair .ttl { font-weight: 900; color: var(--purple2); white-space: nowrap; }
+  .onair .now { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: 15px; }
+  .btn-off { background: #2a1022; border-color: #6b1f3c; color: #ff9db3; font-weight: 900; padding: 9px 16px; white-space: nowrap; }
+  .btn-off:hover { background: var(--red); border-color: var(--red); color: #fff; }
+  .conn { width: 9px; height: 9px; border-radius: 50%; background: var(--red); flex: none; }
+  .conn.ok { background: #35e08a; box-shadow: 0 0 8px #35e08a; }
+
+  /* ---------- 레이아웃 ---------- */
+  main { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 18px; padding: 18px; align-items: start; }
+  main > * { min-width: 0; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; padding: 12px; } header { flex-wrap: wrap; } .side { order: 2; } }
+  section.box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  h2 { margin: 0 0 10px; font-size: 13px; color: var(--dim); font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  h2 .sp { flex: 1; }
+  .hint { color: var(--dim); font-size: 12px; margin-top: 6px; }
+  .row { display: flex; gap: 8px; margin-top: 8px; }
+  .row > * { flex: 1; }
+  .primary { background: var(--purple); border-color: var(--purple); color: #0B0B0B; font-weight: 900; }
+  .primary:hover { background: #A6FFE0; border-color: #A6FFE0; }
+  #paste { min-height: 210px; resize: vertical; }
+  #quick { min-height: 56px; resize: vertical; }
+
+  /* 미리보기 */
+  .preview { position: relative; width: 100%; aspect-ratio: 1200 / 369; overflow: hidden; border-radius: 8px; border: 1px solid var(--line);
+    background: repeating-conic-gradient(#15121e 0 25%, #0e0c15 0 50%) 0 0 / 16px 16px; }
+  .preview iframe { position: absolute; left: 0; top: 0; width: 1200px; height: 369px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .link { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+  .link code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; color: var(--purple2); }
+  .lbl { font-size: 12px; color: var(--dim); margin-top: 12px; }
+  .ctrl { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .ctrl label { width: 64px; color: var(--dim); font-size: 12px; }
+  .ctrl input[type=range] { flex: 1; accent-color: var(--purple); }
+  .ctrl input[type=color] { width: 44px; height: 30px; border: 1px solid var(--line); border-radius: 6px; background: none; padding: 2px; }
+  .ctrl output { width: 52px; text-align: right; font-size: 12px; color: var(--dim); }
+  details.set summary { cursor: pointer; color: var(--dim); font-size: 13px; font-weight: 800; }
+  #aliases { margin-top: 10px; min-height: 190px; font: 12.5px/1.6 ui-monospace, Consolas, monospace; resize: vertical; }
+
+  /* ---------- 목록 ---------- */
+  .listhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: var(--dim); font-size: 12px; padding: 0 4px; }
+  .listhead b { color: var(--text); font-size: 14px; }
+  .listhead .sp { flex: 1; }
+  .list { display: flex; flex-direction: column; gap: 12px; }
+  .empty { color: var(--dim); text-align: center; padding: 60px 0; border: 1px dashed var(--line2); border-radius: 14px; }
+
+  .card {
+    display: grid; grid-template-columns: 36px minmax(0, 1.7fr) minmax(240px, 1fr) 128px 104px; gap: 14px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; align-items: stretch;
+  }
+  @media (max-width: 1280px) { .card { grid-template-columns: 30px minmax(0, 1fr) 128px 96px; } .card .info { grid-column: 2 / 5; grid-row: 2; } }
+  @media (max-width: 600px)  { .card { grid-template-columns: 1fr 128px; } .card .num { display: none; } .card .textcol { grid-column: 1 / -1; }
+    .card .info { grid-column: 1 / -1; grid-row: auto; } }
+  .card.live { border-color: var(--purple); background: linear-gradient(180deg, #1b1230, #120d1d);
+    box-shadow: 0 0 0 1px var(--purple) inset, 0 0 28px var(--purple-glow); }
+  .num { font-weight: 900; color: var(--dim); font-size: 20px; text-align: center; padding-top: 6px; }
+  .card.live .num { color: var(--purple2); }
+
+  .textcol { display: flex; flex-direction: column; min-width: 0; }
+  .textcol .lab { font-size: 11px; color: var(--dim); font-weight: 800; margin-bottom: 5px; letter-spacing: .3px; }
+  .card textarea.txt { font-size: 20px; font-weight: 800; line-height: 1.25; min-height: 64px; resize: vertical; padding: 10px 12px; margin-top: 8px; }
+  .textcol .lab { display: flex; align-items: center; gap: 6px; }
+  .rtbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; }
+  .rtbar .rtl { font-size: 12px; color: var(--dim); font-weight: 800; margin-right: 2px; }
+  .rtbar button { padding: 3px 8px; font-size: 12px; min-width: 34px; }
+  .rtbar button.sel { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .rtbar .sp { flex: 1; }
+  .rtbar .rtcur { font-size: 12px; color: var(--purple2); font-weight: 800; min-width: 54px; text-align: right; }
+  .rt { margin-top: 6px; background: var(--field); border: 1px solid var(--purple); border-radius: 8px; padding: 10px 12px; min-height: 64px;
+    font-weight: 800; line-height: 1.25; outline: none; white-space: pre-wrap; word-break: break-word; font-size: 20px; }
+  .rt span { line-height: 1.25; }
+  .rt ::selection { background: rgba(127,255,210,.55); }
+  .rthint { font-size: 11px; color: var(--dim); margin-top: 4px; }
+  .textcol .lab .sp { flex: 1; }
+  .textcol .lab button { padding: 2px 9px; font-size: 12px; color: var(--dim); }
+  .textcol .lab button:hover { color: var(--purple2); border-color: var(--purple); }
+  .tpv { position: relative; width: 100%; aspect-ratio: 1200 / 369; overflow: hidden; border-radius: 8px; border: 1px solid var(--line);
+    background: #000; cursor: text; }
+  .tpv:hover { border-color: var(--line2); }
+  .card.live .tpv { border-color: var(--purple); }
+  .tpv-in { position: absolute; left: 0; top: 0; width: 1200px; height: 369px; transform-origin: 0 0; transform: scale(var(--k, .4));
+    display: flex; align-items: center; justify-content: center; }
+  .tpv .empty-t { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #4a4360; font-size: 13px; }
+  .isz { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--dim); }
+  .isz input { flex: 1; accent-color: var(--purple); }
+  .isz output { width: 40px; text-align: right; }
+  .isz output.changed { color: var(--purple2); font-weight: 800; }
+  .isz button { padding: 2px 8px; font-size: 11px; color: var(--dim); }
+  .isz button:disabled { opacity: .35; cursor: default; }
+  .card.live textarea.txt { border-color: var(--line2); }
+  .rawbox { margin-top: 6px; }
+  .rawbar { display: flex; align-items: center; gap: 6px; }
+  .rawbar button { padding: 3px 9px; font-size: 12px; color: var(--dim); background: transparent; }
+  .rawbar .rawToggle { border-color: transparent; padding-left: 0; }
+  .rawbar .rawToggle:hover { color: var(--text); }
+  .rawbar .rawEditBtn:hover { color: var(--purple2); border-color: var(--purple); }
+  .rawnone { font-size: 12px; color: #5e5675; }
+  .rawbox pre { white-space: pre-wrap; font-size: 12px; color: #b3abc7; margin: 6px 0 0; background: var(--field); padding: 8px; border-radius: 8px; }
+  .rawTa { margin-top: 6px; font: 13px/1.5 "Pretendard", "Malgun Gothic", sans-serif; resize: vertical; border-color: var(--purple) !important; }
+  .rawbtns { display: flex; gap: 6px; margin-top: 6px; }
+  .rawbtns button { font-size: 13px; padding: 6px 12px; }
+
+  /* 연출 정보 */
+  .info { background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+  .info .tbl { font-size: 26px; font-weight: 900; line-height: 1.1; margin-bottom: 8px; color: #fff; word-break: break-all; }
+  .info .tbl small { font-size: 11px; font-weight: 800; color: var(--dim); display: block; margin-bottom: 2px; letter-spacing: .3px; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; }
+  .f { border-radius: 8px; padding: 6px 9px; background: var(--panel2); border-left: 3px solid var(--line2); min-width: 0; }
+  .f dt { font-size: 11px; color: var(--dim); font-weight: 800; }
+  .f dd { margin: 1px 0 0; font-size: 16px; font-weight: 800; line-height: 1.25; word-break: break-word; }
+  .f.wide { grid-column: 1 / -1; }
+  .f.k-form   { border-left-color: #b794ff; } .f.k-form dd   { color: #d4bfff; }
+  .f.k-screen { border-left-color: #4cc9f0; } .f.k-screen dd { color: #9be3ff; }
+  .f.k-song   { border-left-color: #ff5fa2; } .f.k-song dd   { color: #ffb0d1; }
+  .f.k-photo  { border-left-color: #35e08a; } .f.k-photo dd  { color: #9ff3c6; }
+  .f.k-drink  { border-left-color: #ffb547; } .f.k-drink dd  { color: #ffd79a; }
+  .noinfo { color: var(--dim); font-size: 12px; }
+  .info { display: flex; flex-direction: column; }
+  .smalls { margin-top: auto; padding-top: 8px; text-align: right; }
+  .small-f { font-size: 12px; color: #a59cbd; font-weight: 600; }
+  .small-f span { color: var(--dim); font-size: 11px; font-weight: 800; margin-right: 2px; }
+
+  .actions { display: flex; flex-direction: column; gap: 6px; }
+  .go { flex: 1; font-weight: 900; font-size: 16px; min-height: 64px; background: var(--panel2); border-color: var(--line2); }
+  .card:not(.live) .go:hover { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .card.live .go { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .mini { display: flex; gap: 4px; }
+  .mini button { flex: 1; padding: 6px 0; color: var(--dim); font-size: 13px; }
+  .mini button.del:hover { color: var(--red); border-color: var(--red); }
+
+  /* 사진 칸 */
+  .checker { background: repeating-conic-gradient(#1a1624 0 25%, #100d17 0 50%) 0 0 / 14px 14px; }
+  .photocol { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .pslot { position: relative; width: 100%; aspect-ratio: 1; border-radius: 10px; border: 1px dashed var(--line2); overflow: hidden; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; color: var(--dim); line-height: 1.4; padding: 6px; }
+  .pslot:hover { border-color: var(--purple); color: var(--text); }
+  .pslot.need { border-color: var(--purple); color: var(--purple2); background: rgba(127,255,210,.10); font-weight: 800; }
+  .pslot.has { border-style: solid; padding: 0; }
+  .pslot.on { border-color: #35e08a; box-shadow: 0 0 0 1px #35e08a inset, 0 0 16px rgba(53,224,138,.35); }
+  .pslot.dragover { border-color: var(--purple2); border-style: solid; background: rgba(127,255,210,.2); }
+  .pslot .pf, .stage .pf { position: absolute; inset: 0; overflow: hidden; }
+  .pf .bg { position: absolute; inset: 0; }
+  .pf .bg img { position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(28px) brightness(.8); }
+  .pf .pic { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none; }
+  .pslot .ptag { position: absolute; left: 5px; top: 5px; z-index: 2; font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 4px; background: #35e08a; color: #04170c; }
+  .pbtns { display: flex; gap: 4px; }
+  .pbtns button { flex: 1; padding: 5px 0; font-size: 12px; color: var(--dim); }
+  .pbtns button:hover { color: var(--text); }
+  .pbtns .pLive.on { color: #35e08a; border-color: #2b8f5c; }
+
+  /* 헤더 사진 상태 */
+  .pchip { font-size: 12px; font-weight: 900; padding: 7px 11px; border-radius: 8px; border: 1px solid var(--line); color: var(--dim); background: var(--panel); white-space: nowrap; cursor: default; }
+  .pchip.on { border-color: #2b8f5c; color: #35e08a; cursor: pointer; }
+  .pchip.on:hover { background: #0f2a1c; }
+
+  /* 출력 미리보기 (사진) */
+  .ppreview { position: relative; width: 62%; aspect-ratio: 1; overflow: hidden; border-radius: 8px; border: 1px solid var(--line); }
+  .ppreview iframe { position: absolute; left: 0; top: 0; width: 510px; height: 510px; border: 0; transform-origin: 0 0; pointer-events: none; }
+
+  /* 사진 편집기 */
+  .modal { position: fixed; inset: 0; z-index: 30; background: rgba(4,3,8,.82); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal.open { display: flex; }
+  .ed { background: var(--panel); border: 1px solid var(--line2); border-radius: 16px; padding: 18px; display: grid; grid-template-columns: auto 300px; gap: 20px;
+    max-width: 100%; max-height: 100%; overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  @media (max-width: 860px) { .ed { grid-template-columns: 1fr; } }
+  .stage { position: relative; width: min(500px, 72vh, 86vw); aspect-ratio: 1; border-radius: 6px; outline: 1px solid var(--line2); cursor: grab; touch-action: none; overflow: hidden; }
+  .stage.grabbing { cursor: grabbing; }
+  .stage.dragover { outline: 2px solid var(--purple2); }
+  .stagecap { font-size: 12px; color: var(--dim); margin-top: 8px; display: flex; justify-content: space-between; }
+  .edside h3 { margin: 0 0 4px; font-size: 18px; }
+  .edside .sub { color: var(--dim); font-size: 12px; margin-bottom: 14px; }
+  .edgrp { margin-bottom: 14px; }
+  .edgrp > label { display: block; font-size: 12px; color: var(--dim); font-weight: 800; margin-bottom: 6px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 4px; }
+  .seg button { padding: 6px 10px; font-size: 13px; }
+  .seg button.sel { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .rng { display: flex; align-items: center; gap: 8px; }
+  .rng input[type=range] { flex: 1; accent-color: var(--purple); }
+  .rng output { width: 48px; text-align: right; font-size: 12px; color: var(--dim); }
+  .seg input[type=color].sel { outline: 2px solid var(--purple); }
+  .ctrl .seg { flex: 1; }
+  .seg input[type=color] { width: 40px; height: 32px; border: 1px solid var(--line); border-radius: 6px; background: none; padding: 2px; cursor: pointer; }
+  .edfoot { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .edfoot .row { margin-top: 0; }
+  #edLive.on { background: #123524; border-color: #2b8f5c; color: #35e08a; }
+  .btn-danger:hover { color: var(--red); border-color: var(--red); }
+
+  .diag { margin-top: 6px; font-size: 12px; line-height: 1.55; }
+  .diag div { display: flex; gap: 6px; }
+  .diag .ok { color: #35e08a; } .diag .warn { color: #ffb547; font-weight: 700; } .diag .off { color: var(--dim); }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #1d1730; border: 1px solid var(--line2);
+    padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+  .toast.show { opacity: 1; }
+  @font-face { font-family: "Pretendard"; src: url("/fonts/Pretendard-Regular.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Pretendard"; src: url("/fonts/Pretendard-Bold.woff2") format("woff2"); font-weight: 700 900; }
+  .zat-login { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); z-index: 50; background: var(--panel); border: 1px solid var(--purple);
+    border-radius: 10px; padding: 12px 16px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.5); font-size: 13px; }
+  .roomcode { font-family: ui-monospace, Menlo, monospace; color: var(--dim); font-size: 11px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><b>ZUNO</b> AutoText</div>
+  <div class="onair" id="onair"><span class="tag" id="tag">OFF</span><span class="ttl" id="ttl"></span><span class="now" id="now">송출 중인 문구 없음</span></div>
+  <span class="pchip" id="pchip" title="누르면 사진만 내려요">사진 OFF</span>
+  <span class="conn" id="conn" title="프로그램 연결 상태"></span>
+  <button class="btn-off" id="off">내리기 <kbd>Esc</kbd></button>
+</header>
+
+<main>
+  <div class="side">
+    <section class="box">
+      <h2>연출사항 붙여넣기</h2>
+      <textarea id="paste" placeholder="테이블 : 씨6&#10;술내역 : 돔20개 열차&#10;노래 : ...&#10;전용전광 : vvip&#10;문구폼 : 돔&#10;문구:&#10;&#10;ANA"></textarea>
+      <div class="row"><button class="primary" id="add">목록에 추가 <kbd>Ctrl+Enter</kbd></button></div>
+      <div class="hint">여러 건을 한 번에 붙여넣어도 "테이블" 기준으로 나눠져요. 처음 보는 항목이 있어도 그대로 오른쪽 연출 칸에 표시돼요.</div>
+    </section>
+
+    <section class="box">
+      <h2>바로 띄우기</h2>
+      <textarea id="quick" placeholder="목록에 넣지 않고 바로 송출할 문구"></textarea>
+      <div class="row"><button id="quickGo">바로 송출</button><button id="quickAdd">목록에 추가</button></div>
+    </section>
+
+    <section class="box">
+      <h2>OBS 출력</h2>
+      <div class="lbl" style="margin-top:0">문구 · 너비 1200 · 높이 369</div>
+      <div class="preview" id="pv" style="margin-top:6px"><iframe id="pvf" src="about:blank" title="문구 미리보기"></iframe></div>
+      <div class="link"><code id="obsUrl"></code><button id="copyObs">복사</button></div>
+      <div class="diag" id="diagText"></div>
+      <div class="lbl">사진 · 너비 510 · 높이 510</div>
+      <div class="ppreview checker" id="ppv" style="margin-top:6px"><iframe id="ppvf" src="about:blank" title="사진 미리보기"></iframe></div>
+      <div class="link"><code id="photoUrl"></code><button id="copyPhoto">복사</button></div>
+      <div class="diag" id="diagPhoto"></div>
+      <div class="hint">OBS 브라우저 소스에 위 주소를 넣으면 돼요 (인터넷 연결 필요). 폰·다른 PC는 앱 → 클럽 → AutoText로 같은 조작판을 열 수 있어요. 같은 구글 계정이면 같은 화면을 조작해요.</div>
+      <div class="roomcode" id="roomcode"></div>
+    </section>
+
+    <section class="box">
+      <h2>출력 스타일</h2>
+      <div class="ctrl"><label>글자색</label><input type="color" id="color" value="#ffffff"></div>
+      <div class="ctrl"><label>채우기</label><input type="range" id="scale" min="0.4" max="1" step="0.05" value="1"><output id="scaleV"></output></div>
+      <div class="ctrl"><label>페이드</label><input type="range" id="fade" min="0" max="1500" step="50" value="350"><output id="fadeV"></output></div>
+      <div class="ctrl"><label>문구 배경</label>
+        <div class="seg" id="tbg"><button data-tbg="">투명</button><button data-tbg="#000000">검정</button><input type="color" id="tbgColor" value="#2a1050" title="색 직접 고르기"></div></div>
+      <div class="hint">기본은 투명(크로마키 없이 NDI로 바로 사용). 목록 미리보기는 투명일 때 검정 위에 보여줘요. 카드마다 크기는 각 카드의 "크기"로 따로 줄일 수 있어요.</div>
+    </section>
+
+    <section class="box">
+      <details class="set">
+        <summary>연출 항목 이름 맞추기</summary>
+        <div class="hint">연출사항 양식에서 같은 뜻인데 이름이 다른 항목을 한 줄에 묶어요. 형식은 <b>표시이름 = 이름1, 이름2</b>. 띄어쓰기는 무시돼요. 여기 없는 항목도 적힌 이름 그대로 표시돼요.</div>
+        <textarea id="aliases" spellcheck="false"></textarea>
+        <div class="row"><button class="primary" id="aliasSave">저장하고 목록 다시 정리</button><button id="aliasReset">기본값</button></div>
+      </details>
+    </section>
+  </div>
+
+  <div>
+    <div class="listhead"><b>문구 목록</b><span id="count"></span><span class="sp"></span>
+      <span>숫자키 <kbd>1</kbd>~<kbd>9</kbd> 송출 · <kbd>Esc</kbd> 내리기</span>
+      <button id="clear" style="padding:4px 10px;font-size:12px">송출 외 전체 삭제</button></div>
+    <div class="list" id="list"></div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<input type="file" id="pfile" accept="image/*" hidden>
+
+<div class="modal" id="modal">
+  <div class="ed">
+    <div>
+      <div class="stage checker" id="stage"><div class="pf"><div class="bg"></div><img class="pic" alt=""></div></div>
+      <div class="stagecap"><span>드래그: 이동 · 휠: 확대/축소 · 방향키: 미세 이동</span><span>510 × 510</span></div>
+    </div>
+    <div class="edside">
+      <h3>사진 편집</h3>
+      <div class="sub" id="edSub"></div>
+
+      <div class="edgrp"><label>크기</label>
+        <div class="rng"><input type="range" id="edS" min="5" max="400" step="1"><output id="edSV"></output></div>
+        <div class="seg" style="margin-top:6px"><button data-fit="cover">꽉 채우기</button><button data-fit="contain">전체 보이기</button><button data-fit="center">가운데로</button></div>
+      </div>
+
+      <div class="edgrp"><label>배경</label>
+        <div class="seg" id="edBg">
+          <button data-bg="none">투명</button><button data-bg="#000000">검정</button><button data-bg="#ffffff">흰색</button><button data-bg="blur">사진 흐림</button>
+          <input type="color" id="edBgColor" title="색 직접 고르기" value="#8b5cf6">
+        </div>
+      </div>
+
+      <div class="edgrp"><label>모서리 둥글기</label>
+        <div class="rng"><input type="range" id="edR" min="0" max="50" step="1"><output id="edRV"></output></div>
+      </div>
+
+      <div class="edfoot">
+        <button id="edLive">사진 올리기</button>
+        <div class="row"><button id="edReplace">사진 바꾸기</button><button id="edDelete" class="btn-danger">사진 삭제</button></div>
+        <button class="primary" id="edClose">닫기 <kbd>Esc</kbd></button>
+        <div class="hint">조정한 내용은 바로 저장되고, 송출 중이면 화면에도 실시간으로 반영돼요. 이 창에서 Ctrl+V로 사진을 바로 바꿀 수도 있어요.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let state = { items: [], liveId: null, liveText: "", style: {}, aliases: null };
+
+  // ---------- 연출 항목 이름 설정 ----------
+  // 표시이름 = 양식에서 쓰이는 이름들. "테이블"과 "문구"는 특별 취급(테이블: 카드 제목·건 나누기 기준, 문구: 송출할 내용).
+  const DEFAULT_ALIASES = [
+    "테이블 = 테이블, 테이블번호, 룸, 자리",
+    "문구 = 문구, 멘트, 전광문구, 문구내용",
+    "문구폼 = 문구폼, 폼, 문구형식",
+    "전용전광 = 전용전광, 전광",
+    "술 = 술내역, 술내용, 술, 주문, 주문내역",
+    "노래 = 노래, 신청곡",
+    "사진 = 전광사진, 사진",
+  ].join("\n");
+  const KIND = { "문구폼": "form", "전용전광": "screen", "노래": "song", "사진": "photo", "술": "drink" };
+  const norm = s => String(s || "").replace(/\s+/g, "").toLowerCase();
+
+  function aliasText() { return state.aliases ?? DEFAULT_ALIASES; }
+  function aliasMap() {
+    const map = new Map(), order = [];
+    for (const line of aliasText().split("\n")) {
+      const m = line.match(/^\s*([^=]+?)\s*=\s*(.*)$/);
+      if (!m) continue;
+      const name = m[1].trim();
+      order.push(name);
+      map.set(norm(name), name);
+      for (const a of m[2].split(/[,，]/)) if (a.trim()) map.set(norm(a), name);
+    }
+    if (!map.has("테이블")) { map.set("테이블", "테이블"); order.unshift("테이블"); }
+    if (!map.has("문구")) { map.set("문구", "문구"); order.push("문구"); }
+    return { map, order };
+  }
+  const keyOf = (label, A) => A.map.get(norm(label)) || null;
+
+  // ---------- 연출사항 파싱 ----------
+  // "이름 : 값" 줄은 모두 항목으로 받고, 문구 항목 아래는 전부 송출 문구로 본다.
+  // 콜론 없는 줄은 바로 앞 항목 값에 이어 붙인다(값이 두 줄인 경우).
+  const KEY_LINE = /^\s*([^:：\n]{1,14}?)\s*[:：]\s*(.*)$/;
+
+  function parseOne(chunk, A) {
+    const raw = chunk.replace(/\r/g, "").trim();
+    const lines = raw.split("\n");
+    const it = { raw, table: "", text: "", fields: [] };
+    let found = false, last = null;
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const m = line.match(KEY_LINE);
+      if (m && !/^https?$/i.test(m[1].trim())) {
+        const label = m[1].trim();
+        const name = keyOf(label, A) || label;
+        const v = m[2].trim();
+        found = true;
+        if (name === "문구") {
+          const body = [m[2], ...lines.slice(i + 1)].map(s => s.trim()).join("\n").trim();
+          const r = richFromHints(body);
+          it.text = r.text; if (r.rich) it.rich = r.rich;
+          return it;
+        }
+        if (name === "테이블") { it.table = v; last = null; continue; }
+        last = { k: name, v };
+        it.fields.push(last);
+      } else if (last && line.trim()) {
+        last.v = (last.v ? last.v + "\n" : "") + line.trim();
+      }
+    }
+    if (!found) it.text = raw;                 // 형식 없이 문구만 붙여넣은 경우
+    return it;
+  }
+
+  function parse(src) {
+    const A = aliasMap();
+    const text = src.replace(/\r/g, "").trim();
+    if (!text) return [];
+    const chunks = []; let cur = [];
+    for (const l of text.split("\n")) {
+      const m = l.match(KEY_LINE);
+      const isTable = m && keyOf(m[1].trim(), A) === "테이블";
+      if (isTable && cur.some(x => KEY_LINE.test(x))) { chunks.push(cur.join("\n")); cur = []; }
+      cur.push(l);
+    }
+    if (cur.length) chunks.push(cur.join("\n"));
+    return chunks.map(c => parseOne(c, A)).filter(it => it.text || it.table || it.fields.length);
+  }
+
+  // 예전에 저장된 항목(필드가 따로 있던 형식)도 표시되게
+  function fieldsOf(it) {
+    if (Array.isArray(it.fields)) return it.fields;
+    const old = [["문구폼", it.form], ["전용전광", it.screen], ["술", it.drink], ["노래", it.song], ["사진", it.photo]];
+    return old.filter(([, v]) => v).map(([k, v]) => ({ k, v }));
+  }
+
+  const isBlankVal = v => /^(|ㅡ+|-+|—+|–+|x|X|없음|無|해당없음|n\/a)$/i.test(String(v ?? "").trim());
+
+  // ---------- 글자별 크기 ----------
+  // 문구 줄 끝(또는 앞)에 "(가장크게)", "(작게)" 같은 표시가 있으면 그 줄 크기로 바꾸고 표시는 지움
+  const HINTS = [[/^(가장|제일|젤|최대로?)\s*크게$/, 1.7], [/^(아주|많이|더)\s*크게$/, 1.5], [/^크게$/, 1.3], [/^(중간|보통)(으로)?$/, 1],
+                 [/^(가장|제일|젤|최소로?)\s*작게$/, 0.42], [/^(아주|많이|더)\s*작게$/, 0.5], [/^작게$/, 0.6]];
+  const HINT_RE = /[\(（\[]\s*([^()（）\[\]]{1,10}?)\s*[\)）\]]/g;
+  function hintScale(w) { const k = w.replace(/\s+/g, " ").trim(); for (const [re, v] of HINTS) if (re.test(k)) return v; return null; }
+  function richFromHints(body) {
+    let any = false;
+    const rich = body.split("\n").map(line => {
+      let sc = null;
+      const stripped = line.replace(HINT_RE, (all, w) => { const v = hintScale(w); if (v == null) return all; sc = v; any = true; return ""; }).replace(/\s{2,}/g, " ").trim();
+      return [{ t: stripped, s: sc ?? 1 }];
+    });
+    if (!any) return { text: body, rich: null };
+    const nr = normRich(rich);
+    return { text: ZR.plainOf(nr), rich: nr };
+  }
+  // 글자 단위 ↔ 줄·조각 단위 변환 (UTF-16 단위로 다뤄서 커서 위치와 1:1로 맞음)
+  function richToChars(rich) {
+    const out = [];
+    rich.forEach((l, i) => { if (i) out.push({ c: "\n", s: 1 }); for (const r of l) for (let k = 0; k < r.t.length; k++) out.push({ c: r.t[k], s: r.s || 1 }); });
+    return out;
+  }
+  function charsToRich(chars) {
+    const lines = [[]];
+    for (const ch of chars) {
+      if (ch.c === "\n") { lines.push([]); continue; }
+      const l = lines[lines.length - 1], last = l[l.length - 1];
+      if (last && last.s === ch.s) last.t += ch.c; else l.push({ t: ch.c, s: ch.s });
+    }
+    return lines;
+  }
+  // 줄 앞뒤 공백·앞뒤 빈 줄 정리 (송출 문구 정리 규칙과 같게)
+  function normRich(rich) {
+    let L = rich.map(line => {
+      const str = line.map(r => r.t).join(""), a = str.length - str.trimStart().length, b = str.trimEnd().length;
+      const out = []; let pos = 0;
+      for (const r of line) {
+        const s0 = Math.max(a, pos), s1 = Math.min(b, pos + r.t.length);
+        if (s1 > s0) { const t = str.slice(s0, s1), last = out[out.length - 1]; if (last && last.s === r.s) last.t += t; else out.push({ t, s: r.s || 1 }); }
+        pos += r.t.length;
+      }
+      return out.length ? out : [{ t: "", s: 1 }];
+    });
+    const empty = l => !l.some(r => r.t);
+    while (L.length > 1 && empty(L[0])) L.shift();
+    while (L.length > 1 && empty(L[L.length - 1])) L.pop();
+    return L;
+  }
+  const hasSizes = rich => !!rich && rich.some(l => l.some(r => (r.s || 1) !== 1));
+
+  // ---------- 서버 통신 ----------
+  // 클라우드(ZAT): 예전 로컬 서버 대신. 조작하면 바로 반영되고 OBS 화면으로 실시간 전송
+  const cmd = c => ZAT.cmd(c).catch(() => toast("연결이 끊겼어요"));
+  function connect() {
+    ZAT.subscribe(st => { state = st; render(); }, ok => $("conn").classList.toggle("ok", ok));
+  }
+
+  // ---------- 그리기 ----------
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function infoHtml(it) {
+    const A = aliasMap();
+    const rank = k => { const i = A.order.indexOf(k); return i < 0 ? 999 : i; };
+    const all = fieldsOf(it).filter(f => !isBlankVal(f.v))
+      .slice().sort((a, b) => rank(a.k) - rank(b.k));
+    const SMALL = new Set(["술"]);         // 참고용: 작게 오른쪽 끝에
+    const fs = all.filter(f => !SMALL.has(f.k));
+    const small = all.filter(f => SMALL.has(f.k))
+      .map(f => `<div class="small-f"><span>${esc(f.k)}</span> ${esc(f.v).replace(/\n/g, " ")}</div>`).join("");
+    const tiles = fs.map(f => {
+      const wide = String(f.v).length > 14 || String(f.v).includes("\n");
+      return `<div class="f k-${KIND[f.k] || "etc"}${wide ? " wide" : ""}"><dt>${esc(f.k)}</dt><dd>${esc(f.v).replace(/\n/g, "<br>")}</dd></div>`;
+    }).join("");
+    return `<div class="tbl"><small>테이블</small>${esc(it.table || "—")}</div>` +
+      (tiles ? `<dl class="fields" style="margin:0">${tiles}</dl>` : `<div class="noinfo">연출 정보 없음</div>`) +
+      (small ? `<div class="smalls">${small}</div>` : "");
+  }
+
+  function cardHtml(it, idx) {
+    const live = it.id === state.liveId;
+    return `
+      <div class="num">${idx < 9 ? idx + 1 : "·"}</div>
+      <div class="textcol">
+        <div class="lab"><span>송출 문구</span><span class="sp"></span><button class="tEdit">${txtOpen.has(it.id) ? "수정 닫기" : "문구 수정"}</button></div>
+        <div class="tpv" title="눌러서 문구 수정"><div class="tpv-in"><canvas class="zr-text"></canvas></div>${it.text ? "" : `<div class="empty-t">문구 없음</div>`}</div>
+        ${txtOpen.has(it.id) ? `<div class="rtbar"><span class="rtl">글자 크기</span>
+            ${[50, 70, 100, 130, 160, 200].map(v => `<button data-sz="${v / 100}">${v}</button>`).join("")}
+            <button data-szm="0.9" title="조금 작게">−</button><button data-szm="1.1" title="조금 크게">+</button>
+            <output class="rtcur"></output><span class="sp"></span><button class="rtReset">모두 같게</button></div>
+          <div class="rt" contenteditable="true" spellcheck="false"></div>
+          <div class="rthint">글자를 드래그해서 고른 뒤 크기를 누르세요. 안 고르면 커서가 있는 줄 전체에 적용돼요.</div>` : ""}
+        <div class="isz"><span>크기</span><input type="range" class="iszR" min="30" max="100" step="1" value="${Math.round((it.scale ?? 1) * 100)}">
+          <output class="${(it.scale ?? 1) < 1 ? "changed" : ""}">${Math.round((it.scale ?? 1) * 100)}%</output>
+          <button class="iszReset"${(it.scale ?? 1) >= 1 ? " disabled" : ""}>꽉 차게</button></div>
+        ${rawHtml(it)}
+      </div>
+      <div class="info">${infoHtml(it)}</div>
+      <div class="photocol">${photoColHtml(it)}</div>
+      <div class="actions">
+        <button class="go">${live ? "송출 중" : "송출"}</button>
+        <div class="mini"><button class="up" title="위로">↑</button><button class="down" title="아래로">↓</button></div>
+        <div class="mini"><button class="del">삭제</button></div>
+      </div>`;
+  }
+
+  // ---------- 문구 미리보기 (송출 화면과 같은 계산) ----------
+  const txtOpen = new Set();          // 문구 수정 칸을 열어 둔 카드
+  const paintTok = new WeakMap();
+  function paintText(cardEl, it, override = {}) {
+    const tpv = cardEl.querySelector(".tpv"); if (!tpv) return;
+    const inner = tpv.querySelector(".tpv-in"), z = tpv.querySelector(".zr-text");
+    const ed = cardEl.querySelector(".rt");
+    let text, rich;
+    if (ed) { const r = normRich(charsToRich(serializeRT(ed))); text = ZR.plainOf(r); rich = hasSizes(r) ? r : null; }
+    else { text = ZR.clean(it.text); rich = it.rich; }
+    const sc = override.scale ?? (it.scale ?? 1);
+    const st = state.style || {};
+    tpv.style.setProperty("--k", tpv.clientWidth / 1200);
+    tpv.style.background = st.textBg || "#000";
+    z.dataset.color = st.color || "#fff";
+    const tok = {}; paintTok.set(z, tok);
+    ZR.layoutText(z, text, 1200, 369, (st.scale || 1) * sc, rich);     // 바로 한 번 그리고
+    z.dataset.text = text; z.dataset.rsig = ZR.renderSig(text);
+    ZR.ready(text).then(() => {                                          // 폰트·이모지 준비되면 다시
+      if (paintTok.get(z) !== tok) return;
+      ZR.layoutText(z, text, 1200, 369, (st.scale || 1) * sc, rich);
+      z.dataset.rsig = ZR.renderSig(text);
+    });
+  }
+  // ---------- 글자별 크기 편집기 (contenteditable) ----------
+  const RT_PX = 20;
+  const rtPx = s => Math.max(9, Math.min(46, Math.round(RT_PX * s)));
+  function renderRT(ed, chars) {
+    const lines = charsToRich(chars);
+    ed.innerHTML = lines.map(l => {
+      const inner = l.filter(r => r.t).map(r => `<span data-s="${r.s}" style="font-size:${rtPx(r.s)}px">${esc(r.t)}</span>`).join("");
+      return `<div>${inner || "<br>"}</div>`;
+    }).join("");
+  }
+  const isBlock = n => n.nodeType === 1 && /^(DIV|P|LI|H\d)$/.test(n.nodeName);
+  // 편집기 내용 → 글자 목록. 줄바꿈은 블록(div)과 br로 판단
+  function serializeRT(root) {
+    const out = []; let started = false;
+    const nl = () => out.push({ c: "\n", s: 1 });
+    (function walk(n, s) {
+      for (const ch of n.childNodes) {
+        if (ch.nodeType === 3) { for (const c of ch.data.replace(/[\r\n]/g, "").replace(/ /g, " ")) out.push({ c, s }); started = true; }
+        else if (ch.nodeName === "BR") {
+          const p = ch.parentNode;
+          const trailing = p !== root && isBlock(p) && ch === p.lastChild;
+          if (!trailing) nl();
+          started = true;
+        } else if (isBlock(ch)) {
+          if (started) nl();
+          started = true;
+          walk(ch, s);
+        } else if (ch.nodeType === 1) {
+          walk(ch, ch.dataset?.s ? +ch.dataset.s : s);
+        }
+      }
+    })(root, 1);
+    // 글자를 UTF-16 단위로 맞춤 (커서 위치 계산과 일치시키기 위해)
+    const fixed = [];
+    for (const o of out) { if (o.c.length > 1) for (let k = 0; k < o.c.length; k++) fixed.push({ c: o.c[k], s: o.s }); else fixed.push(o); }
+    return fixed;
+  }
+  function offsetOf(root, node, off) {
+    const r = document.createRange(); r.setStart(root, 0);
+    try { r.setEnd(node, off); } catch { return 0; }
+    const box = document.createElement("div"); box.appendChild(r.cloneContents());
+    return serializeRT(box).length;
+  }
+  function getSelRT(ed) {
+    const sel = getSelection();
+    if (!sel.rangeCount || !ed.contains(sel.anchorNode)) return null;
+    const r = sel.getRangeAt(0);
+    const a = offsetOf(ed, r.startContainer, r.startOffset), b = offsetOf(ed, r.endContainer, r.endOffset);
+    return { a: Math.min(a, b), b: Math.max(a, b) };
+  }
+  function pointAt(ed, k) {
+    for (const div of ed.children) {
+      const len = div.textContent.length;
+      if (k <= len) {
+        const w = document.createTreeWalker(div, NodeFilter.SHOW_TEXT);
+        let t; while ((t = w.nextNode())) { if (k <= t.data.length) return [t, k]; k -= t.data.length; }
+        return [div, 0];
+      }
+      k -= len + 1;
+    }
+    const last = ed.lastChild; return last ? [last, last.childNodes.length] : [ed, 0];
+  }
+  function setSelRT(ed, a, b) {
+    const sel = getSelection(), r = document.createRange();
+    const [n1, o1] = pointAt(ed, a), [n2, o2] = pointAt(ed, b);
+    r.setStart(n1, o1); r.setEnd(n2, o2);
+    sel.removeAllRanges(); sel.addRange(r);
+  }
+  // 고른 글자(없으면 커서가 있는 줄)에 크기 적용
+  function applySize(card, fn) {
+    const ed = card.querySelector(".rt"); if (!ed) return;
+    const chars = serializeRT(ed);
+    if (!chars.length) return;
+    let sel = getSelRT(ed) || { a: 0, b: chars.length };
+    let { a, b } = sel;
+    if (a === b) {
+      while (a > 0 && chars[a - 1].c !== "\n") a--;
+      while (b < chars.length && chars[b].c !== "\n") b++;
+    }
+    for (let i = a; i < b; i++) if (chars[i].c !== "\n") chars[i].s = Math.round(Math.min(3, Math.max(.2, fn(chars[i].s))) * 100) / 100;
+    renderRT(ed, chars);
+    ed.focus();
+    setSelRT(ed, sel.a === sel.b ? sel.a : a, sel.a === sel.b ? sel.b : b);
+    onRTEdit(card);
+    showCurSize(card);
+  }
+  function showCurSize(card) {
+    const ed = card?.querySelector(".rt"), o = card?.querySelector(".rtcur"); if (!ed || !o) return;
+    const chars = serializeRT(ed), sel = getSelRT(ed);
+    if (!sel) { o.textContent = ""; return; }
+    let { a, b } = sel;
+    if (a === b) { while (a > 0 && chars[a - 1].c !== "\n") a--; while (b < chars.length && chars[b].c !== "\n") b++; }
+    const ss = [...new Set(chars.slice(a, b).filter(x => x.c !== "\n").map(x => x.s))];
+    o.textContent = ss.length === 1 ? `${Math.round(ss[0] * 100)}%` : ss.length ? "여러 크기" : "";
+    card.querySelectorAll(".rtbar [data-sz]").forEach(bt => bt.classList.toggle("sel", ss.length === 1 && Math.abs(+bt.dataset.sz - ss[0]) < .001));
+  }
+  document.addEventListener("selectionchange", () => {
+    const n = getSelection().anchorNode, ed = n && (n.nodeType === 1 ? n : n.parentElement)?.closest?.(".rt");
+    if (ed) showCurSize(ed.closest(".card"));
+  });
+  function onRTEdit(card) {
+    const it = state.items.find(i => i.id === card.dataset.id); if (it) paintText(card, it);
+    clearTimeout(editTimers[card.dataset.id]);
+    editTimers[card.dataset.id] = setTimeout(() => flushEdit(card), 250);
+  }
+
+  // 늦게 받아진 이모지가 있으면 미리보기 다시 그리기
+  setInterval(() => {
+    document.querySelectorAll(".tpv .zr-text").forEach(z => {
+      const t = z.dataset.text; if (!t) return;
+      ZR.retryFailed(t);
+      if (z.dataset.rsig !== ZR.renderSig(t)) {
+        const card = z.closest(".card"), it = state.items.find(i => i.id === card?.dataset.id);
+        if (it) paintText(card, it);
+      }
+    });
+  }, 1500);
+  new ResizeObserver(() => document.querySelectorAll(".tpv").forEach(t => t.style.setProperty("--k", t.clientWidth / 1200))).observe($("list"));
+
+  // ---------- 사진 ----------
+  const drawPhoto = ZR.drawPhoto;
+
+  const needsPhoto = it => fieldsOf(it).some(f => f.k === "사진" && String(f.v || "").trim() && !/^(없음|x|-|no|n)$/i.test(String(f.v).trim()));
+
+  function photoColHtml(it) {
+    const on = state.photoLiveId === it.id;
+    if (it.photo) {
+      return `<div class="pslot has checker${on ? " on" : ""}" title="눌러서 편집 · 사진을 끌어다 놓으면 바뀜">${on ? `<span class="ptag">사진 ON</span>` : ""}<div class="pf"><div class="bg"></div><img class="pic" alt=""></div></div>
+        <div class="pbtns"><button class="pEdit">편집</button><button class="pLive${on ? " on" : ""}">${on ? "내리기" : "올리기"}</button></div>`;
+    }
+    return `<div class="pslot${needsPhoto(it) ? " need" : ""}"><div>${needsPhoto(it) ? "사진 필요<br>" : ""}사진 넣기<br><span style="font-weight:400;opacity:.8;font-size:11px">클릭 · 끌어놓기 · Ctrl+V</span></div></div>`;
+  }
+  function paintSlot(el, it) { const pf = el.querySelector(".pslot .pf"); if (pf && it.photo) drawPhoto(pf, it.photo); }
+
+  const imgSize = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res({ w: i.naturalWidth, h: i.naturalHeight }); i.onerror = rej; i.src = src; });
+
+  async function uploadTo(id, file) {
+    if (!file || !/^image\//.test(file.type)) { toast("이미지 파일만 넣을 수 있어요"); return; }
+    toast("사진 올리는 중…");
+    try {
+      const r = await ZAT.uploadPhoto(file);
+      if (!r.ok) { toast(r.error || "사진을 못 올렸어요"); return; }
+      const dim = { w: r.w, h: r.h };
+      const it = state.items.find(i => i.id === id);
+      const prev = it?.photo, d = state.style?.photoDefaults || {};
+      const ph = { file: r.file, w: dim.w, h: dim.h, cx: .5, cy: .5, s: Math.max(1, dim.w / dim.h),
+        bg: prev?.bg ?? d.bg ?? "none", radius: prev?.radius ?? d.radius ?? 0 };
+      await cmd({ type: "update", id, patch: { photo: ph } });
+      if (state.liveId === id) await cmd({ type: "photoLive", id });     // 송출 중인 카드면 바로 같이 나감
+      if (ed && ed.id === id) { ed.ph = { ...ph }; paintEd(); }
+      toast("사진을 넣었어요");
+    } catch { toast("사진을 못 올렸어요"); }
+  }
+
+  // ---------- 사진 편집기 ----------
+  let ed = null;   // { id, ph }
+  const stage = $("stage"), stagePf = stage.querySelector(".pf");
+  function openEditor(id) {
+    const it = state.items.find(i => i.id === id); if (!it?.photo) return;
+    ed = { id, ph: { ...it.photo } };
+    $("modal").classList.add("open");
+    document.activeElement?.blur?.();
+    requestAnimationFrame(paintEd);
+  }
+  function closeEditor() { ed = null; $("modal").classList.remove("open"); }
+  function paintEd() {
+    if (!ed) return;
+    const it = state.items.find(i => i.id === ed.id);
+    $("edSub").textContent = (it?.table ? `[${it.table}] ` : "") + (it?.text || "").replace(/\n/g, " / ");
+    drawPhoto(stagePf, ed.ph);
+    $("edS").value = Math.round(ed.ph.s * 100); $("edSV").textContent = Math.round(ed.ph.s * 100) + "%";
+    $("edR").value = ed.ph.radius || 0; $("edRV").textContent = (ed.ph.radius || 0) + "%";
+    const bg = ed.ph.bg || "none";
+    $("edBg").querySelectorAll("button").forEach(b => b.classList.toggle("sel", b.dataset.bg === bg));
+    if (/^#/.test(bg) && !["#000000", "#ffffff"].includes(bg)) $("edBgColor").value = bg;
+    const on = state.photoLiveId === ed.id;
+    $("edLive").classList.toggle("on", on);
+    $("edLive").textContent = on ? "사진 송출 중 · 눌러서 내리기" : "사진 올리기 (송출)";
+  }
+  let edSend = null, defSend = null;
+  function edChange(fn, saveDefaults) {
+    if (!ed) return;
+    fn(ed.ph);
+    ed.ph.s = Math.min(4, Math.max(.05, ed.ph.s));
+    paintEd();
+    if (!edSend) edSend = setTimeout(() => { edSend = null; if (ed) cmd({ type: "update", id: ed.id, patch: { photo: { ...ed.ph } } }); }, 40);
+    if (saveDefaults) { clearTimeout(defSend); defSend = setTimeout(() => ed && cmd({ type: "style", style: { photoDefaults: { bg: ed.ph.bg, radius: ed.ph.radius } } }), 300); }
+  }
+  // 드래그로 이동
+  let drag = null;
+  stage.addEventListener("pointerdown", e => {
+    if (!ed) return;
+    stage.setPointerCapture(e.pointerId); stage.classList.add("grabbing");
+    drag = { x: e.clientX, y: e.clientY, cx: ed.ph.cx, cy: ed.ph.cy };
+  });
+  stage.addEventListener("pointermove", e => {
+    if (!drag || !ed) return;
+    const r = stage.getBoundingClientRect();
+    edChange(ph => { ph.cx = drag.cx + (e.clientX - drag.x) / r.width; ph.cy = drag.cy + (e.clientY - drag.y) / r.height; });
+  });
+  const endDrag = () => { drag = null; stage.classList.remove("grabbing"); };
+  stage.addEventListener("pointerup", endDrag); stage.addEventListener("pointercancel", endDrag);
+  // 휠로 확대/축소 (커서 위치 기준)
+  stage.addEventListener("wheel", e => {
+    if (!ed) return; e.preventDefault();
+    const r = stage.getBoundingClientRect();
+    const mx = (e.clientX - r.left) / r.width, my = (e.clientY - r.top) / r.height;
+    const k = Math.exp(-e.deltaY * 0.0015);
+    edChange(ph => {
+      const ns = Math.min(4, Math.max(.05, ph.s * k)), kk = ns / ph.s;
+      ph.cx = mx - (mx - ph.cx) * kk; ph.cy = my - (my - ph.cy) * kk; ph.s = ns;
+    });
+  }, { passive: false });
+  $("edS").addEventListener("input", () => edChange(ph => {
+    const ns = +$("edS").value / 100, kk = ns / ph.s;
+    ph.cx = .5 - (.5 - ph.cx) * kk; ph.cy = .5 - (.5 - ph.cy) * kk; ph.s = ns;      // 가운데 기준 확대
+  }));
+  document.querySelectorAll("[data-fit]").forEach(b => b.onclick = () => edChange(ph => {
+    const a = ph.w / ph.h;
+    if (b.dataset.fit === "cover") ph.s = Math.max(1, a);
+    if (b.dataset.fit === "contain") ph.s = Math.min(1, a);
+    ph.cx = .5; ph.cy = .5;
+  }));
+  $("edBg").addEventListener("click", e => { const b = e.target.closest("button[data-bg]"); if (b) edChange(ph => { ph.bg = b.dataset.bg; }, true); });
+  $("edBgColor").addEventListener("input", () => edChange(ph => { ph.bg = $("edBgColor").value; }, true));
+  $("edR").addEventListener("input", () => edChange(ph => { ph.radius = +$("edR").value; }, true));
+  $("edLive").onclick = () => { if (ed) cmd({ type: "photoLive", id: state.photoLiveId === ed.id ? null : ed.id }); };
+  $("edClose").onclick = closeEditor;
+  $("modal").addEventListener("pointerdown", e => { if (e.target === $("modal")) closeEditor(); });
+  $("edDelete").onclick = () => { if (!ed) return; cmd({ type: "update", id: ed.id, patch: { photo: null } }); closeEditor(); toast("사진을 뺐어요"); };
+  let pickFor = null;
+  $("edReplace").onclick = () => { if (ed) { pickFor = ed.id; $("pfile").click(); } };
+  $("pfile").addEventListener("change", () => { const f = $("pfile").files[0]; if (f && pickFor) uploadTo(pickFor, f); $("pfile").value = ""; });
+  stage.addEventListener("dragover", e => { e.preventDefault(); stage.classList.add("dragover"); });
+  stage.addEventListener("dragleave", () => stage.classList.remove("dragover"));
+  stage.addEventListener("drop", e => { e.preventDefault(); stage.classList.remove("dragover"); const f = e.dataTransfer.files[0]; if (ed && f) uploadTo(ed.id, f); });
+
+  $("list").addEventListener("paste", e => {
+    if (!e.target.closest?.(".rt")) return;
+    if ([...(e.clipboardData?.files || [])].some(f => /^image\//.test(f.type))) return;   // 사진은 아래 처리로
+    e.preventDefault();
+    document.execCommand("insertText", false, (e.clipboardData.getData("text/plain") || "").replace(/\r/g, ""));
+  });
+  // 크기 버튼을 눌러도 고른 글자가 풀리지 않게
+  $("list").addEventListener("mousedown", e => { if (e.target.closest(".rtbar button")) e.preventDefault(); });
+
+  // 붙여넣기: 편집기가 열려 있으면 그 사진, 아니면 마우스가 올라가 있는 카드에 넣기
+  let hoverCard = null;
+  $("list").addEventListener("pointerover", e => { hoverCard = e.target.closest(".card")?.dataset.id || null; });
+  $("list").addEventListener("pointerleave", () => { hoverCard = null; });
+  document.addEventListener("paste", e => {
+    const f = [...(e.clipboardData?.files || [])].find(f => /^image\//.test(f.type));
+    if (!f) return;
+    const target = ed?.id || hoverCard;
+    if (!target) { toast("사진 넣을 카드 위에 마우스를 올리고 붙여넣으세요"); return; }
+    e.preventDefault();
+    uploadTo(target, f);
+  });
+
+  // 원본 연출사항: 펼치기 / 수정
+  const rawOpen = new Set();          // 펼쳐 둔 카드
+  const rawDraft = new Map();         // 수정 중인 카드 -> 작성 중인 내용
+  function rawHtml(it) {
+    const editing = rawDraft.has(it.id), open = rawOpen.has(it.id);
+    const bar = `<div class="rawbar">
+        ${it.raw ? `<button class="rawToggle">${open || editing ? "▾" : "▸"} 원본 연출사항</button>` : `<span class="rawnone">원본 연출사항 없음</span>`}
+        ${editing ? "" : `<button class="rawEditBtn">${it.raw ? "수정" : "추가"}</button>`}
+      </div>`;
+    if (editing) {
+      const d = rawDraft.get(it.id);
+      return `<div class="rawbox">${bar}
+        <textarea class="rawTa" rows="${Math.min(14, Math.max(5, d.split("\n").length + 1))}" spellcheck="false">${esc(d)}</textarea>
+        <div class="rawbtns"><button class="rawSave primary">저장하고 다시 정리 <kbd>Ctrl+Enter</kbd></button><button class="rawCancel">취소 <kbd>Esc</kbd></button></div>
+        <div class="hint">저장하면 테이블·연출 정보·송출 문구가 이 내용으로 다시 정리돼요. 송출 중이면 화면도 바로 바뀌어요.</div>
+      </div>`;
+    }
+    return `<div class="rawbox">${bar}${open && it.raw ? `<pre>${esc(it.raw)}</pre>` : ""}</div>`;
+  }
+
+  function saveRaw(id) {
+    const draft = (rawDraft.get(id) ?? "").replace(/\r/g, "").trim();
+    const p = parse(draft)[0];
+    const patch = p ? { raw: draft, table: p.table, fields: p.fields, text: p.text, rich: p.rich || null } : { raw: draft };
+    rawDraft.delete(id);
+    cmd({ type: "update", id, patch });
+    rerender(id);
+    toast("원본 연출사항을 다시 정리했어요");
+  }
+  function rerender(id) { const c = cards.get(id); if (c) c.sig = ""; document.activeElement?.blur?.(); render(); }
+
+  const cards = new Map();
+  function render() {
+    const live = !!state.liveText;
+    const liveItem = state.items.find(i => i.id === state.liveId);
+    $("onair").classList.toggle("live", live);
+    $("tag").textContent = live ? "ON AIR" : "OFF";
+    $("ttl").textContent = live && liveItem?.table ? liveItem.table : "";
+    $("now").textContent = live ? state.liveText.replace(/\n/g, " / ") : "송출 중인 문구 없음";
+    $("count").textContent = state.items.length ? `${state.items.length}건` : "";
+    const pItem = state.items.find(i => i.id === state.photoLiveId);
+    $("pchip").classList.toggle("on", !!pItem);
+    $("pchip").textContent = pItem ? `사진 ON${pItem.table ? " · " + pItem.table : ""}` : "사진 OFF";
+    if (ed) {
+      const it = state.items.find(i => i.id === ed.id);
+      if (!it?.photo) closeEditor();
+      else { if (it.photo.file !== ed.ph.file) ed.ph = { ...it.photo }; paintEd(); }
+    }
+
+    const list = $("list");
+    if (!state.items.length) {
+      list.innerHTML = `<div class="empty">왼쪽에 연출사항을 붙여넣고 "목록에 추가"를 누르세요</div>`;
+      cards.clear();
+    } else {
+      list.querySelector(".empty")?.remove();
+      const seen = new Set();
+      const aliasSig = aliasText();
+      const styleSig = JSON.stringify([state.style?.color, state.style?.scale, state.style?.textBg]);
+      state.items.forEach((it, idx) => {
+        seen.add(it.id);
+        const sig = JSON.stringify([it, idx, it.id === state.liveId, aliasSig, rawOpen.has(it.id), rawDraft.has(it.id), state.photoLiveId === it.id, txtOpen.has(it.id), styleSig]);
+        let c = cards.get(it.id);
+        if (!c) {
+          const el = document.createElement("div");
+          el.className = "card"; el.dataset.id = it.id;
+          c = { el, sig: "" }; cards.set(it.id, c);
+        }
+        if (c.sig !== sig) {
+          const ae = document.activeElement;
+          if (ae && (/^(TEXTAREA|INPUT)$/.test(ae.tagName) || ae.isContentEditable) && c.el.contains(ae)) {
+            // 입력 중인 칸은 그대로 두고 나머지만 갱신
+            c.el.querySelector(".num").textContent = idx < 9 ? idx + 1 : "·";
+            c.el.querySelector(".go").textContent = it.id === state.liveId ? "송출 중" : "송출";
+            c.el.querySelector(".info").innerHTML = infoHtml(it);
+            c.el.querySelector(".photocol").innerHTML = photoColHtml(it);
+            if (!ae.matches(".iszR")) {
+              const r = c.el.querySelector(".iszR"), v = Math.round((it.scale ?? 1) * 100);
+              if (r) { r.value = v; setSizeLabel(c.el, v); }
+            }
+          } else {
+            c.el.innerHTML = cardHtml(it, idx);
+            const ed = c.el.querySelector(".rt");
+            if (ed) renderRT(ed, richToChars(ZR.toRich(it.text || "", it.rich)));
+          }
+          c.paint = true;
+          c.el.classList.toggle("live", it.id === state.liveId);
+          c.sig = sig;
+        }
+        if (list.children[idx] !== c.el) list.insertBefore(c.el, list.children[idx] || null);
+        if (c.paint) {
+          paintSlot(c.el, it);
+          const ae = document.activeElement;
+          if (!(ae?.matches?.(".iszR") && c.el.contains(ae))) paintText(c.el, it);
+          c.paint = false;
+        }
+      });
+      for (const [id, c] of cards) if (!seen.has(id)) { c.el.remove(); cards.delete(id); }
+    }
+
+    const st = state.style || {};
+    if (document.activeElement !== $("color")) $("color").value = st.color || "#ffffff";
+    if (document.activeElement !== $("scale")) $("scale").value = st.scale ?? 1;
+    if (document.activeElement !== $("fade")) $("fade").value = st.fade ?? 350;
+    $("scaleV").textContent = Math.round((st.scale ?? 1) * 100) + "%";
+    $("fadeV").textContent = (st.fade ?? 350) + "ms";
+    if (document.activeElement !== $("aliases")) $("aliases").value = aliasText();
+    const tb = st.textBg || "";
+    $("tbg").querySelectorAll("button").forEach(b => b.classList.toggle("sel", b.dataset.tbg === tb));
+    $("tbgColor").classList.toggle("sel", !!tb && tb !== "#000000");
+    if (tb && tb !== "#000000" && document.activeElement !== $("tbgColor")) $("tbgColor").value = tb;
+  }
+
+  // ---------- 이벤트 ----------
+  $("list").addEventListener("click", e => {
+    const card = e.target.closest(".card"); if (!card) return;
+    const id = card.dataset.id;
+    if (e.target.closest(".go")) {
+      if (id === state.liveId) cmd({ type: "off" });
+      else { flushEdit(card); cmd({ type: "live", id }); }
+    }
+    else if (e.target.closest(".tEdit") || e.target.closest(".tpv")) {
+      if (txtOpen.has(id) && e.target.closest(".tpv")) { card.querySelector(".rt")?.focus(); return; }
+      if (txtOpen.has(id)) { flushEdit(card); txtOpen.delete(id); rerender(id); return; }
+      txtOpen.add(id); rerender(id);
+      setTimeout(() => { const ed = card.querySelector(".rt"); if (ed) { ed.focus(); const n = serializeRT(ed).length; setSelRT(ed, n, n); } }, 0);
+    }
+    else if (e.target.closest("[data-sz]")) { const v = +e.target.closest("[data-sz]").dataset.sz; applySize(card, () => v); }
+    else if (e.target.closest("[data-szm]")) { const m = +e.target.closest("[data-szm]").dataset.szm; applySize(card, s => s * m); }
+    else if (e.target.closest(".rtReset")) {
+      const ed = card.querySelector(".rt");
+      if (ed) { const ch = serializeRT(ed).map(x => ({ ...x, s: 1 })); renderRT(ed, ch); onRTEdit(card); showCurSize(card); }
+    }
+    else if (e.target.closest(".iszReset")) { setSizeLabel(card, 100); card.querySelector(".iszR").value = 100; cmd({ type: "update", id, patch: { scale: 1 } }); }
+    else if (e.target.closest(".pEdit") || e.target.closest(".pslot.has")) openEditor(id);
+    else if (e.target.closest(".pLive")) cmd({ type: "photoLive", id: state.photoLiveId === id ? null : id });
+    else if (e.target.closest(".pslot")) { pickFor = id; $("pfile").click(); }
+    else if (e.target.closest(".rawToggle")) {
+      if (rawDraft.has(id)) return;
+      rawOpen.has(id) ? rawOpen.delete(id) : rawOpen.add(id); rerender(id);
+    }
+    else if (e.target.closest(".rawEditBtn")) {
+      const it = state.items.find(i => i.id === id);
+      rawDraft.set(id, it?.raw || ""); rerender(id);
+      setTimeout(() => { const ta = card.querySelector(".rawTa"); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }, 0);
+    }
+    else if (e.target.closest(".rawSave")) saveRaw(id);
+    else if (e.target.closest(".rawCancel")) { rawDraft.delete(id); rerender(id); }
+    else if (e.target.closest(".del")) { rawDraft.delete(id); rawOpen.delete(id); cmd({ type: "remove", id }); }
+    else if (e.target.closest(".up")) cmd({ type: "move", id, dir: -1 });
+    else if (e.target.closest(".down")) cmd({ type: "move", id, dir: 1 });
+  });
+
+  const editTimers = {};
+  function flushEdit(card) {
+    const ed = card?.querySelector(".rt"); if (!ed) return;
+    const id = card.dataset.id;
+    clearTimeout(editTimers[id]);
+    const it = state.items.find(i => i.id === id); if (!it) return;
+    const r = normRich(charsToRich(serializeRT(ed)));
+    const text = ZR.plainOf(r), rich = hasSizes(r) ? r : null;
+    if (it.text !== text || JSON.stringify(it.rich || null) !== JSON.stringify(rich))
+      cmd({ type: "update", id, patch: { text, rich } });
+  }
+  $("list").addEventListener("dragover", e => {
+    const card = e.target.closest(".card"); if (!card || ![...e.dataTransfer.types].includes("Files")) return;
+    e.preventDefault();
+    document.querySelectorAll(".pslot.dragover").forEach(x => x.classList.remove("dragover"));
+    card.querySelector(".pslot")?.classList.add("dragover");
+  });
+  $("list").addEventListener("dragleave", e => { if (!e.relatedTarget || !$("list").contains(e.relatedTarget)) document.querySelectorAll(".pslot.dragover").forEach(x => x.classList.remove("dragover")); });
+  $("list").addEventListener("drop", e => {
+    const card = e.target.closest(".card"); if (!card) return;
+    e.preventDefault();
+    document.querySelectorAll(".pslot.dragover").forEach(x => x.classList.remove("dragover"));
+    const f = [...e.dataTransfer.files].find(f => /^image\//.test(f.type));
+    if (f) uploadTo(card.dataset.id, f);
+  });
+  $("list").addEventListener("keydown", e => {
+    if (!e.target.matches(".rawTa")) return;
+    const id = e.target.closest(".card").dataset.id;
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); saveRaw(id); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); rawDraft.delete(id); rerender(id); }
+  });
+  // 카드별 크기
+  function setSizeLabel(cardEl, v) {
+    const o = cardEl.querySelector(".isz output"), b = cardEl.querySelector(".iszReset");
+    if (o) { o.textContent = v + "%"; o.classList.toggle("changed", v < 100); }
+    if (b) b.disabled = v >= 100;
+  }
+  const sizeTimers = {};
+  $("list").addEventListener("change", e => { if (e.target.matches(".iszR")) e.target.blur(); });
+
+  $("list").addEventListener("input", e => {
+    if (e.target.matches(".rawTa")) { rawDraft.set(e.target.closest(".card").dataset.id, e.target.value); return; }
+    if (e.target.matches(".iszR")) {
+      const card = e.target.closest(".card"), id = card.dataset.id, v = +e.target.value;
+      const it = state.items.find(i => i.id === id);
+      setSizeLabel(card, v);
+      if (it) paintText(card, it, { scale: v / 100 });
+      clearTimeout(sizeTimers[id]);
+      sizeTimers[id] = setTimeout(() => cmd({ type: "update", id, patch: { scale: v / 100 } }), 40);
+      return;
+    }
+    if (e.target.closest(".rt")) { onRTEdit(e.target.closest(".card")); return; }
+    if (!e.target.matches("textarea.txt")) return;
+    const card = e.target.closest(".card");
+    { const it = state.items.find(i => i.id === card.dataset.id); if (it) paintText(card, it); }
+    e.target.rows = Math.max(2, e.target.value.split("\n").length);
+    clearTimeout(editTimers[card.dataset.id]);
+    editTimers[card.dataset.id] = setTimeout(() => flushEdit(card), 250);
+  });
+  $("list").addEventListener("focusout", e => {
+    if (e.target.matches(".rt")) {
+      const card = e.target.closest(".card");
+      if (card && card.contains(e.relatedTarget)) return;        // 같은 카드 안(크기 버튼 등)으로 이동하면 유지
+      flushEdit(card); setTimeout(render, 0);
+    }
+  });
+
+  function addFromPaste() {
+    const items = parse($("paste").value);
+    if (!items.length) { toast("붙여넣은 내용이 없어요"); return; }
+    cmd({ type: "add", items });
+    $("paste").value = "";
+    toast(`${items.length}건 추가했어요`);
+  }
+  $("add").onclick = addFromPaste;
+  $("paste").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); addFromPaste(); } });
+
+  $("quickGo").onclick = () => { const t = $("quick").value.trim(); if (t) cmd({ type: "liveText", text: t }); };
+  $("quickAdd").onclick = () => {
+    const t = $("quick").value.trim(); if (!t) return;
+    cmd({ type: "add", items: [{ raw: "", table: "", text: t, fields: [] }] });
+    $("quick").value = "";
+  };
+  $("quick").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("quickGo").click(); } });
+
+  // 항목 이름 설정 저장 → 원본이 있는 항목은 새 설정으로 다시 정리(문구 수정한 건 유지)
+  $("aliasSave").onclick = () => {
+    const txt = $("aliases").value;
+    state.aliases = txt;
+    cmd({ type: "aliases", aliases: txt === DEFAULT_ALIASES ? null : txt });
+    let n = 0;
+    for (const it of state.items) {
+      if (!it.raw) continue;
+      const p = parse(it.raw)[0]; if (!p) continue;
+      cmd({ type: "update", id: it.id, patch: { table: p.table, fields: p.fields } });
+      n++;
+    }
+    $("aliases").blur();
+    toast(`저장했어요${n ? ` · ${n}건 다시 정리` : ""}`);
+  };
+  $("aliasReset").onclick = () => { $("aliases").value = DEFAULT_ALIASES; };
+
+  $("off").onclick = () => cmd({ type: "off" });
+  $("pchip").onclick = () => { if (state.photoLiveId) cmd({ type: "photoLive", id: null }); };
+  let clearArmed = 0;
+  $("clear").onclick = () => {
+    if (!state.items.length) return;
+    if (Date.now() - clearArmed < 2500) { clearArmed = 0; $("clear").textContent = "송출 외 전체 삭제"; cmd({ type: "clear" }); return; }
+    clearArmed = Date.now(); $("clear").textContent = "한 번 더 누르면 삭제";
+    setTimeout(() => { $("clear").textContent = "송출 외 전체 삭제"; }, 2500);
+  };
+
+  document.addEventListener("keydown", e => {
+    if (ed) {
+      if (e.key === "Escape") { e.preventDefault(); closeEditor(); return; }
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      const step = e.shiftKey ? .02 : .004;
+      const mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+      if (mv) { e.preventDefault(); edChange(ph => { ph.cx += mv[0]; ph.cy += mv[1]; }); }
+      if (e.key === "+" || e.key === "=") edChange(ph => { ph.s *= 1.05; });
+      if (e.key === "-") edChange(ph => { ph.s /= 1.05; });
+      return;
+    }
+    const inField = /^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+    if (e.key === "Escape" && document.activeElement?.isContentEditable) { e.preventDefault(); document.activeElement.blur(); return; }
+    if (e.key === "Escape") { e.preventDefault(); document.activeElement?.blur?.(); cmd({ type: "off" }); return; }
+    if (inField || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[1-9]$/.test(e.key)) { const it = state.items[+e.key - 1]; if (it) cmd({ type: "live", id: it.id }); }
+  });
+
+  let styleTimer;
+  ["color", "scale", "fade"].forEach(id => $(id).addEventListener("input", () => {
+    $("scaleV").textContent = Math.round($("scale").value * 100) + "%";
+    $("fadeV").textContent = $("fade").value + "ms";
+    clearTimeout(styleTimer);
+    styleTimer = setTimeout(() => cmd({ type: "style", style: { color: $("color").value, scale: +$("scale").value, fade: +$("fade").value } }), 60);
+  }));
+
+  $("tbg").addEventListener("click", e => { const b = e.target.closest("button[data-tbg]"); if (b) cmd({ type: "style", style: { textBg: b.dataset.tbg } }); });
+  let tbgT; $("tbgColor").addEventListener("input", () => { clearTimeout(tbgT); tbgT = setTimeout(() => cmd({ type: "style", style: { textBg: $("tbgColor").value } }), 60); });
+
+  const fitPv = () => { $("pvf").style.transform = `scale(${$("pv").clientWidth / 1200})`; };
+  new ResizeObserver(fitPv).observe($("pv"));
+  const fitPpv = () => { $("ppvf").style.transform = `scale(${$("ppv").clientWidth / 510})`; };
+  new ResizeObserver(fitPpv).observe($("ppv"));
+  new ResizeObserver(() => { if (ed) paintEd(); }).observe(stage);
+  addEventListener("resize", () => { for (const it of state.items) { const c = cards.get(it.id); if (c) paintSlot(c.el, it); } });
+
+  // OBS 화면 상태 점검 (OBS에 띄운 출력 화면이 보내는 크기·폰트·이모지 상태)
+  function diagLine(cls, msg) { return `<div class="${cls}">${cls === "ok" ? "✓" : cls === "warn" ? "⚠" : "·"} <span>${msg}</span></div>`; }
+  function drawDiag(r) {
+    const T = r.text || [], P = r.photo || [];
+    let h = "";
+    if (!T.length) h = diagLine("off", "문구 화면 연결 안 됨 · 위 링크를 OBS 브라우저 소스에 넣으면 상태가 여기 떠요");
+    for (const t of T) {
+      const src = t.obs ? "OBS" : "브라우저";
+      h += (t.w === 1200 && t.h === 369)
+        ? diagLine("ok", `${src} · 화면 크기 1200 × 369`)
+        : diagLine("warn", `${src} · 화면 크기가 ${t.w} × ${t.h}예요. 소스 속성에서 너비 1200, 높이 369로 맞춰야 여백 없이 꽉 차요`);
+      h += t.font ? diagLine("ok", `${src} · 이사만루 폰트 적용됨`)
+                  : diagLine("warn", `${src} · 이사만루 폰트를 아직 못 받았어요. 인터넷 연결을 확인하고 OBS 소스를 새로고침해 주세요`);
+      if (t.emojiTotal) h += t.emojiOk === t.emojiTotal ? diagLine("ok", `${src} · iOS 이모지 적용됨`)
+                  : diagLine("warn", `${src} · iOS 이모지 ${t.emojiOk}/${t.emojiTotal}개만 적용됨 · 받는 중이거나 인터넷 연결이 필요해요 (자동으로 다시 시도)`);
+    }
+    $("diagText").innerHTML = h;
+    $("diagPhoto").innerHTML = !P.length ? diagLine("off", "사진 화면 연결 안 됨")
+      : P.map(p => (p.w === 510 && p.h === 510) ? diagLine("ok", `${p.obs ? "OBS" : "브라우저"} · 화면 크기 510 × 510`)
+        : diagLine("warn", `${p.obs ? "OBS" : "브라우저"} · 화면 크기가 ${p.w} × ${p.h}예요. 너비 510, 높이 510으로 맞춰주세요`)).join("");
+  }
+
+
+  function copy(t) {
+    const done = () => toast("복사했어요");
+    const fallback = () => { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch {} ta.remove(); };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
+  }
+  let toastT;
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1600); }
+
+  function start() {
+    const obsUrl = ZAT.outputUrl(), photoUrl = ZAT.photoUrl();
+    $("obsUrl").textContent = obsUrl; $("copyObs").onclick = () => copy(obsUrl);
+    $("photoUrl").textContent = photoUrl; $("copyPhoto").onclick = () => copy(photoUrl);
+    $("pvf").src = obsUrl; $("ppvf").src = photoUrl;
+    $("roomcode").textContent = "방 코드 " + ZAT.room;
+    connect();
+    ZAT.onReports(drawDiag);
+  }
+  render();
+  (window.__zatReady ? start() : addEventListener("zat-ready", start, { once: true }));
+})();
+</script>
+</body>
+</html>
