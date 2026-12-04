@@ -1008,11 +1008,12 @@ body, button, input, select, textarea { font-family: var(--f-body); }
 
 /* 행사 로고: 목록 카드 가운데 · 행사 화면 맨 위 */
 .proj-grid .proj-card .proj-logo { flex: 1; min-height: 0; display: grid; place-items: center; padding: 14px 6%; }
-.proj-grid .proj-card .proj-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.proj-grid .proj-card .proj-logo { position: relative; }
+.proj-grid .proj-card .proj-logo img { position: absolute; inset: 14px 6%; width: 88%; height: calc(100% - 28px); object-fit: contain; }
 .proj-grid .proj-card.has-logo .proj-name { font-size: 18px; }
 .proj-logo-hero { position: relative; display: grid; place-items: center; height: clamp(140px, 24vh, 240px); margin-bottom: 14px; padding: 20px;
   border-radius: 18px; border: 1px solid var(--ar-line, #383637); background: radial-gradient(100% 90% at 50% 40%, #333 0%, #222 60%, #1A1816 100%); }
-.proj-logo-hero img { max-width: 80%; max-height: 100%; object-fit: contain; cursor: pointer; }
+.proj-logo-hero img { max-width: 80%; max-height: clamp(100px, calc(24vh - 40px), 200px); object-fit: contain; cursor: pointer; }
 .proj-logo-hero .proj-logo-btns { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; opacity: 0; transition: opacity .15s; }
 .proj-logo-hero:hover .proj-logo-btns, .proj-logo-hero.over .proj-logo-btns { opacity: 1; }
 @media (hover: none) { .proj-logo-hero .proj-logo-btns { opacity: 1; } }
