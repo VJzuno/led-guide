@@ -16,10 +16,6 @@ export function Home() {
   return (
     <div class="screen has-header">
       <AppHeader title="홈" />
-      <div class="home-hero">
-        <h1>무엇을 열까요?</h1>
-        <p>행사 준비는 <b>행사</b>, 클럽 공연은 <b>ACE</b>에서 시작해요.</p>
-      </div>
       <div class="home-grid">
         {items.map((it) => (
           <a key={it.href} class={`home-card ${it.cls}`} href={'#' + it.href}>
