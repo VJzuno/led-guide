@@ -617,7 +617,9 @@ export function Viewer({ src, onClose }: { src: string; onClose: () => void }) {
   );
 }
 
-export function Icon({ name }: { name: 'home' | 'folder' | 'clock' | 'menu' | 'cube' | 'club' | 'doc' | 'more' }) {
+export function Icon({ name }: { name: 'home' | 'folder' | 'clock' | 'menu' | 'cube' | 'club' | 'doc' | 'more' | 'ace' | 'spvs' }) {
+  if (name === 'spvs') return <span class="spvs-mark" />; // SUPERVISION 로고의 S 부분
+  if (name === 'ace') return <span class="ace-mark" />; // CLUB ACE 로고의 A 부분 (글자색으로 칠함)
   const p: Record<string, string> = {
     home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
     folder: 'M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z',

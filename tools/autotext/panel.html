@@ -143,8 +143,10 @@
   .info { background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
   .info .tbl { font-size: 26px; font-weight: 900; line-height: 1.1; margin-bottom: 8px; color: #fff; word-break: break-all; }
   .info .tbl small { font-size: 11px; font-weight: 800; color: var(--dim); display: block; margin-bottom: 2px; letter-spacing: .3px; }
-  .fields { display: flex; flex-direction: column; gap: 5px; } /* 연출사항은 위아래로 한 줄씩 */
-  .f { display: flex; align-items: baseline; gap: 10px; border-radius: 8px; padding: 6px 9px; background: var(--panel2); border-left: 3px solid var(--line2); min-width: 0; }
+  .fields { flex: 1; display: grid; grid-template-rows: repeat(4, minmax(34px, 1fr)); gap: 5px; } /* 연출 4칸: 위아래로, 칸 높이에 꽉 맞게 */
+  .f.blank { background: #191919; border-left-color: #222 !important; } /* 빈칸: 배경(#111)과 살짝만 다른 톤 */
+  .f.blank dt { color: #3a3a3a; }
+  .f { display: flex; align-items: center; gap: 10px; border-radius: 8px; padding: 6px 9px; background: var(--panel2); border-left: 3px solid var(--line2); min-width: 0; }
   .f dt { flex: none; width: 64px; font-size: 11px; color: var(--dim); font-weight: 800; }
   .f dd { flex: 1; min-width: 0; margin: 0; font-size: 16px; font-weight: 800; line-height: 1.25; word-break: break-word; }
   .f.wide { grid-column: 1 / -1; }
@@ -155,7 +157,7 @@
   .f.k-drink  { border-left-color: #ffb547; } .f.k-drink dd  { color: #ffd79a; }
   .noinfo { color: var(--dim); font-size: 12px; }
   .info { display: flex; flex-direction: column; }
-  .smalls { margin-top: auto; padding-top: 8px; text-align: right; }
+  .smalls { padding-top: 8px; text-align: right; }
   .small-f { font-size: 12px; color: #a59cbd; font-weight: 600; }
   .small-f span { color: var(--dim); font-size: 11px; font-weight: 800; margin-right: 2px; }
 
@@ -513,16 +515,16 @@
     const rank = k => { const i = A.order.indexOf(k); return i < 0 ? 999 : i; };
     const all = fieldsOf(it).filter(f => !isBlankVal(f.v))
       .slice().sort((a, b) => rank(a.k) - rank(b.k));
-    const SMALL = new Set(["술"]);         // 참고용: 작게 오른쪽 끝에
-    const fs = all.filter(f => !SMALL.has(f.k));
-    const small = all.filter(f => SMALL.has(f.k))
+    // 연출 칸은 항상 4칸 고정 (없으면 빈칸). 술·처음 보는 항목은 아래에 작게
+    const SLOTS = ["문구폼", "전용전광", "노래", "사진"];
+    const small = all.filter(f => !SLOTS.includes(f.k))
       .map(f => `<div class="small-f"><span>${esc(f.k)}</span> ${esc(f.v).replace(/\n/g, " ")}</div>`).join("");
-    const tiles = fs.map(f => {
-      const wide = String(f.v).length > 14 || String(f.v).includes("\n");
-      return `<div class="f k-${KIND[f.k] || "etc"}${wide ? " wide" : ""}"><dt>${esc(f.k)}</dt><dd>${esc(f.v).replace(/\n/g, "<br>")}</dd></div>`;
+    const tiles = SLOTS.map(k => {
+      const f = all.find(x => x.k === k);
+      return `<div class="f k-${KIND[k]}${f ? "" : " blank"}"><dt>${esc(k)}</dt><dd>${f ? esc(f.v).replace(/\n/g, "<br>") : ""}</dd></div>`;
     }).join("");
     return `<div class="tbl"><small>테이블</small>${esc(it.table || "—")}</div>` +
-      (tiles ? `<dl class="fields" style="margin:0">${tiles}</dl>` : `<div class="noinfo">연출 정보 없음</div>`) +
+      `<dl class="fields" style="margin:0">${tiles}</dl>` +
       (small ? `<div class="smalls">${small}</div>` : "");
   }
 

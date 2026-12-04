@@ -115,9 +115,9 @@ function App() {
   else if (parts[0] === 'projects') page = <Projects />;
   else { page = <Home />; tab = 'home'; }
 
-  // 하단바: 홈 / 행사(프로젝트: LED 가이드·Border·큐시트) / 클럽(3D 로고 · SPVS 보고서 등) / 더보기
-  const tabs: [string, string, 'home' | 'folder' | 'club' | 'doc' | 'more', string][] = [
-    ['home', '/', 'home', '홈'], ['projects', '/projects', 'folder', '행사'], ['club', '/club', 'club', '클럽'],
+  // 하단바: 홈 / 행사(프로젝트: LED 가이드·Border·큐시트) / ACE(CLUB ACE: 3D 로고 · SPVS 보고서 · AutoText) / 더보기
+  const tabs: [string, string, 'home' | 'folder' | 'club' | 'doc' | 'more' | 'ace' | 'spvs', string][] = [
+    ['home', '/', 'home', '홈'], ['projects', '/projects', 'spvs', '행사'], ['club', '/club', 'ace', 'ACE'],
     ['menu', '/menu', 'more', '더보기'],
   ];
 
