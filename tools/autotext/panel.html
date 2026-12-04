@@ -32,7 +32,7 @@
   }
   .logo { font-weight: 900; letter-spacing: .5px; white-space: nowrap; font-size: 16px; }
   .logo b { color: var(--purple2); }
-  .onair { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px;
+  .onair { flex: 1; min-width: 220px; display: flex; align-items: center; gap: 12px;
     border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; background: var(--panel); }
   .onair .tag { font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 4px; background: #3A3A3A; color: var(--dim); white-space: nowrap; }
   .onair.live { border-color: var(--purple); box-shadow: 0 0 0 1px var(--purple) inset, 0 0 24px var(--purple-glow); }
@@ -143,10 +143,10 @@
   .info { background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
   .info .tbl { font-size: 26px; font-weight: 900; line-height: 1.1; margin-bottom: 8px; color: #fff; word-break: break-all; }
   .info .tbl small { font-size: 11px; font-weight: 800; color: var(--dim); display: block; margin-bottom: 2px; letter-spacing: .3px; }
-  .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; }
-  .f { border-radius: 8px; padding: 6px 9px; background: var(--panel2); border-left: 3px solid var(--line2); min-width: 0; }
-  .f dt { font-size: 11px; color: var(--dim); font-weight: 800; }
-  .f dd { margin: 1px 0 0; font-size: 16px; font-weight: 800; line-height: 1.25; word-break: break-word; }
+  .fields { display: flex; flex-direction: column; gap: 5px; } /* 연출사항은 위아래로 한 줄씩 */
+  .f { display: flex; align-items: baseline; gap: 10px; border-radius: 8px; padding: 6px 9px; background: var(--panel2); border-left: 3px solid var(--line2); min-width: 0; }
+  .f dt { flex: none; width: 64px; font-size: 11px; color: var(--dim); font-weight: 800; }
+  .f dd { flex: 1; min-width: 0; margin: 0; font-size: 16px; font-weight: 800; line-height: 1.25; word-break: break-word; }
   .f.wide { grid-column: 1 / -1; }
   .f.k-form   { border-left-color: #b794ff; } .f.k-form dd   { color: #d4bfff; }
   .f.k-screen { border-left-color: #4cc9f0; } .f.k-screen dd { color: #9be3ff; }
@@ -192,8 +192,17 @@
   .pchip.on { border-color: #2b8f5c; color: #35e08a; cursor: pointer; }
   .pchip.on:hover { background: #0f2a1c; }
 
+  /* 헤더: 지금 나가는 문구·사진 */
+  .hpv { position: relative; flex: none; height: 92px; aspect-ratio: 1200 / 369; overflow: hidden; border-radius: 8px; border: 1px solid var(--line); background: #000; }
+  .hpv.sq { aspect-ratio: 1; }
+  .hpv iframe { position: absolute; left: 0; top: 0; width: 1200px; height: 369px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .hpv.sq iframe { width: 510px; height: 510px; }
+  @media (max-width: 980px) { .hpv { height: 72px; } }
+  /* 아래 OBS 미리보기는 작게 */
+  .side .preview { width: 64%; }
+
   /* 출력 미리보기 (사진) */
-  .ppreview { position: relative; width: 62%; aspect-ratio: 1; overflow: hidden; border-radius: 8px; border: 1px solid var(--line); }
+  .ppreview { position: relative; width: 30%; aspect-ratio: 1; overflow: hidden; border-radius: 8px; border: 1px solid var(--line); }
   .ppreview iframe { position: absolute; left: 0; top: 0; width: 510px; height: 510px; border: 0; transform-origin: 0 0; pointer-events: none; }
 
   /* 사진 편집기 */
@@ -241,6 +250,8 @@
 <header>
   <div class="logo"><b>ZUNO</b> AutoText</div>
   <div class="onair" id="onair"><span class="tag" id="tag">OFF</span><span class="ttl" id="ttl"></span><span class="now" id="now">송출 중인 문구 없음</span></div>
+  <div class="hpv" id="hpv" title="지금 나가는 문구"><iframe id="hpvf" src="about:blank" title="송출 문구"></iframe></div>
+  <div class="hpv sq checker" id="hppv" title="지금 나가는 사진"><iframe id="hppvf" src="about:blank" title="송출 사진"></iframe></div>
   <span class="pchip" id="pchip" title="누르면 사진만 내려요">사진 OFF</span>
   <span class="conn" id="conn" title="프로그램 연결 상태"></span>
   <button class="btn-off" id="off">내리기 <kbd>Esc</kbd></button>
@@ -1122,6 +1133,8 @@
   new ResizeObserver(fitPv).observe($("pv"));
   const fitPpv = () => { $("ppvf").style.transform = `scale(${$("ppv").clientWidth / 510})`; };
   new ResizeObserver(fitPpv).observe($("ppv"));
+  const fitH = () => { $("hpvf").style.transform = `scale(${$("hpv").clientHeight / 369})`; $("hppvf").style.transform = `scale(${$("hppv").clientHeight / 510})`; };
+  new ResizeObserver(fitH).observe($("hpv"));
   new ResizeObserver(() => { if (ed) paintEd(); }).observe(stage);
   addEventListener("resize", () => { for (const it of state.items) { const c = cards.get(it.id); if (c) paintSlot(c.el, it); } });
 
@@ -1161,7 +1174,8 @@
     const obsUrl = ZAT.outputUrl(), photoUrl = ZAT.photoUrl();
     $("obsUrl").textContent = obsUrl; $("copyObs").onclick = () => copy(obsUrl);
     $("photoUrl").textContent = photoUrl; $("copyPhoto").onclick = () => copy(photoUrl);
-    $("pvf").src = obsUrl; $("ppvf").src = photoUrl;
+    $("pvf").src = obsUrl + "&pv=1"; $("ppvf").src = photoUrl + "&pv=1";
+    $("hpvf").src = obsUrl + "&pv=1"; $("hppvf").src = photoUrl + "&pv=1";
     $("roomcode").textContent = "방 코드 " + ZAT.room;
     connect();
     ZAT.onReports(drawDiag);

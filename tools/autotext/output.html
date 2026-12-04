@@ -68,6 +68,7 @@
 
   // 상태 보고: 조작판에서 OBS 화면 크기·폰트·이모지 상태를 확인할 수 있게
   function report() {
+    if (/[?&]pv=1/.test(location.search)) return; // 조작판 안 미리보기는 상태 보고 안 함
     const em = ZR.emojiStatus(cur?.text || "");
     const info = {
       page: "text", w: innerWidth, h: innerHeight, obs: !!window.obsstudio,

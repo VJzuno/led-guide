@@ -54,6 +54,7 @@
 
   // 상태 보고 (OBS 소스 크기 확인용)
   function report() {
+    if (/[?&]pv=1/.test(location.search)) return; // 조작판 안 미리보기는 상태 보고 안 함
     if (window.top !== window) return;
     window.ZAT && ZAT.report({ page: "photo", w: innerWidth, h: innerHeight, obs: !!window.obsstudio });
   }
