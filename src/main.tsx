@@ -86,12 +86,35 @@ function importOldBorderMaker() {
   } catch { /* 저장소 차단 등 */ }
 }
 
+/** 바깥 화면 경로: 홈 · 행사 목록 · ACE · 더보기 첫 화면 */
+const OUTER = /^\/?(projects|club|menu)?\/?$/;
+/** 내용 맨 아래가 하단바 위에 들어오면 문서 스크롤을 잠금 (아이폰용으로 문서를 화면보다 길게 잡아 둔 여분 때문에 살짝 스크롤되는 것도 막음) */
+function fitLock(outer: boolean) {
+  const html = document.documentElement;
+  if (!outer) { html.classList.remove('fit-lock'); return; }
+  requestAnimationFrame(() => {
+    const sc = document.querySelector('.screen');
+    const bar = document.querySelector('.tabbar') as HTMLElement | null;
+    if (!sc) return;
+    let bottom = 0;
+    for (const c of Array.from(sc.children)) bottom = Math.max(bottom, c.getBoundingClientRect().bottom + scrollY);
+    const side = bar && bar.getBoundingClientRect().width < innerWidth / 2 && bar.getBoundingClientRect().height > innerHeight / 2; // PC 왼쪽 세로 바
+    const limit = innerHeight - (bar && !side ? bar.getBoundingClientRect().height : 0);
+    const fits = bottom <= limit + 2;
+    html.classList.toggle('fit-lock', fits);
+    if (fits && scrollY) scrollTo(0, 0);
+  });
+}
+
 function App() {
   const s = useStore();
   const [unlocked, setUnlocked] = useState<boolean | null>(null);
   const route = useRoute();
 
   useEffect(() => { isUnlocked().then(setUnlocked); }, []);
+  // 바깥 화면(홈 · 행사 목록 · ACE · 더보기): 내용이 한 화면에 다 들어가면 위아래 스크롤을 막음
+  useEffect(() => { fitLock(OUTER.test(route)); });
+  useEffect(() => { const f = () => fitLock(OUTER.test(location.hash.replace(/^#/, '') || '/')); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
 
   if (unlocked === null || !s.ready) return null;
   if (!unlocked) return <Lock onUnlock={() => setUnlocked(true)} />;

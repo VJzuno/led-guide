@@ -1069,3 +1069,12 @@ body, button, input, select, textarea { font-family: var(--f-body); }
   .club-title { font-size: 18px; }
   .club-sub { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* 홈 (폰): 노치·상단바·하단바 높이를 빼고 남은 높이를 두 카드가 나눠 씀 → 실제 아이폰에서도 안 잘림 */
+@media (max-width: 700px) {
+  .home-card { height: clamp(150px, calc((100dvh - var(--sat) - var(--top-gap) - var(--tab-h) - var(--tabpad) - 140px) / 2), 300px) !important; }
+  .home-title { font-size: 34px; }
+}
+
+/* 바깥 화면에서 내용이 한 화면에 들어가면 스크롤 잠금 (main.tsx fitLock) */
+html.fit-lock, html.fit-lock body { overflow: hidden; overscroll-behavior: none; }
