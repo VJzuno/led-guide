@@ -1,16 +1,24 @@
 import { AppHeader } from './common';
+import { toast } from '../store';
 import { DEFAULT_LOGO_URL } from '../render';
 import spvsLogo from '../assets/supervision-logo.png';
 
-/** ACE 탭 (CLUB ACE): 클럽 공연용 도구 모음 (3D 로고 · SPVS 보고서 · AutoText. 기능은 계속 추가)
- *  16:9 큰 타일. 컴퓨터는 여러 줄, 폰은 한 줄에 하나 */
-type Item = { href: string; title: string; sub: string; art: 'logo' | 'spvs' | 'text' | 'dj' };
+/** ACE 탭 (CLUB ACE): 클럽 공연용 도구. 순서 = AutoText · DJ LOGO · DJ 인스타 · 3D 로고 · SPVS 보고서
+ *  컴퓨터: 4:3 큰 타일 여러 줄 / 폰: 낮은 가로 타일로 다섯 개가 한 화면에 */
+type Item = { href?: string; title: string; sub: string; art: 'logo' | 'spvs' | 'text' | 'dj' | 'ig' };
 const ITEMS: Item[] = [
+  { href: '/club/autotext', title: 'AutoText', sub: '전광 문구 · 사진 송출 (OBS → NDI)', art: 'text' },
+  { href: '/club/djlogo', title: 'DJ LOGO', sub: 'DJ 프레임 로고 PNG (1700×350 · 프리셋)', art: 'dj' },
+  { title: 'DJ 인스타', sub: 'DJ 인스타 게시물 제작 · 준비 중', art: 'ig' },
   { href: '/club/logo', title: '3D 로고', sub: '메탈 로고 루프 영상 · 알파', art: 'logo' },
   { href: '/club/report', title: 'SPVS 보고서', sub: '근무일지 · 보고서 PDF', art: 'spvs' },
-  { href: '/club/djlogo', title: 'DJ LOGO', sub: 'DJ 프레임 로고 PNG (1700×350 · 프리셋)', art: 'dj' },
-  { href: '/club/autotext', title: 'AutoText', sub: '전광 문구 · 사진 송출 (OBS → NDI)', art: 'text' },
 ];
+
+function Art({ art }: { art: Item['art'] }) {
+  if (art === 'logo') return <img src={DEFAULT_LOGO_URL} alt="" />;
+  if (art === 'spvs') return <img class="spvs-logo" src={spvsLogo} alt="SUPERVISION" />;
+  return <span class="club-word">{art === 'text' ? 'Aa' : art === 'dj' ? 'DJ' : 'IG'}</span>;
+}
 
 export function Club() {
   return (
@@ -18,12 +26,11 @@ export function Club() {
       <AppHeader title="ACE" />
       <div class="club-grid">
         {ITEMS.map((it) => (
-          <a key={it.href} class="club-tile" href={'#' + it.href}>
-            <div class="club-art">
-              {it.art === 'logo' ? <img src={DEFAULT_LOGO_URL} alt="" /> : it.art === 'text' ? <span class="club-word">Aa</span> : it.art === 'dj' ? <span class="club-word">DJ</span> : <img class="spvs-logo" src={spvsLogo} alt="SUPERVISION" />}
-            </div>
+          <a key={it.title} class={'club-tile' + (it.href ? '' : ' soon')} href={it.href ? '#' + it.href : undefined}
+            onClick={it.href ? undefined : (e) => { e.preventDefault(); toast('DJ 인스타는 준비 중이에요'); }}>
+            <div class="club-art"><Art art={it.art} /></div>
             <div class="club-txt">
-              <div class="club-title">{it.title}</div>
+              <div class="club-title">{it.title}{!it.href && <span class="club-soon">준비 중</span>}</div>
               <div class="club-sub">{it.sub}</div>
             </div>
           </a>

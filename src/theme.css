@@ -1051,3 +1051,21 @@ body, button, input, select, textarea { font-family: var(--f-body); }
   .home-art img, .home-card.spvs .home-art img { width: 58%; }
   .home-card.ace .home-art img { width: 34%; }
 }
+
+/* ACE: 준비 중 타일 */
+.club-tile.soon { cursor: default; opacity: .62; }
+.club-tile.soon:hover { border-color: var(--ar-line, #383637); }
+.club-soon { margin-left: 8px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #3A3A3A; color: #BDBDBD; vertical-align: middle; }
+
+/* ACE (폰): 낮은 가로 타일 — 그림 왼쪽 · 이름 오른쪽, 다섯 개가 한 화면에 */
+@media (max-width: 700px) {
+  .club-grid { gap: 8px; margin-top: 0; }
+  .club-tile { aspect-ratio: auto; height: clamp(76px, calc((100dvh - 260px) / 5), 120px); flex-direction: row; align-items: center; border-radius: 10px; }
+  .club-art { position: relative; inset: auto; flex: none; width: 34%; height: 100%; padding: 0; }
+  .club-art img { width: 70%; max-width: 120px; }
+  .club-art img.spvs-logo { width: 78%; }
+  .club-word { font-size: clamp(28px, 9vw, 40px); }
+  .club-txt { flex: 1; min-width: 0; padding: 0 14px; background: none; }
+  .club-title { font-size: 18px; }
+  .club-sub { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
