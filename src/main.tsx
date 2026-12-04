@@ -130,8 +130,8 @@ function App() {
   else if (parts[0] === 'club' && parts[1] === 'logo' || parts[0] === 'logo') { page = <ToolFrame src="tools/metal-logo.html" title="3D 로고" back="/club" />; tab = 'club'; }
   else if (parts[0] === 'club' && parts[1] === 'djlogo') { page = <ToolFrame src="tools/dj-logo.html" title="DJ LOGO" back="/club" />; tab = 'club'; }
   else if (parts[0] === 'club' && parts[1] === 'autotext') { page = <ToolFrame src="tools/autotext/panel.html" title="AutoText" back="/club" />; tab = 'club'; }
-  else if (parts[0] === 'club') { page = <Club />; tab = 'club'; }
   else if (parts[0] === 'club' && parts[1] === 'report' || parts[0] === 'report') { page = <ToolFrame src="tools/worklog.html" title="SPVS 보고서" back="/club" />; tab = 'club'; }
+  else if (parts[0] === 'club') { page = <Club />; tab = 'club'; }
   else if (parts[0] === 'tool' && parts[1] === 'cuesheet') { page = <ToolFrame src="tools/cuesheet.html" title="큐시트 메이커" back="/menu" />; tab = 'menu'; }
   else if (parts[0] === 'tool' && parts[1] === 'framedelay') { page = <ToolFrame src="tools/frame-delay.html" title="프레임 딜레이 테스트" back="/menu" />; tab = 'menu'; }
   else if (parts[0] === 'recent') { page = <Recent />; tab = 'menu'; }

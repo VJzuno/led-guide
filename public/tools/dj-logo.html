@@ -76,10 +76,13 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
 .bar input[type=text] { width: 260px; flex: none; }
 #status { font-size: 12px; color: var(--mint); }
 @media (max-width: 860px) {
+  /* 폰: 미리보기 + 저장 바는 위에 고정(스크롤해도 보임), 설정은 그 아래로 스크롤 */
+  html, body { height: auto; }
   body { grid-template-columns: 1fr; grid-template-rows: auto auto; }
-  main { order: -1; }
-  aside { border-right: 0; border-top: 1px solid var(--line); overflow: visible; }
-  #stageWrap { padding: 14px; min-height: 0; }
+  main { order: -1; position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  aside { border-right: 0; overflow: visible; }
+  #stageWrap { flex: none; padding: 14px; min-height: 0; }
+  #stage { touch-action: none; }
   .bar { flex-wrap: wrap; }
   .bar input[type=text] { width: 100%; flex: 1 1 100%; }
 }
@@ -311,7 +314,7 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
   /* 모서리 핸들 찾기 (하나만 선택했을 때) → { i, c: 0~3 } */
   const hitHandle = (p) => {
     const sel = selected(); if (sel.length !== 1) return null;
-    const i = sel[0], b = box(S.logos[i]), r = (HS / 2 + 5) * pxF();
+    const i = sel[0], b = box(S.logos[i]), r = (touchy ? 18 : HS / 2 + 5) * pxF();
     const cs = corners(b);
     for (let c = 0; c < 4; c++) if (Math.abs(p.x - cs[c][0]) <= r && Math.abs(p.y - cs[c][1]) <= r) return { i, c };
     return null;
@@ -319,7 +322,9 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
   const CURS = ['nwse-resize', 'nesw-resize', 'nesw-resize', 'nwse-resize'];
 
   let drag = null, picking = -1;
+  let touchy = false;
   cv.addEventListener('pointerdown', (e) => {
+    touchy = e.pointerType !== 'mouse';
     const p = toFrame(e);
     if (picking >= 0) { pickColor(picking, p); return; }
     const hd = hitHandle(p);
