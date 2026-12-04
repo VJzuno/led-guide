@@ -9,7 +9,7 @@ type Item = { href?: string; title: string; sub: string; art: 'logo' | 'spvs' | 
 const ITEMS: Item[] = [
   { href: '/club/autotext', title: 'AutoText', sub: '전광 문구 · 사진 송출 (OBS → NDI)', art: 'text' },
   { href: '/club/djlogo', title: 'DJ LOGO', sub: 'DJ 프레임 로고 PNG (1700×350 · 프리셋)', art: 'dj' },
-  { title: 'DJ 인스타', sub: 'DJ 인스타 게시물 제작 · 준비 중', art: 'ig' },
+  { href: '/club/insta', title: 'DJ 인스타', sub: '인스타 배지 영상 · 글씨만 바꿔서 알파', art: 'ig' },
   { href: '/club/logo', title: '3D 로고', sub: '메탈 로고 루프 영상 · 알파', art: 'logo' },
   { href: '/club/report', title: 'SPVS 보고서', sub: '근무일지 · 보고서 PDF', art: 'spvs' },
 ];

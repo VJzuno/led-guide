@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DJ 인스타</title>
+<script src="hub.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<link rel="stylesheet" href="pretendard.css">
+<style>
+/* DJ 인스타: CLUB ACE 인스타 배지 영상(KOKK & NAMKEY_INSTA.mov)과 같은 움직임으로, 인스타 글씨만 바꿔서 알파 영상으로 저장
+   - 1920×1080 · 29.97fps · 986프레임(32.9초) · 원본 영상에서 프레임마다 잰 움직임 그대로
+   - ACE 원 → 뒤집혀서 인스타 원 → 알약 모양으로 펼쳐지며 글씨 → 유지 → 접힘 → 사라짐 */
+@font-face { font-family: 'Aldrich'; src: url('insta/aldrich.woff2') format('woff2'); font-display: block; }
+:root { --bg:#1A1816; --panel:#2C2C2C; --btn:#3A3A3A; --field:#111; --line:#383637; --text:#D9D9D9; --dim:#8E8E8E; --mint:#7FFFD2; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 14px/1.45 'Pretendard', -apple-system, sans-serif;
+  display: grid; grid-template-columns: 340px minmax(0, 1fr); min-height: 100vh; }
+aside { background: #222; border-right: 1px solid var(--line); padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+h2 { margin: 0 0 10px; font-size: 12px; font-weight: 700; color: var(--dim); letter-spacing: .04em; display: flex; align-items: center; gap: 8px; }
+h2 .sp { flex: 1; }
+button { font: inherit; color: inherit; background: var(--btn); border: 1px solid var(--line); border-radius: 4px; padding: 7px 10px; cursor: pointer; }
+button:hover { border-color: #5a5a5a; }
+button.primary { background: var(--mint); border-color: var(--mint); color: #0B0B0B; font-weight: 700; }
+button.on { background: var(--mint); border-color: var(--mint); color: #0B0B0B; font-weight: 700; }
+button.ghost { background: transparent; }
+button:disabled { opacity: .4; cursor: default; }
+input[type=number], input[type=text] { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 4px; color: #fff; padding: 8px 9px; font: inherit; }
+input:focus { outline: none; border-color: var(--mint); }
+.lbl { font-size: 11px; color: var(--dim); margin: 8px 0 3px; }
+.lbl:first-of-type { margin-top: 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seg { display: flex; gap: 4px; flex-wrap: wrap; }
+.seg button { flex: 1; font-size: 12px; }
+.sl { display: grid; grid-template-columns: 56px 1fr 44px; gap: 8px; align-items: center; margin-top: 8px; font-size: 12px; color: var(--dim); }
+.sl input { accent-color: var(--mint); width: 100%; }
+.sl b { font-weight: 500; color: var(--text); text-align: right; }
+.hint { font-size: 11.5px; color: var(--dim); margin-top: 8px; }
+#stageWrap { flex: 1; min-height: 0; display: grid; place-items: center; padding: 24px; }
+#stage { position: relative; background: repeating-conic-gradient(#2a2a2a 0 25%, #1e1e1e 0 50%) 0 0 / 20px 20px; box-shadow: 0 0 0 1px #4a4a4a; }
+#stage.black { background: #000; }
+#stage canvas { display: block; width: 100%; height: 100%; }
+.tl { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line); background: #222; }
+.tl input[type=range] { flex: 1; accent-color: var(--mint); }
+.tl .t { font-variant-numeric: tabular-nums; color: var(--dim); font-size: 12px; min-width: 120px; text-align: right; }
+.bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line); background: #222; flex-wrap: wrap; }
+.bar .sp { flex: 1; }
+#status { font-size: 12px; color: var(--mint); }
+.prog { height: 3px; background: #333; }
+.prog i { display: block; height: 100%; width: 0; background: var(--mint); }
+@media (max-width: 860px) {
+  html, body { height: auto; }
+  body { grid-template-columns: 1fr; grid-template-rows: auto auto; }
+  main { order: -1; position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  aside { border-right: 0; overflow: visible; }
+  #stageWrap { flex: none; padding: 12px; }
+  .tl .t { min-width: 0; }
+}
+</style>
+</head>
+<body>
+<aside>
+  <section class="box">
+    <h2>인스타 글씨</h2>
+    <div class="lbl">첫째 줄</div>
+    <input type="text" id="l1" placeholder="예: xxkokk" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="lbl">둘째 줄 (없으면 비워 두세요)</div>
+    <input type="text" id="l2" placeholder="예: namkey.kr" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="hint">한 줄만 쓰면 가운데에 맞춰요. 글씨가 길면 알약 모양이 그만큼 길어져요.</div>
+  </section>
+
+  <section class="box">
+    <h2>글꼴<span class="sp"></span><button class="ghost" id="fontUp" style="font-size:11px;padding:4px 8px">+ 글꼴 파일</button></h2>
+    <div class="seg" id="fontSeg"></div>
+    <div class="sl">크기<input type="range" id="size" min="70" max="140" step="1"><b id="sizeV"></b></div>
+    <div class="sl">자간<input type="range" id="track" min="-10" max="20" step="1"><b id="trackV"></b></div>
+    <div class="hint">기본은 원본과 가장 비슷한 Aldrich. 원본 글꼴 파일(.ttf · .otf)이 있으면 올려서 쓰세요.</div>
+  </section>
+
+  <section class="box">
+    <h2>길이</h2>
+    <div class="sl">전체<input type="range" id="dur" min="8" max="120" step="0.1"><b id="durV"></b></div>
+    <div class="hint">기본 20초 (원본 32.9초 · 29.97fps). 바꾸면 글씨가 떠 있는 시간만 늘거나 줄어요.</div>
+  </section>
+
+  <section class="box">
+    <h2>미리보기 배경</h2>
+    <div class="seg" id="bgSeg"><button data-bg="checker">투명</button><button data-bg="black">검정</button></div>
+  </section>
+</aside>
+
+<main>
+  <div id="stageWrap"><div id="stage"><canvas id="cv" width="1920" height="1080"></canvas></div></div>
+  <div class="tl">
+    <button id="play" style="min-width:64px">재생</button>
+    <input type="range" id="scrub" min="0" step="1" value="0">
+    <span class="t" id="tcode"></span>
+  </div>
+  <div class="prog"><i id="prog"></i></div>
+  <div class="bar">
+    <input type="text" id="fname" placeholder="파일 이름 (예: DJ 이름)" style="width:220px;flex:1 1 180px">
+    <span id="status"></span><span class="sp"></span>
+    <button class="primary" id="expPng">PNG 시퀀스 (ZIP)</button>
+    <button id="expWebm">WebM 알파</button>
+  </div>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const KEY = 'djInsta.v1';
+  const FPS = 30000 / 1001, W = 1920, H = 1080;
+  const ORIG_N = 986; // 원본 프레임 수 (32.9초)
+
+  /* ---------- 원본 영상에서 프레임마다 잰 크기 (px) ---------- */
+  const D = 262; // 원 지름
+  const IN   = [0, 26, 96, 144, 176, 200, 218, 230, 240, 248, 254, 258, 260, 262];          // 프레임 10~23: 원이 커지며 나타남
+  const FLIP = [262, 258, 252, 244, 230, 212, 184, 138, 56, 0];                            // 프레임 45~54: 뒤집기 (반쪽, 54~63은 거꾸로)
+  const EXP  = [262, 264, 275, 297, 335, 404, 500, 596, 672, 730, 776, 813, 845, 872, 894, 914, 930, 945, 957, 969, 977, 985, 993, 998, 1003, 1007, 1010, 1012, 1013, 1014]; // 프레임 84~113: 펼침
+  const COL  = [1014, 1012, 1010, 1007, 1003, 999, 993, 987, 980, 971, 962, 951, 939, 925, 909, 890, 869, 847, 819, 789, 753, 710, 660, 598, 520, 423, 327, 274, 262]; // 프레임 887~915: 접힘
+  const OUT  = FLIP; // 프레임 928~937: 원이 작아지며 사라짐
+  const EXP_W = 1014; // 원본 알약 너비
+  const lut = (arr, u) => { const x = Math.max(0, Math.min(arr.length - 1, u)), i = Math.floor(x), f = x - i; return i >= arr.length - 1 ? arr[arr.length - 1] : arr[i] + (arr[i + 1] - arr[i]) * f; };
+
+  /* ---------- 설정 ---------- */
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
+  const sv = load() || {};
+  const S = {
+    l1: sv.l1 ?? 'xxkokk', l2: sv.l2 ?? 'namkey.kr',
+    font: sv.font || 'Aldrich', size: sv.size || 100, track: sv.track ?? 2,
+    dur: sv.dur || 20, bg: sv.bg || 'checker', fname: sv.fname || '',
+  };
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+  const N = () => Math.max(300, Math.round(S.dur * FPS));
+  const hold = () => N() - ORIG_N; // 원본보다 늘어난(줄어든) 프레임 = 유지 구간에서만
+
+  /* ---------- 이미지 · 글꼴 ---------- */
+  const imgs = {};
+  const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  const FONTS = [['Aldrich', 'Aldrich'], ['Pretendard', 'Pretendard']];
+  let customFont = null; // { name }
+
+  /* 글씨 크기: 원본은 k 높이 44px → 크기 100% = k 높이 44px */
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const fontPx = () => {
+    ctx.save(); ctx.font = `100px "${S.font}"`;
+    const m = ctx.measureText('k'); ctx.restore();
+    const asc = m.actualBoundingBoxAscent || 72;
+    return 100 * (44 / asc) * (S.size / 100);
+  };
+  const setFont = (px) => { ctx.font = `${px}px "${S.font}", "Pretendard", sans-serif`; try { ctx.letterSpacing = `${S.track * px / 100}px`; } catch {} };
+  function textWidth() {
+    const px = fontPx(); setFont(px);
+    const w = Math.max(...[S.l1, S.l2].filter(Boolean).map((t) => ctx.measureText(t).width), 0);
+    try { ctx.letterSpacing = '0px'; } catch {}
+    return w;
+  }
+  /* 펼쳐진 알약 너비: 원본 1014px, 글씨가 길면 그만큼 */
+  const TEXT_X = 304; // 알약 왼쪽에서 글씨 시작까지 (원본 757 − 451, 글꼴 여백 보정 −2)
+  let fullW = EXP_W;
+  const calcFull = () => { fullW = Math.min(1900, Math.max(EXP_W, Math.ceil(TEXT_X + textWidth() + 170))); };
+  const scaleW = (w) => D + (w - D) / (EXP_W - D) * (fullW - D); // 원본 곡선을 새 너비에 맞게
+
+  /* ---------- 한 프레임 그리기 ---------- */
+  const CX = 960, CY = 409 + D / 2; // 원 가운데 (원본 829~1090, 409~670)
+  function state(f) {
+    const h = hold();
+    if (f < 10) return null;
+    if (f < 23) return { circle: lut(IN, f - 10) / D, face: 'ace', w: D };
+    if (f < 45) return { circle: 1, face: 'ace', w: D };
+    if (f < 54) return { flip: lut(FLIP, f - 45) / D, face: 'ace', w: D };
+    if (f < 63) return { flip: lut(FLIP, 63 - f) / D, face: 'ig', w: D };
+    if (f < 84) return { circle: 1, face: 'ig', w: D };
+    if (f < 113) return { circle: 1, face: 'ig', w: scaleW(lut(EXP, f - 84)) };
+    if (f < 887 + h) return { circle: 1, face: 'ig', w: fullW };
+    if (f < 915 + h) return { circle: 1, face: 'ig', w: scaleW(lut(COL, f - 887 - h)) };
+    if (f < 928 + h) return { circle: 1, face: 'ig', w: D };
+    if (f < 937 + h) return { circle: lut(OUT, f - 928 - h) / D, face: 'ig', w: D };
+    return null;
+  }
+  function render(f, g = ctx) {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const s = state(f); if (!s) return;
+    const w = s.w, left = 829 - (w - D) * (378 / 752), top = 409; // 원본: 원일 때 829, 다 펼치면 451 (가운데가 2px 왼쪽으로)
+    if (w > D + 0.5) {
+      // 알약 테두리 (10px) + 그 안에 글씨 (원 뒤에서 나옴)
+      const r = D / 2;
+      g.save();
+      g.strokeStyle = '#fff'; g.lineWidth = 10;
+      g.beginPath(); g.roundRect(left + 5, top + 5, w - 10, D - 10, r - 5); g.stroke();
+      g.beginPath(); g.roundRect(left + 10, top + 10, w - 20, D - 20, r - 10); g.clip();
+      const px = fontPx(); setFontOn(g, px);
+      g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
+      const x = left + TEXT_X;
+      if (S.l1 && S.l2) { g.fillText(S.l1, x, 523); g.fillText(S.l2, x, 591); }
+      else if (S.l1 || S.l2) g.fillText(S.l1 || S.l2, x, CY + 23 * (S.size / 100));
+      g.restore();
+    }
+    const img = imgs[s.face];
+    if (s.flip != null) {
+      const sx = s.flip; if (sx <= 0.001) return;
+      g.save(); g.translate(left + D / 2, CY); g.scale(sx, 1); g.drawImage(img, -D / 2, -D / 2, D, D); g.restore();
+    } else {
+      const k = s.circle; if (k <= 0.001) return;
+      g.save(); g.translate(left + D / 2, CY); g.scale(k, k); g.drawImage(img, -D / 2, -D / 2, D, D); g.restore();
+    }
+  }
+  const setFontOn = (g, px) => { g.font = `${px}px "${S.font}", "Pretendard", sans-serif`; try { g.letterSpacing = `${S.track * px / 100}px`; } catch {} };
+
+  /* ---------- 미리보기 · 재생 ---------- */
+  let cur = 400, playing = false, raf = 0, t0 = 0, f0 = 0;
+  const tc = (f) => { const s = f / FPS; return `${s.toFixed(2)}초 · ${f}/${N() - 1}`; };
+  function show(f) { cur = Math.max(0, Math.min(N() - 1, Math.round(f))); render(cur); $('scrub').value = cur; $('tcode').textContent = tc(cur); }
+  function loop(now) {
+    if (!playing) return;
+    const f = f0 + (now - t0) / 1000 * FPS;
+    if (f >= N()) { t0 = now; f0 = 0; }
+    show(f >= N() ? 0 : f);
+    raf = requestAnimationFrame(loop);
+  }
+  $('play').onclick = () => {
+    playing = !playing; $('play').textContent = playing ? '멈춤' : '재생'; $('play').classList.toggle('on', playing);
+    if (playing) { t0 = performance.now(); f0 = cur >= N() - 1 ? 0 : cur; raf = requestAnimationFrame(loop); } else cancelAnimationFrame(raf);
+  };
+  $('scrub').addEventListener('input', (e) => { if (playing) $('play').click(); show(+e.target.value); });
+  function layoutStage() {
+    const wrap = $('stageWrap'), st = $('stage');
+    const pad = innerWidth <= 860 ? 24 : 48;
+    const aw = Math.max(50, wrap.clientWidth - pad), ah = Math.max(50, (innerWidth <= 860 ? innerHeight * 0.32 : wrap.clientHeight) - pad);
+    const k = Math.min(aw / W, ah / H);
+    st.style.width = Math.round(W * k) + 'px'; st.style.height = Math.round(H * k) + 'px';
+    st.classList.toggle('black', S.bg === 'black');
+  }
+
+  /* ---------- 패널 ---------- */
+  function renderFonts() {
+    const el = $('fontSeg'); el.innerHTML = '';
+    const list = FONTS.concat(customFont ? [[customFont.name, '내 글꼴']] : []);
+    for (const [fam, label] of list) {
+      const b = document.createElement('button'); b.textContent = label; b.style.fontFamily = `"${fam}"`;
+      b.classList.toggle('on', S.font === fam);
+      b.onclick = () => { S.font = fam; changed(); renderFonts(); };
+      el.append(b);
+    }
+  }
+  function syncPanel() {
+    $('l1').value = S.l1; $('l2').value = S.l2;
+    $('size').value = S.size; $('sizeV').textContent = S.size + '%';
+    $('track').value = S.track; $('trackV').textContent = S.track;
+    $('dur').value = S.dur; $('durV').textContent = S.dur.toFixed(1) + '초';
+    $('fname').value = S.fname;
+    $('bgSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.bg === S.bg));
+  }
+  function changed() {
+    persist(); calcFull();
+    $('scrub').max = N() - 1;
+    if (cur > N() - 1) cur = N() - 1;
+    // 글씨를 고치는 중이면 글씨가 다 보이는 장면으로
+    show(cur);
+  }
+  const toHold = () => { if (!playing && (cur < 113 || cur > 887 + hold())) show(300); };
+  $('l1').addEventListener('input', (e) => { S.l1 = e.target.value; changed(); toHold(); });
+  $('l2').addEventListener('input', (e) => { S.l2 = e.target.value; changed(); toHold(); });
+  $('size').addEventListener('input', (e) => { S.size = +e.target.value; $('sizeV').textContent = S.size + '%'; changed(); toHold(); });
+  $('track').addEventListener('input', (e) => { S.track = +e.target.value; $('trackV').textContent = S.track; changed(); toHold(); });
+  $('dur').addEventListener('input', (e) => { S.dur = +e.target.value; $('durV').textContent = S.dur.toFixed(1) + '초'; changed(); });
+  $('fname').addEventListener('input', (e) => { S.fname = e.target.value; persist(); });
+  $('bgSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-bg]'); if (!b) return; S.bg = b.dataset.bg; persist(); syncPanel(); layoutStage(); });
+
+  /* 내 글꼴: 이 기기에만 보관 (IndexedDB) */
+  const idb = () => new Promise((res, rej) => { const r = indexedDB.open('zuno-djinsta', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const idbSet = async (k, v) => { try { const d = await idb(); d.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch {} };
+  const idbGet = async (k) => { try { const d = await idb(); return await new Promise((res) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch { return null; } };
+  async function useFontBuf(buf, name) {
+    const fam = 'DJInstaCustom';
+    const ff = new FontFace(fam, buf); await ff.load(); document.fonts.add(ff);
+    customFont = { name: fam, file: name };
+  }
+  $('fontUp').onclick = () => {
+    const i = document.createElement('input'); i.type = 'file'; i.accept = '.ttf,.otf,.woff,.woff2,font/*';
+    i.onchange = async () => {
+      const f = i.files?.[0]; if (!f) return;
+      try {
+        const buf = await f.arrayBuffer();
+        await useFontBuf(buf, f.name);
+        await idbSet('font', { buf, name: f.name });
+        S.font = customFont.name; changed(); renderFonts(); toHold();
+        status(`글꼴 "${f.name}" 적용`);
+      } catch { status('글꼴 파일을 읽지 못했어요'); }
+    };
+    i.click();
+  };
+
+  /* ---------- 저장 ---------- */
+  let st;
+  const status = (m, keep) => { $('status').textContent = m; clearTimeout(st); if (!keep) st = setTimeout(() => { $('status').textContent = ''; }, 5000); };
+  const prog = (p) => { $('prog').style.width = (p * 100).toFixed(1) + '%'; };
+  const base = () => (S.fname.trim() || [S.l1, S.l2].filter(Boolean).join('_') || 'DJ_INSTA').replace(/[\\/:*?"<>|\s]+/g, '_');
+  function save(blob, name) {
+    if (window.zunoSave) return window.zunoSave(blob, name);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+  const lock = (on) => { $('expPng').disabled = on; $('expWebm').disabled = on; };
+  $('expPng').onclick = async () => {
+    if (playing) $('play').click();
+    lock(true);
+    const n = N(), name = `${base()}_INSTA`, zip = new JSZip(), dir = zip.folder(`${name}_29.97fps`);
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    try {
+      for (let i = 0; i < n; i++) {
+        render(i, g);
+        const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+        dir.file(`${name}_${String(i).padStart(5, '0')}.png`, blob);
+        prog((i + 1) / n * 0.85); status(`렌더링 ${i + 1}/${n}`, true);
+        if (i % 6 === 0) await new Promise((r) => setTimeout(r));
+      }
+      status('ZIP 묶는 중…', true);
+      const out = await zip.generateAsync({ type: 'blob', compression: 'STORE' }, (m) => prog(0.85 + m.percent / 100 * 0.15));
+      const r = await save(out, `${name}_29.97fps.zip`);
+      status(r === 'cancelled' ? '저장을 취소했어요' : `완료 · ${n}프레임 · ${(out.size / 1048576).toFixed(0)}MB`);
+    } catch (err) { status('내보내기 실패: ' + err.message); }
+    prog(0); lock(false); show(cur);
+  };
+  $('expWebm').onclick = async () => {
+    const types = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    const mime = types.find((t) => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
+    if (!mime) { status('이 브라우저는 WebM 녹화를 못 해요. 컴퓨터 Chrome에서 해 주세요.'); return; }
+    if (playing) $('play').click();
+    lock(true);
+    const n = N();
+    const stream = cv.captureStream(0), track = stream.getVideoTracks()[0];
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 30e6 });
+    const chunks = []; rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    const done = new Promise((r) => (rec.onstop = r));
+    rec.start();
+    const t0 = performance.now();
+    for (let i = 0; i < n; i++) {
+      render(i); track.requestFrame();
+      prog((i + 1) / n); status(`녹화 ${i + 1}/${n} (실시간)`, true);
+      const wait = t0 + (i + 1) * 1000 / FPS - performance.now();
+      await new Promise((r) => setTimeout(r, Math.max(0, wait)));
+    }
+    rec.stop(); await done;
+    const r = await save(new Blob(chunks, { type: 'video/webm' }), `${base()}_INSTA.webm`);
+    status(r === 'cancelled' ? '저장을 취소했어요' : 'WebM 저장 완료');
+    prog(0); lock(false); show(cur);
+  };
+
+  /* ---------- 시작 ---------- */
+  (async () => {
+    [imgs.ace, imgs.ig] = await Promise.all([loadImg('insta/ace-circle.png'), loadImg('insta/ig-circle.png')]);
+    const saved = await idbGet('font');
+    if (saved?.buf) { try { await useFontBuf(saved.buf, saved.name); } catch {} }
+    if (S.font !== 'Aldrich' && S.font !== 'Pretendard' && !customFont) S.font = 'Aldrich';
+    await Promise.all([document.fonts.load('100px "Aldrich"'), document.fonts.load('100px "Pretendard"')]).catch(() => {});
+    renderFonts(); syncPanel(); calcFull();
+    $('scrub').max = N() - 1;
+    layoutStage(); show(cur);
+  })();
+  new ResizeObserver(layoutStage).observe($('stageWrap'));
+  addEventListener('keydown', (e) => {
+    if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+    if (e.key === ' ') { e.preventDefault(); $('play').click(); }
+    if (e.key === 'ArrowLeft') show(cur - (e.shiftKey ? 10 : 1));
+    if (e.key === 'ArrowRight') show(cur + (e.shiftKey ? 10 : 1));
+  });
+})();
+</script>
+</body>
+</html>
