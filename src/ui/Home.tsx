@@ -15,7 +15,7 @@ export function Home() {
         {items.map((it) => (
           <a key={it.href} class={`home-card ${it.cls}`} href={'#' + it.href}>
             <div class="home-title">{it.title}</div>
-            <div class="home-art"><img class="tint" src={it.logo} alt={it.alt} /></div>
+            <div class="home-art"><img src={it.logo} alt={it.alt} /></div>
           </a>
         ))}
       </div>

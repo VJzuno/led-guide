@@ -1079,7 +1079,5 @@ body, button, input, select, textarea { font-family: var(--f-body); }
 /* 바깥 화면에서 내용이 한 화면에 들어가면 스크롤 잠금 (main.tsx fitLock) */
 html.fit-lock, html.fit-lock body { overflow: hidden; overscroll-behavior: none; }
 
-/* 로고 통일 색: 내가 준 로고들(SUPERVISION · CLUB ACE · 3D 로고 · 행사 로고)을 Resolume 민트 한 색으로
-   (index.html 의 #zuno-tint 필터. 배경이 꽉 찬 행사 로고는 TintImg 가 원본 그대로 둠) */
+/* 로고 통일 색: ACE 탭 로고만 Resolume 민트 (index.html 의 #zuno-tint 필터). 홈·행사(프로젝트)는 원본 색 그대로 */
 img.tint { filter: url(#zuno-tint); opacity: .9 !important; }
-.home-art img.tint { filter: url(#zuno-tint) drop-shadow(0 10px 40px rgba(0,0,0,.45)); }
