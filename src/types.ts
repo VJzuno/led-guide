@@ -15,6 +15,8 @@ export interface Project {
   order: number;
   /** 없으면 기본 공연 하나 (id = `${projectId}-s1`) */
   shows?: Show[];
+  /** 행사 로고 (data URL · 투명 배경 webp/png, 긴 변 최대 900px). 행사 목록 카드와 행사 화면 맨 위에 보임 */
+  logo?: string;
   createdAt: number;
   updatedAt: number;
   deletedAt?: number;

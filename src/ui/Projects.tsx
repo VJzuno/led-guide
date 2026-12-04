@@ -33,8 +33,9 @@ export function Projects() {
           const leds = ledsOf(p.id), bs = bordersOf(p.id);
           const last = Math.max(p.updatedAt, ...leds.map((l) => l.updatedAt), ...bs.map((b) => b.updatedAt));
           return (
-            <a key={p.id} class="card proj-card" href={`#/project/${p.id}`}>
+            <a key={p.id} class={'card proj-card' + (p.logo ? ' has-logo' : '')} href={`#/project/${p.id}`}>
               <div class="proj-name">{p.name || '이름 없음'}</div>
+              {p.logo && <div class="proj-logo"><img src={p.logo} alt="" /></div>}
               <div class="row wrap" style="gap:6px;margin-top:8px">
                 <span class="tag">공연 {showsOf(p).length}</span>
                 <span class="tag">LED {leds.length}</span>
@@ -97,6 +98,8 @@ export function ProjectView({ id }: { id: string }) {
         </div>
       )}
 
+      {!S.mode && <ProjectLogo id={id} logo={p.logo} />}
+
       <div class="section-title"><span class="step">▦</span> 공연 <span class="muted small">{shows.length}</span>
         <span class="spacer" />{!S.mode && leds.length > 0 && <button class="btn ghost sm-head" onClick={() => S.setMode(true)}>선택</button>}</div>
       {S.mode && <div class="small muted" style="margin:-4px 0 8px">탭해서 선택 · PC에서는 <b>Shift+클릭</b>으로 범위, <b>⌘/Ctrl+클릭</b>으로 하나씩</div>}
@@ -114,6 +117,59 @@ export function ProjectView({ id }: { id: string }) {
           <button class="btn danger" disabled={!picked.length || !!busy} onClick={doDelete}>삭제</button>
         </div>
       )}
+    </div>
+  );
+}
+
+/** 로고 파일 → 작게 줄인 data URL (투명 유지). 긴 변 최대 900px, webp 우선 */
+async function logoDataUrl(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k));
+    c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+    let out = c.toDataURL('image/webp', 0.9);
+    if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/png');
+    return out;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+/** 행사 화면 맨 위: 행사 로고 (누르거나 끌어다 놓으면 바꿈) */
+function ProjectLogo({ id, logo }: { id: string; logo?: string }) {
+  const [over, setOver] = useState(false);
+  const pick = async (f?: File | null) => {
+    if (!f || !f.type.startsWith('image/')) return;
+    try { updateProject(id, { logo: await logoDataUrl(f) }); toast('로고 저장됨'); }
+    catch { toast('이미지를 읽지 못했어요'); }
+  };
+  const open = () => {
+    const i = document.createElement('input');
+    i.type = 'file'; i.accept = 'image/*';
+    i.onchange = () => pick(i.files?.[0]);
+    i.click();
+  };
+  const dnd = {
+    onDragOver: (e: DragEvent) => { e.preventDefault(); setOver(true); },
+    onDragLeave: () => setOver(false),
+    onDrop: (e: DragEvent) => { e.preventDefault(); setOver(false); pick(e.dataTransfer?.files?.[0]); },
+  };
+  if (!logo) return (
+    <button class={'proj-logo-add' + (over ? ' over' : '')} onClick={open} {...dnd}>
+      <b>+ 행사 로고 올리기</b><span>PNG · 투명 배경 추천 · 끌어다 놓아도 돼요</span>
+    </button>
+  );
+  return (
+    <div class={'proj-logo-hero' + (over ? ' over' : '')} {...dnd}>
+      <img src={logo} alt="행사 로고" onClick={open} />
+      <div class="proj-logo-btns">
+        <button class="btn sm-head" onClick={open}>바꾸기</button>
+        <button class="btn sm-head ghost" onClick={async () => { if (await ask('행사 로고를 뺄까요?', '빼기')) updateProject(id, { logo: undefined }); }}>빼기</button>
+      </div>
     </div>
   );
 }

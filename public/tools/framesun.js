@@ -7,7 +7,7 @@ export const FS = {
   bg: '#000000', border: '#D1D0E6', ray: '#3E3C5C', label: '#9B98D3', labelOn: '#FFFFFF',
   wedge: '#5A2DD6', yellow: '#EAED00', ring: '#FFFFFF', num: '#FFFFFF', numOn: '#000000',
 };
-const FONT = 'Pretendard, "JetBrains Mono", ui-monospace, Menlo, sans-serif';
+const FONT = 'Pretendard, -apple-system, sans-serif';
 
 /** 1초 안 칸 수: 59.94 → 60, 29.97 → 30 */
 export const slotsFor = (fps) => Math.max(1, Math.round(fps));

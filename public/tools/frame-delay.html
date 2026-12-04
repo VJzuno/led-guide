@@ -43,6 +43,7 @@ body.full { padding: 0; }
 body.full .panel { display: none; }
 body.full .stage { border: 0; border-radius: 0; position: fixed; inset: 0; z-index: 10; }
 </style>
+<link rel="stylesheet" href="pretendard.css">
 </head>
 <body>
 <div class="panel" id="ctl">
@@ -141,7 +142,7 @@ import { drawFrameSun, slotsFor } from './framesun.js';
 
   const pad = (n, l = 2) => String(Math.floor(n)).padStart(l, '0');
   const tc = (ms) => `${pad(ms / 60000)}:${pad((ms / 1000) % 60)}.${pad(ms % 1000, 3)}`;
-  const font = (px, w = 700) => `${w} ${Math.round(px)}px "JetBrains Mono", ui-monospace, Menlo, monospace`;
+  const font = (px, w = 700) => `${w} ${Math.round(px)}px Pretendard, -apple-system, sans-serif`;
   const MINT = '#7FFFD2';
 
   // 프레임 번호 = 경과 시간 × 기준 FPS (기기 주사율과 상관없이 같은 값 → 두 화면 비교 가능)
