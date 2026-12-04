@@ -1041,3 +1041,13 @@ body, button, input, select, textarea { font-family: var(--f-body); }
   :root { --top-gap: min(30px, var(--sat)); }
   .app-header { padding-top: calc(var(--sat) + var(--top-gap) + 8px) !important; }
 }
+
+/* 홈 단순화: 이름은 위, 로고는 카드 정가운데 (설명·칩·개수·열기 버튼 없음) */
+.home-card { justify-content: flex-start; }
+.home-art { padding: 0 !important; place-items: center !important; }
+.home-title { margin-top: 0; position: relative; }
+@media (max-width: 700px) {
+  .home-card { height: clamp(200px, calc((100dvh - 230px) / 2), 360px); }
+  .home-art img, .home-card.spvs .home-art img { width: 58%; }
+  .home-card.ace .home-art img { width: 34%; }
+}
