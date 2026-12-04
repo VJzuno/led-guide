@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DJ LOGO</title>
+<script src="hub.js"></script>
+<link rel="stylesheet" href="pretendard.css">
+<style>
+/* DJ LOGO 메이커: DJ 프레임(기본 1700×350) 안에 로고 1~2개를 배치해서 PNG로 저장
+   - 크기는 직접 입력 + 프리셋(추가·삭제), 로고마다 크기 · 위치(마우스 드래그 / 숫자) 조정
+   - 크기·프리셋·배경·파일명은 앱 동기화(djLogo.v1), 로고 이미지는 이 기기에만 저장(IndexedDB) */
+:root { --bg:#1A1816; --panel:#2C2C2C; --btn:#3A3A3A; --field:#111; --line:#383637; --text:#D9D9D9; --dim:#8E8E8E; --mint:#7FFFD2; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 14px/1.45 'Pretendard', -apple-system, sans-serif;
+  display: grid; grid-template-columns: 340px minmax(0, 1fr); min-height: 100vh; }
+aside { background: #222; border-right: 1px solid var(--line); padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+h2 { margin: 0 0 10px; font-size: 12px; font-weight: 700; color: var(--dim); letter-spacing: .04em; display: flex; align-items: center; gap: 8px; }
+h2 .sp { flex: 1; }
+button { font: inherit; color: inherit; background: var(--btn); border: 1px solid var(--line); border-radius: 4px; padding: 7px 10px; cursor: pointer; }
+button:hover { border-color: #5a5a5a; }
+button.primary { background: var(--mint); border-color: var(--mint); color: #0B0B0B; font-weight: 700; }
+button.on { background: var(--mint); border-color: var(--mint); color: #0B0B0B; font-weight: 700; }
+button.ghost { background: transparent; }
+button:disabled { opacity: .4; cursor: default; }
+input[type=number], input[type=text] { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 4px; color: #fff; padding: 7px 8px; font: inherit; }
+input:focus { outline: none; border-color: var(--mint); }
+.row { display: flex; gap: 6px; align-items: center; }
+.row > * { flex: 1; min-width: 0; }
+.lbl { font-size: 11px; color: var(--dim); margin-bottom: 3px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.preset { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 4px; background: var(--btn); overflow: hidden; }
+.preset button { border: 0; border-radius: 0; background: transparent; padding: 6px 9px; }
+.preset button.x { padding: 6px 7px; color: var(--dim); border-left: 1px solid var(--line); }
+.preset.on { background: var(--mint); border-color: var(--mint); }
+.preset.on button { color: #0B0B0B; font-weight: 700; }
+.preset.on button.x { color: #0B0B0B; border-left-color: rgba(0,0,0,.2); }
+.preset small { opacity: .7; margin-left: 4px; font-size: 11px; }
+.logo { border: 1px solid var(--line); border-radius: 6px; padding: 10px; background: #262626; }
+.logo.sel { border-color: var(--mint); box-shadow: 0 0 0 1px var(--mint) inset; }
+.logo .head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 700; font-size: 13px; }
+.logo .head .sp { flex: 1; }
+.logo .thumb { width: 56px; height: 34px; border-radius: 3px; background: repeating-conic-gradient(#333 0 25%, #262626 0 50%) 0 0 / 10px 10px; display: grid; place-items: center; overflow: hidden; }
+.logo .thumb img { max-width: 100%; max-height: 100%; }
+.drop { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; padding: 16px 10px; border: 1px dashed #4a4a4a; border-radius: 6px; background: transparent; color: inherit; }
+.drop:hover, .drop.over { border-color: var(--mint); }
+.drop b { color: var(--mint); font-size: 13px; }
+.drop span { color: var(--dim); font-size: 11.5px; }
+.scale { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; }
+.scale input[type=range] { flex: 1; accent-color: var(--mint); }
+.scale input[type=number] { width: 72px; flex: none; }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.btns button { flex: 1 1 auto; font-size: 12px; padding: 6px 8px; }
+.hint { font-size: 11.5px; color: var(--dim); margin-top: 6px; }
+.seg { display: flex; gap: 4px; }
+.seg button { flex: 1; font-size: 12px; }
+#stageWrap { flex: 1; min-height: 0; display: grid; place-items: center; padding: 24px; position: relative; }
+#stage { position: relative; background: repeating-conic-gradient(#2a2a2a 0 25%, #1e1e1e 0 50%) 0 0 / 20px 20px; box-shadow: 0 0 0 1px #4a4a4a; touch-action: none; }
+#stage canvas { display: block; width: 100%; height: 100%; }
+#stage.solid { background: none; }
+.bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line); background: #222; }
+.bar .info { color: var(--dim); font-size: 12px; flex: 1; }
+.bar input[type=text] { width: 260px; flex: none; }
+#status { font-size: 12px; color: var(--mint); }
+@media (max-width: 860px) {
+  body { grid-template-columns: 1fr; grid-template-rows: auto auto; }
+  main { order: -1; }
+  aside { border-right: 0; border-top: 1px solid var(--line); overflow: visible; }
+  #stageWrap { padding: 14px; min-height: 0; }
+  .bar { flex-wrap: wrap; }
+  .bar input[type=text] { width: 100%; flex: 1 1 100%; }
+}
+</style>
+</head>
+<body>
+<aside>
+  <section class="box">
+    <h2>프레임 크기<span class="sp"></span><button class="ghost" id="savePreset" style="font-size:11px;padding:4px 8px">+ 프리셋 저장</button></h2>
+    <div class="presets" id="presets"></div>
+    <div class="grid2">
+      <div><div class="lbl">너비 (px)</div><input type="number" id="W" min="16" max="16384" step="1"></div>
+      <div><div class="lbl">높이 (px)</div><input type="number" id="H" min="16" max="16384" step="1"></div>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2>로고 <span style="font-weight:500">1~2개</span><span class="sp"></span><button class="ghost" id="autoLay" style="font-size:11px;padding:4px 8px">자동 배치</button></h2>
+    <div id="logos" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="hint">미리보기에서 로고를 끌어서 옮기고, 휠로 크기를 바꿀 수 있어요. 방향키 1px · Shift+방향키 10px. 가운데 근처에서는 가운데에 붙어요. X·Y는 로고 가운데 좌표예요.</div>
+  </section>
+
+  <section class="box">
+    <h2>배경</h2>
+    <div class="seg" id="bgSeg">
+      <button data-bg="transparent">투명</button>
+      <button data-bg="#000000">검정</button>
+      <button data-bg="#ffffff">흰색</button>
+    </div>
+  </section>
+</aside>
+
+<main>
+  <div id="stageWrap"><div id="stage"><canvas id="cv"></canvas></div></div>
+  <div class="bar">
+    <span class="info" id="info"></span>
+    <span id="status"></span>
+    <input type="text" id="fname" placeholder="파일 이름 (예: DJ 이름)">
+    <button class="primary" id="save">PNG 저장</button>
+  </div>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const KEY = 'djLogo.v1';
+  const DEFAULT_PRESETS = [{ name: 'DJ 프레임', W: 1700, H: 350 }];
+  const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
+  const saved = load() || {};
+  const S = {
+    W: saved.W || 1700, H: saved.H || 350,
+    bg: saved.bg || 'transparent',
+    presets: Array.isArray(saved.presets) && saved.presets.length ? saved.presets : DEFAULT_PRESETS.slice(),
+    fname: saved.fname || '',
+    logos: [null, null], // { img, src, iw, ih, scale, x, y }  x·y = 로고 가운데 (px)
+    sel: 0,
+  };
+  const persist = () => {
+    try { localStorage.setItem(KEY, JSON.stringify({ W: S.W, H: S.H, bg: S.bg, presets: S.presets, fname: S.fname })); } catch {}
+  };
+
+  /* ---------- 로고 이미지: 이 기기 IndexedDB에 보관 (다음에 열어도 그대로) ---------- */
+  const idb = () => new Promise((res, rej) => { const r = indexedDB.open('zuno-djlogo', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const idbSet = async (k, v) => { try { const d = await idb(); d.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch {} };
+  const idbGet = async (k) => { try { const d = await idb(); return await new Promise((res) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch { return null; } };
+  let saveT;
+  const saveLogos = () => { clearTimeout(saveT); saveT = setTimeout(() => idbSet('logos', S.logos.map((l) => l && { src: l.src, scale: l.scale, x: l.x, y: l.y })), 300); };
+
+  /* 투명 여백 잘라내기 (로고 파일 바깥 빈 공간 때문에 크기·가운데가 어긋나지 않게) */
+  function trim(img) {
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+    let d; try { d = x.getImageData(0, 0, c.width, c.height).data; } catch { return null; }
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < c.height; y++) for (let i = 0; i < c.width; i++) if (d[(y * c.width + i) * 4 + 3] > 8) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0 || (x0 === 0 && y0 === 0 && x1 === c.width - 1 && y1 === c.height - 1)) return null;
+    const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+    o.getContext('2d').drawImage(c, -x0, -y0);
+    return o.toDataURL('image/png');
+  }
+  const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  const fileToSrc = (f) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+
+  async function setLogo(i, file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    let src = await fileToSrc(file);
+    let img = await loadImg(src);
+    const t = trim(img);
+    if (t) { src = t; img = await loadImg(src); }
+    const other = S.logos[1 - i];
+    S.logos[i] = { img, src, iw: img.naturalWidth, ih: img.naturalHeight, scale: 1, x: S.W / 2, y: S.H / 2 };
+    S.sel = i;
+    if (other) autoLayout(); else fitOne(i, 1);
+    saveLogos(); renderPanel(); draw();
+  }
+  /* 한 칸 안에 꽉 맞추기: 높이 80% · 칸 너비 90% 중 작은 쪽 */
+  function fitOne(i, cols, col = 0) {
+    const l = S.logos[i]; if (!l) return;
+    const cw = S.W / cols;
+    l.scale = Math.min((S.H * 0.8) / l.ih, (cw * 0.9) / l.iw);
+    l.x = cw * col + cw / 2; l.y = S.H / 2;
+  }
+  function autoLayout() {
+    const on = [0, 1].filter((i) => S.logos[i]);
+    if (on.length === 1) fitOne(on[0], 1);
+    if (on.length === 2) { fitOne(0, 2, 0); fitOne(1, 2, 1); }
+  }
+
+  /* ---------- 그리기 ---------- */
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const box = (l) => { const w = l.iw * l.scale, h = l.ih * l.scale; return { x: l.x - w / 2, y: l.y - h / 2, w, h }; };
+  const view = { k: 1 };
+  function layoutStage() {
+    const wrap = $('stageWrap'), st = $('stage');
+    const pad = innerWidth <= 860 ? 28 : 48;
+    const aw = Math.max(50, wrap.clientWidth - pad), ah = Math.max(50, (innerWidth <= 860 ? innerHeight * 0.4 : wrap.clientHeight) - pad);
+    view.k = Math.min(aw / S.W, ah / S.H, 1);
+    st.style.width = Math.round(S.W * view.k) + 'px';
+    st.style.height = Math.round(S.H * view.k) + 'px';
+    st.classList.toggle('solid', S.bg !== 'transparent');
+    // 미리보기 캔버스는 화면 픽셀만큼만 (큰 프레임도 가볍게)
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.max(1, Math.round(S.W * view.k * dpr)); cv.height = Math.max(1, Math.round(S.H * view.k * dpr));
+  }
+  function draw() {
+    const k = cv.width / S.W;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.save(); ctx.scale(k, k);
+    // 배경·로고는 프레임 좌표로
+    ctx.clearRect(0, 0, S.W, S.H);
+    if (S.bg !== 'transparent') { ctx.fillStyle = S.bg; ctx.fillRect(0, 0, S.W, S.H); }
+    ctx.imageSmoothingQuality = 'high';
+    for (const l of S.logos) if (l) { const b = box(l); ctx.drawImage(l.img, b.x, b.y, b.w, b.h); }
+    ctx.restore();
+    // 가이드 (화면 좌표)
+    const lw = Math.max(1, devicePixelRatio || 1);
+    S.logos.forEach((l, i) => {
+      if (!l) return;
+      const b = box(l);
+      ctx.save(); ctx.setLineDash(i === S.sel ? [] : [6, 5]);
+      ctx.strokeStyle = i === S.sel ? '#7FFFD2' : 'rgba(217,217,217,.55)'; ctx.lineWidth = lw * (i === S.sel ? 1.5 : 1);
+      ctx.strokeRect(b.x * k, b.y * k, b.w * k, b.h * k); ctx.restore();
+    });
+    if (snap.x || snap.y) {
+      ctx.save(); ctx.strokeStyle = '#FF4FD8'; ctx.lineWidth = lw; ctx.beginPath();
+      if (snap.x) { ctx.moveTo(cv.width / 2, 0); ctx.lineTo(cv.width / 2, cv.height); }
+      if (snap.y) { ctx.moveTo(0, cv.height / 2); ctx.lineTo(cv.width, cv.height / 2); }
+      ctx.stroke(); ctx.restore();
+    }
+    $('info').textContent = `${S.W} × ${S.H}px` + S.logos.map((l, i) => l ? ` · 로고${i + 1} ${Math.round(l.iw * l.scale)}×${Math.round(l.ih * l.scale)} @ ${Math.round(l.x)},${Math.round(l.y)}` : '').join('');
+    syncNums();
+  }
+
+  /* ---------- 마우스 / 터치: 끌어서 옮기기, 휠로 크기 ---------- */
+  const snap = { x: false, y: false };
+  const toFrame = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * S.W, y: (e.clientY - r.top) / r.height * S.H }; };
+  const hit = (p) => {
+    const order = [S.sel, 1 - S.sel];
+    for (const i of order) { const l = S.logos[i]; if (!l) continue; const b = box(l); if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return i; }
+    return -1;
+  };
+  let drag = null;
+  cv.addEventListener('pointerdown', (e) => {
+    const p = toFrame(e), i = hit(p);
+    if (i < 0) return;
+    S.sel = i; const l = S.logos[i];
+    drag = { i, dx: p.x - l.x, dy: p.y - l.y };
+    cv.setPointerCapture(e.pointerId); renderPanel(); draw();
+  });
+  cv.addEventListener('pointermove', (e) => {
+    const p = toFrame(e);
+    if (!drag) { cv.style.cursor = hit(p) >= 0 ? 'move' : 'default'; return; }
+    const l = S.logos[drag.i];
+    let x = p.x - drag.dx, y = p.y - drag.dy;
+    const th = 8 / view.k; // 화면에서 8px 안이면 가운데에 붙음
+    snap.x = !e.altKey && Math.abs(x - S.W / 2) < th; if (snap.x) x = S.W / 2;
+    snap.y = !e.altKey && Math.abs(y - S.H / 2) < th; if (snap.y) y = S.H / 2;
+    l.x = Math.round(x); l.y = Math.round(y);
+    draw();
+  });
+  const endDrag = () => { if (!drag) return; drag = null; snap.x = snap.y = false; saveLogos(); draw(); };
+  cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  cv.addEventListener('wheel', (e) => {
+    const i = hit(toFrame(e)); if (i < 0) return;
+    e.preventDefault(); S.sel = i;
+    const l = S.logos[i];
+    l.scale = clampN(l.scale * Math.exp(-e.deltaY * 0.0015), 0.01, 50);
+    saveLogos(); renderPanel(); draw();
+  }, { passive: false });
+  addEventListener('keydown', (e) => {
+    if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+    const l = S.logos[S.sel]; if (!l) return;
+    const d = e.shiftKey ? 10 : 1;
+    const m = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[e.key];
+    if (!m) return;
+    e.preventDefault(); l.x += m[0]; l.y += m[1]; saveLogos(); draw();
+  });
+  // 붙여넣기: 선택한 칸(비어 있으면 빈 칸)에 로고
+  addEventListener('paste', (e) => {
+    const f = [...(e.clipboardData?.files || [])].find((x) => x.type.startsWith('image/'));
+    if (!f) return;
+    e.preventDefault();
+    const i = !S.logos[0] ? 0 : !S.logos[1] ? 1 : S.sel;
+    setLogo(i, f);
+  });
+
+  /* ---------- 왼쪽 패널 ---------- */
+  function renderPresets() {
+    const el = $('presets'); el.innerHTML = '';
+    S.presets.forEach((p, idx) => {
+      const d = document.createElement('div');
+      d.className = 'preset' + (p.W === S.W && p.H === S.H ? ' on' : '');
+      const b = document.createElement('button');
+      b.innerHTML = `${esc(p.name)}<small>${p.W}×${p.H}</small>`;
+      b.onclick = () => setSize(p.W, p.H, true);
+      const x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.title = '프리셋 삭제';
+      x.onclick = () => { if (!confirm(`"${p.name}" 프리셋을 지울까요?`)) return; S.presets.splice(idx, 1); persist(); renderPresets(); };
+      d.append(b, x); el.append(d);
+    });
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function setSize(W, H, relayout) {
+    W = clampN(Math.round(W) || 1, 16, 16384); H = clampN(Math.round(H) || 1, 16, 16384);
+    const sx = W / S.W, sy = H / S.H;
+    // 크기가 바뀌면 로고 위치는 같은 비율 자리로 옮김
+    for (const l of S.logos) if (l) { l.x = Math.round(l.x * sx); l.y = Math.round(l.y * sy); }
+    S.W = W; S.H = H;
+    $('W').value = W; $('H').value = H;
+    if (relayout) autoLayout();
+    persist(); saveLogos(); renderPresets(); layoutStage(); draw();
+  }
+  $('W').addEventListener('change', () => setSize(+$('W').value, S.H, false));
+  $('H').addEventListener('change', () => setSize(S.W, +$('H').value, false));
+  $('savePreset').onclick = () => {
+    const name = prompt('프리셋 이름', `${S.W}×${S.H}`);
+    if (!name) return;
+    const ex = S.presets.find((p) => p.name === name.trim());
+    if (ex) { ex.W = S.W; ex.H = S.H; } else S.presets.push({ name: name.trim(), W: S.W, H: S.H });
+    persist(); renderPresets();
+  };
+  $('autoLay').onclick = () => { autoLayout(); saveLogos(); renderPanel(); draw(); };
+
+  function renderPanel() {
+    const el = $('logos'); el.innerHTML = '';
+    [0, 1].forEach((i) => {
+      const l = S.logos[i];
+      const card = document.createElement('div');
+      card.className = 'logo' + (l && i === S.sel ? ' sel' : '');
+      if (!l) {
+        card.innerHTML = `<div class="head">로고 ${i + 1}</div><button class="drop"><b>+ 로고 ${i + 1} 올리기</b><span>PNG 투명 배경 · 클릭 / 끌어다 놓기 / 붙여넣기</span></button>`;
+        const dz = card.querySelector('.drop');
+        dz.onclick = () => pickFile(i);
+        dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('over'); };
+        dz.ondragleave = () => dz.classList.remove('over');
+        dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove('over'); setLogo(i, e.dataTransfer.files[0]); };
+        el.append(card); return;
+      }
+      card.innerHTML = `
+        <div class="head"><span class="thumb"><img alt=""></span>로고 ${i + 1}<span class="sp"></span><span style="font-weight:500;color:var(--dim);font-size:11.5px" data-k="size"></span></div>
+        <div class="lbl">크기 (%)</div>
+        <div class="scale"><input type="range" min="1" max="300" step="1" data-k="sr"><input type="number" min="1" max="5000" step="1" data-k="sn"></div>
+        <div class="grid2">
+          <div><div class="lbl">X 위치 (px)</div><input type="number" step="1" data-k="x"></div>
+          <div><div class="lbl">Y 위치 (px)</div><input type="number" step="1" data-k="y"></div>
+        </div>
+        <div class="btns">
+          <button data-a="fitH">높이 맞춤</button><button data-a="cx">가로 가운데</button><button data-a="cy">세로 가운데</button>
+          <button data-a="swap">바꾸기</button><button data-a="del">빼기</button>
+        </div>`;
+      card.querySelector('.thumb img').src = l.src;
+      card.addEventListener('pointerdown', () => { if (S.sel !== i) { S.sel = i; draw(); el.querySelectorAll('.logo').forEach((c, j) => c.classList.toggle('sel', j === i && !!S.logos[j])); } });
+      const q = (k) => card.querySelector(`[data-k="${k}"]`);
+      const setScale = (pct) => { l.scale = clampN(pct, 1, 5000) / 100; saveLogos(); draw(); };
+      q('sr').addEventListener('input', (e) => setScale(+e.target.value));
+      q('sn').addEventListener('change', (e) => setScale(+e.target.value));
+      q('x').addEventListener('change', (e) => { l.x = Math.round(+e.target.value || 0); saveLogos(); draw(); });
+      q('y').addEventListener('change', (e) => { l.y = Math.round(+e.target.value || 0); saveLogos(); draw(); });
+      card.querySelector('.btns').addEventListener('click', (e) => {
+        const a = e.target.closest('button')?.dataset.a; if (!a) return;
+        if (a === 'fitH') { l.scale = (S.H * 0.8) / l.ih; }
+        if (a === 'cx') l.x = Math.round(S.W / 2);
+        if (a === 'cy') l.y = Math.round(S.H / 2);
+        if (a === 'swap') { pickFile(i); return; }
+        if (a === 'del') { S.logos[i] = null; S.sel = S.logos[1 - i] ? 1 - i : 0; saveLogos(); renderPanel(); draw(); return; }
+        saveLogos(); draw();
+      });
+      el.append(card);
+    });
+    syncNums();
+  }
+  /* 크기 %: 100% = 로고 원본 픽셀 크기 */
+  function syncNums() {
+    const cards = $('logos').children;
+    [0, 1].forEach((i) => {
+      const l = S.logos[i], c = cards[i]; if (!l || !c) return;
+      const q = (k) => c.querySelector(`[data-k="${k}"]`); if (!q('sn')) return;
+      const pct = Math.round(l.scale * 100);
+      if (document.activeElement !== q('sn')) q('sn').value = pct;
+      if (document.activeElement !== q('sr')) q('sr').value = Math.min(300, pct);
+      if (document.activeElement !== q('x')) q('x').value = Math.round(l.x);
+      if (document.activeElement !== q('y')) q('y').value = Math.round(l.y);
+      q('size').textContent = `${Math.round(l.iw * l.scale)}×${Math.round(l.ih * l.scale)}`;
+    });
+  }
+  function pickFile(i) {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = () => setLogo(i, inp.files[0]); inp.click();
+  }
+
+  $('bgSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-bg]'); if (!b) return;
+    S.bg = b.dataset.bg; persist(); renderBg(); layoutStage(); draw();
+  });
+  const renderBg = () => $('bgSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.bg === S.bg));
+
+  $('fname').value = S.fname;
+  $('fname').addEventListener('input', () => { S.fname = $('fname').value; persist(); });
+
+  /* ---------- PNG 저장 (실제 크기, 가이드 없이) ---------- */
+  $('save').onclick = async () => {
+    if (!S.logos[0] && !S.logos[1]) { $('status').textContent = '로고를 먼저 올려 주세요'; return; }
+    const c = document.createElement('canvas'); c.width = S.W; c.height = S.H;
+    const g = c.getContext('2d');
+    if (S.bg !== 'transparent') { g.fillStyle = S.bg; g.fillRect(0, 0, S.W, S.H); }
+    g.imageSmoothingQuality = 'high';
+    for (const l of S.logos) if (l) { const b = box(l); g.drawImage(l.img, b.x, b.y, b.w, b.h); }
+    const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+    if (!blob) { $('status').textContent = 'PNG 변환 실패'; return; }
+    const base = (S.fname.trim() || 'DJ_LOGO').replace(/[\\/:*?"<>|]+/g, '_');
+    const name = `${base}_${S.W}x${S.H}.png`;
+    const r = window.zunoSave ? await window.zunoSave(blob, name) : 'downloaded';
+    $('status').textContent = r === 'cancelled' ? '저장을 취소했어요' : `${name} 저장 완료`;
+    setTimeout(() => { $('status').textContent = ''; }, 4000);
+  };
+
+  /* ---------- 시작 ---------- */
+  new ResizeObserver(() => { layoutStage(); draw(); }).observe($('stageWrap'));
+  $('W').value = S.W; $('H').value = S.H;
+  renderPresets(); renderBg(); renderPanel(); layoutStage(); draw();
+  idbGet('logos').then(async (arr) => {
+    if (!Array.isArray(arr)) return;
+    for (let i = 0; i < 2; i++) {
+      const a = arr[i]; if (!a?.src) continue;
+      try { const img = await loadImg(a.src); S.logos[i] = { img, src: a.src, iw: img.naturalWidth, ih: img.naturalHeight, scale: a.scale, x: a.x, y: a.y }; } catch {}
+    }
+    renderPanel(); draw();
+  });
+})();
+</script>
+</body>
+</html>

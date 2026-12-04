@@ -2,7 +2,7 @@
    1) 저장값이 실제로 바뀐 시각 기록 → 앱의 백업·구글 드라이브 동기화가 "더 최근에 고친 기기"를 판단
    2) 앱 홈으로 돌아가는 버튼. LED GUIDE 앱 안(/tools/)에서 열렸을 때만 보임. 인쇄·PNG 출력에는 안 나옴 */
 (() => {
-  const TRACK = ['cuesheet_maker_v1', 'vjWorkLogSimple', 'borderMaker.v3', 'metalLogo.presets.v1', 'metalLogo.last.v1'];
+  const TRACK = ['cuesheet_maker_v1', 'vjWorkLogSimple', 'borderMaker.v3', 'metalLogo.presets.v1', 'metalLogo.last.v1', 'djLogo.v1'];
   try {
     const proto = Storage.prototype, origSet = proto.setItem, origGet = proto.getItem;
     proto.setItem = function (k, v) {

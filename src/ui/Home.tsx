@@ -11,7 +11,7 @@ export function Home() {
     { href: '/projects', title: '행사', desc: '공연장 LED 가이드와 보더, 큐시트를 행사별로 관리해요.', count: `${n}개 행사`,
       chips: ['LED 가이드', 'Border', '큐시트'], logo: spvsLogo, cls: 'spvs', alt: 'SUPERVISION' },
     { href: '/club', title: 'ACE', desc: 'CLUB ACE 공연용 로고 영상, 보고서, 전광 문구 송출.', count: 'CLUB ACE',
-      chips: ['3D 로고', 'SPVS 보고서', 'AutoText'], logo: aceLogo, cls: 'ace', alt: 'CLUB ACE' },
+      chips: ['3D 로고', 'DJ LOGO', 'AutoText'], logo: aceLogo, cls: 'ace', alt: 'CLUB ACE' },
   ];
   return (
     <div class="screen has-header">

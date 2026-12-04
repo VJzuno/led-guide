@@ -13,6 +13,7 @@ export const TOOL_KEYS: { key: string; name: string }[] = [
   { key: 'metalLogo.presets.v1', name: '3D 로고 프리셋' },
   { key: 'metalLogo.last.v1', name: '3D 로고 마지막 설정' },
   { key: 'zunoAutoText.room', name: 'AutoText 방 코드' },
+  { key: 'djLogo.v1', name: 'DJ LOGO 크기·프리셋' },
 ];
 const CUESHEET = 'cuesheet_maker_v1';
 

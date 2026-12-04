@@ -1036,8 +1036,8 @@ body, button, input, select, textarea { font-family: var(--f-body); }
 .tabbar a.on .tab-ic { background: transparent !important; box-shadow: none !important; border-color: transparent !important; color: #0B0B0B !important; }
 .tabbar a.on .tab-ic .dot { background: #0B0B0B; }
 
-/* 폰 상단바 50px 줄임: 안전영역 위 추가 여백(최대 44px)을 없애고 위쪽 안쪽 여백 14→8px */
+/* 폰 상단바: 원래보다 20px 짧게 (50px 줄였다가 30px 다시 늘림). 노치 없는 기기는 그대로 */
 @media (max-width: 1023px) {
-  :root { --top-gap: 0px; }
-  .app-header { padding-top: calc(var(--sat) + 8px) !important; }
+  :root { --top-gap: min(30px, var(--sat)); }
+  .app-header { padding-top: calc(var(--sat) + var(--top-gap) + 8px) !important; }
 }
