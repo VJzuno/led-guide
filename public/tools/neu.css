@@ -47,6 +47,9 @@
   .calendar-grid { background: transparent !important; gap: 6px !important; }
   .calendar-day { background: rgba(255,255,255,.05) !important; border: 1px solid rgba(255,255,255,.08) !important; border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
   .calendar-day.empty { background: transparent !important; border-color: transparent !important; box-shadow: none; }
+  /* 근무 들어간 날: 사람 색으로 채움 (민규 주황 · 준호 보라) */
+  .calendar-day.jang-min-gyu { background: #8A4A1C !important; border-color: #C26A2C !important; }
+  .calendar-day.kim-jun-ho { background: #5A3590 !important; border-color: #8A5CD0 !important; }
 
   /* 버튼: 유리 */
   button, .btn, .chip {
