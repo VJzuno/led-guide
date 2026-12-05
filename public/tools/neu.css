@@ -50,6 +50,10 @@
   /* 근무 들어간 날: 사람 색으로 채움 (민규 주황 · 준호 보라) */
   .calendar-day.jang-min-gyu { background: #8A4A1C !important; border-color: #C26A2C !important; }
   .calendar-day.kim-jun-ho { background: #5A3590 !important; border-color: #8A5CD0 !important; }
+  /* 칸 안 이름·시간은 칸 정중앙 (날짜 숫자는 왼쪽 위에 띄움) */
+  .calendar-day { position: relative; justify-content: center; }
+  .calendar-day .day-number { position: absolute; top: 10px; left: 10px; margin: 0; }
+  .calendar-day .day-entries { flex: 0 0 auto; justify-content: center; align-items: center; text-align: center; }
 
   /* 버튼: 유리 */
   button, .btn, .chip {
