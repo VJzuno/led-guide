@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DJ 인스타</title>
 <script src="hub.js"></script>
-<script src="vendor/jszip.min.js"></script>
+<script src="vendor/ffmpeg/ffmpeg.js"></script>
 <link rel="stylesheet" href="pretendard.css">
 <style>
 /* DJ 인스타: CLUB ACE 인스타 배지 영상(KOKK & NAMKEY_INSTA.mov)과 같은 움직임으로, 인스타 글씨만 바꿔서 알파 영상으로 저장
@@ -118,8 +118,7 @@ input:focus { outline: none; border-color: var(--mint); }
   <div class="bar">
     <input type="text" id="fname" placeholder="파일 이름 (예: DJ 이름)" style="width:220px;flex:1 1 180px">
     <span id="status"></span><span class="sp"></span>
-    <button class="primary" id="expPng">PNG 시퀀스 (ZIP)</button>
-    <button id="expWebm">WebM 알파</button>
+    <button class="primary" id="expMov">ProRes 4444 알파 (MOV)</button>
   </div>
 </main>
 
@@ -360,49 +359,53 @@ input:focus { outline: none; border-color: var(--mint); }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
-  const lock = (on) => { $('expPng').disabled = on; $('expWebm').disabled = on; };
-  $('expPng').onclick = async () => {
+  const lock = (on) => { $('expMov').disabled = on; };
+  let ff = null;
+  async function getFF() {
+    if (ff) return ff;
+    const { FFmpeg } = window.FFmpegWASM;
+    const f = new FFmpeg();
+    const dir = new URL('vendor/ffmpeg/', location.href).href;
+    await f.load({ coreURL: dir + 'ffmpeg-core.js', wasmURL: dir + 'ffmpeg-core.wasm' });
+    return (ff = f);
+  }
+  $('expMov').onclick = async () => {
     if (playing) $('play').click();
     lock(true);
-    const n = N(), name = `${base()}_INSTA`, zip = new JSZip(), dir = zip.folder(`${name}_29.97fps`);
+    const n = N(), name = `${base()}_INSTA`;
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    let f;
     try {
+      status('인코더 불러오는 중… (처음 한 번 약 30MB)', true); prog(0.01);
+      f = await getFF();
       for (let i = 0; i < n; i++) {
         render(i, g);
         const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
-        dir.file(`${name}_${String(i).padStart(5, '0')}.png`, blob);
-        prog((i + 1) / n * 0.85); status(`렌더링 ${i + 1}/${n}`, true);
-        if (i % 6 === 0) await new Promise((r) => setTimeout(r));
+        await f.writeFile(`f${String(i).padStart(5, '0')}.png`, new Uint8Array(await blob.arrayBuffer()));
+        prog((i + 1) / n * 0.4); status(`프레임 그리는 중 ${i + 1}/${n}`, true);
       }
-      status('ZIP 묶는 중…', true);
-      const out = await zip.generateAsync({ type: 'blob', compression: 'STORE' }, (m) => prog(0.85 + m.percent / 100 * 0.15));
-      const r = await save(out, `${name}_29.97fps.zip`);
-      status(r === 'cancelled' ? '저장을 취소했어요' : `완료 · ${n}프레임 · ${(out.size / 1048576).toFixed(0)}MB`);
-    } catch (err) { status('내보내기 실패: ' + err.message); }
-    prog(0); lock(false); show(cur);
-  };
-  $('expWebm').onclick = async () => {
-    const types = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
-    const mime = types.find((t) => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
-    if (!mime) { status('이 브라우저는 WebM 녹화를 못 해요. 컴퓨터 Chrome에서 해 주세요.'); return; }
-    if (playing) $('play').click();
-    lock(true);
-    const n = N();
-    const stream = cv.captureStream(0), track = stream.getVideoTracks()[0];
-    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 30e6 });
-    const chunks = []; rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-    const done = new Promise((r) => (rec.onstop = r));
-    rec.start();
-    const t0 = performance.now();
-    for (let i = 0; i < n; i++) {
-      render(i); track.requestFrame();
-      prog((i + 1) / n); status(`녹화 ${i + 1}/${n} (실시간)`, true);
-      const wait = t0 + (i + 1) * 1000 / FPS - performance.now();
-      await new Promise((r) => setTimeout(r, Math.max(0, wait)));
+      const onLog = ({ message }) => {
+        const m = /frame=\s*(\d+)/.exec(message);
+        if (m) { const k = +m[1]; prog(0.4 + Math.min(1, k / n) * 0.58); status(`ProRes 인코딩 ${k}/${n}`, true); }
+      };
+      f.on('log', onLog);
+      status('ProRes 인코딩 시작…', true);
+      const code = await f.exec(['-framerate', '30000/1001', '-i', 'f%05d.png',
+        '-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-alpha_bits', '16', '-vendor', 'apl0',
+        '-movflags', '+faststart', 'out.mov']);
+      f.off('log', onLog);
+      for (let i = 0; i < n; i++) await f.deleteFile(`f${String(i).padStart(5, '0')}.png`).catch(() => {});
+      if (code !== 0) throw new Error('인코딩 오류 (' + code + ')');
+      const data = await f.readFile('out.mov');
+      await f.deleteFile('out.mov').catch(() => {});
+      const out = new Blob([data.buffer], { type: 'video/quicktime' });
+      prog(1);
+      const r = await save(out, `${name}_ProRes4444.mov`);
+      status(r === 'cancelled' ? '저장을 취소했어요' : `완료 · ${(n / FPS).toFixed(1)}초 · ${(out.size / 1048576).toFixed(0)}MB`);
+    } catch (err) {
+      status('내보내기 실패: ' + (err?.message || err));
+      try { ff?.terminate(); } catch {} ff = null;
     }
-    rec.stop(); await done;
-    const r = await save(new Blob(chunks, { type: 'video/webm' }), `${base()}_INSTA.webm`);
-    status(r === 'cancelled' ? '저장을 취소했어요' : 'WebM 저장 완료');
     prog(0); lock(false); show(cur);
   };
 

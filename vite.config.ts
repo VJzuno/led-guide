@@ -36,6 +36,7 @@ export default defineConfig({
       workbox: {
         // 앱 셸 + 폰트(woff2) 전부 프리캐시 → 완전 오프라인
         globPatterns: ['**/*.{js,css,html,png,svg,woff2,webmanifest}'],
+        globIgnores: ['tools/vendor/ffmpeg/**'], // ProRes 인코더(ffmpeg.wasm)는 쓸 때만 받음
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: 'index.html',
         // 도구 페이지(public/tools/*.html)는 각자 HTML로 열려야 함 → 앱 셸로 대체하지 않음
