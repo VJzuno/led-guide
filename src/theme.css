@@ -1084,3 +1084,13 @@ img.tint { filter: url(#zuno-tint); opacity: .9 !important; }
 /* ACE: DJ 인스타 타일 = 인스타 아이콘 (민트) */
 .club-art img.ig-icon { width: 22%; max-width: 120px; }
 @media (max-width: 700px) { .club-art img.ig-icon { width: 36%; max-width: 54px; } }
+
+/* 행사 로고 크기 조절 (30~200%) */
+.proj-logo-hero, .proj-grid .proj-card .proj-logo { overflow: hidden; }
+.proj-logo-hero img, .proj-grid .proj-card .proj-logo img { transition: transform .08s; }
+.proj-logo-hero .proj-logo-size { position: absolute; left: 10px; bottom: 10px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted, #8E8E8E);
+  opacity: 0; transition: opacity .15s; }
+.proj-logo-hero:hover .proj-logo-size { opacity: 1; }
+@media (hover: none) { .proj-logo-hero .proj-logo-size { opacity: 1; } }
+.proj-logo-size input { width: 120px; accent-color: var(--accent); }
+.proj-logo-size .btn { min-width: 52px; font-variant-numeric: tabular-nums; }

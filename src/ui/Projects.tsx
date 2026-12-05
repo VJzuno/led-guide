@@ -35,7 +35,7 @@ export function Projects() {
           return (
             <a key={p.id} class={'card proj-card' + (p.logo ? ' has-logo' : '')} href={`#/project/${p.id}`}>
               <div class="proj-name">{p.name || '이름 없음'}</div>
-              {p.logo && <div class="proj-logo"><img src={p.logo} alt="" /></div>}
+              {p.logo && <div class="proj-logo"><img src={p.logo} alt="" style={logoStyle(p.logoSize)} /></div>}
               <div class="row wrap" style="gap:6px;margin-top:8px">
                 <span class="tag">공연 {showsOf(p).length}</span>
                 <span class="tag">LED {leds.length}</span>
@@ -98,7 +98,7 @@ export function ProjectView({ id }: { id: string }) {
         </div>
       )}
 
-      {!S.mode && <ProjectLogo id={id} logo={p.logo} />}
+      {!S.mode && <ProjectLogo id={id} logo={p.logo} size={p.logoSize} />}
 
       <div class="section-title"><span class="step">▦</span> 공연 <span class="muted small">{shows.length}</span>
         <span class="spacer" />{!S.mode && leds.length > 0 && <button class="btn ghost sm-head" onClick={() => S.setMode(true)}>선택</button>}</div>
@@ -140,8 +140,14 @@ async function logoDataUrl(file: File): Promise<string> {
 }
 
 /** 행사 화면 맨 위: 행사 로고 (누르거나 끌어다 놓으면 바꿈) */
-function ProjectLogo({ id, logo }: { id: string; logo?: string }) {
+/** 로고 크기: 100% = 칸에 꼭 맞게. 줄이거나 키우면 가운데 기준으로 */
+const logoStyle = (size?: number) => (size && size !== 100 ? { transform: `scale(${size / 100})` } : undefined);
+
+function ProjectLogo({ id, logo, size }: { id: string; logo?: string; size?: number }) {
   const [over, setOver] = useState(false);
+  const [live, setLive] = useState<number | null>(null); // 끄는 중 미리보기 (손 떼면 저장)
+  const cur = live ?? size ?? 100;
+  const commit = (v: number) => { setLive(null); updateProject(id, { logoSize: v === 100 ? undefined : v }); };
   const pick = async (f?: File | null) => {
     if (!f || !f.type.startsWith('image/')) return;
     try { updateProject(id, { logo: await logoDataUrl(f) }); toast('로고 저장됨'); }
@@ -165,7 +171,14 @@ function ProjectLogo({ id, logo }: { id: string; logo?: string }) {
   );
   return (
     <div class={'proj-logo-hero' + (over ? ' over' : '')} {...dnd}>
-      <img src={logo} alt="행사 로고" onClick={open} />
+      <img src={logo} alt="행사 로고" onClick={open} style={logoStyle(cur)} />
+      <div class="proj-logo-size">
+        <span>크기</span>
+        <input type="range" min={30} max={200} step={5} value={cur}
+          onInput={(e) => setLive(+(e.target as HTMLInputElement).value)}
+          onChange={(e) => commit(+(e.target as HTMLInputElement).value)} />
+        <button class="btn sm-head ghost" title="100%로" onClick={() => commit(100)}>{cur}%</button>
+      </div>
       <div class="proj-logo-btns">
         <button class="btn sm-head" onClick={open}>바꾸기</button>
         <button class="btn sm-head ghost" onClick={async () => { if (await ask('행사 로고를 뺄까요?', '빼기')) updateProject(id, { logo: undefined }); }}>빼기</button>
