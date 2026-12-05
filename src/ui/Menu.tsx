@@ -367,13 +367,13 @@ function DeviceLock() {
   const [err, setErr] = useState('');
   const reset = () => { setMode(''); setA(''); setB(''); setErr(''); };
   const inp = (v: string, f: (s: string) => void, ph: string, auto = false) => (
-    <input class="input" type="password" placeholder={ph} value={v} autoFocus={auto} autoComplete="new-password"
-      onInput={(e) => { f((e.target as HTMLInputElement).value); setErr(''); }} />);
+    <input class="input" type="password" inputMode="numeric" pattern="[0-9]*" maxLength={4} placeholder={ph} value={v} autoFocus={auto} autoComplete="new-password"
+      onInput={(e) => { const el = e.target as HTMLInputElement; el.value = el.value.replace(/\D/g, '').slice(0, 4); f(el.value); setErr(''); }} />);
   const save = async (e: Event) => {
     e.preventDefault();
     if (mode === 'set') {
       if (on && !(await checkDevicePin(b))) return setErr('지금 비밀번호가 다릅니다');
-      if (a.length < 4) return setErr('4자 이상으로 정해주세요');
+      if (!/^\d{4}$/.test(a)) return setErr('숫자 4자리로 정해주세요');
       if (!on && a !== b) return setErr('두 번 입력한 비밀번호가 다릅니다');
       await setDevicePin(a); setOn(true); reset(); toast('이 기기 비밀번호를 정했어요');
     } else if (mode === 'off') {
@@ -384,14 +384,14 @@ function DeviceLock() {
   return (
     <div class="card stack">
       <div style="font-weight:600">이 기기 잠금</div>
-      <div class="small muted">{on ? '켜짐 · 이 기기는 앱을 열 때마다 비밀번호를 묻습니다.' : '이 기기에만 따로 비밀번호를 정합니다 (업장 컴퓨터 등). 다른 기기에는 영향 없어요.'}</div>
+      <div class="small muted">{on ? '켜짐 · 이 기기는 앱을 열 때마다 비밀번호를 묻습니다.' : '이 기기에만 따로 숫자 4자리 비밀번호를 정합니다 (업장 컴퓨터 등). 다른 기기에는 영향 없어요.'}</div>
       {mode === '' && (on
         ? <div class="row wrap"><button class="btn primary" onClick={lockNow}>지금 잠그기</button><button class="btn" onClick={() => setMode('set')}>비밀번호 변경</button><button class="btn ghost" onClick={() => setMode('off')}>잠금 끄기</button></div>
         : <button class="btn block" onClick={() => setMode('set')}>이 기기 비밀번호 정하기</button>)}
       {mode !== '' && (
         <form class="stack" onSubmit={save}>
           {mode === 'set' && on && inp(b, setB, '지금 비밀번호', true)}
-          {mode === 'set' && inp(a, setA, on ? '새 비밀번호' : '새 비밀번호 (4자 이상)', !on)}
+          {mode === 'set' && inp(a, setA, on ? '새 비밀번호' : '새 비밀번호 (숫자 4자리)', !on)}
           {mode === 'set' && !on && inp(b, setB, '한 번 더')}
           {mode === 'off' && inp(a, setA, '지금 비밀번호', true)}
           {err && <div class="small" style="color:var(--accent)">{err}</div>}
