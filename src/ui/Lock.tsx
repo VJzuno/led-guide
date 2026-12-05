@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { tryUnlock, waitRemaining, failsSoFar, MAX_FAILS } from '../lock';
+import { tryUnlock, waitRemaining, failsSoFar, MAX_FAILS, devicePinSet } from '../lock';
 
 export function Lock({ onUnlock }: { onUnlock: () => void }) {
   const [pw, setPw] = useState('');
@@ -28,13 +28,13 @@ export function Lock({ onUnlock }: { onUnlock: () => void }) {
   return (
     <form class="lock" onSubmit={submit}>
       <div class="hero-title">Zuno<br /><em>Workspace</em></div>
-      <input class="input" type="password" autoFocus placeholder="비밀번호" value={pw} autoComplete="current-password"
+      <input class="input" type="password" autoFocus placeholder={devicePinSet() ? '이 기기 비밀번호' : '비밀번호'} value={pw} autoComplete="current-password"
         disabled={wait > 0} onInput={(e) => setPw((e.target as HTMLInputElement).value)} />
       <button class="btn primary big block" style="margin-top:12px" disabled={wait > 0 || busy || !pw}>
         {wait > 0 ? `${Math.ceil(wait / 1000)}초 후 다시 시도` : '열기'}
       </button>
       <div class="small" style={{ marginTop: '12px', minHeight: '20px', color: msg ? 'var(--accent)' : 'var(--soft)' }}>
-        {msg || '이 기기에서 한 번만 입력하면 됩니다.'}
+        {msg || (devicePinSet() ? '이 기기는 열 때마다 비밀번호를 묻습니다.' : '이 기기에서 한 번만 입력하면 됩니다.')}
       </div>
     </form>
   );

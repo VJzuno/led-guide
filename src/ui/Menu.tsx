@@ -8,6 +8,7 @@ import { clickOn, setClickOn, tick } from '../click';
 import { useEffect } from 'preact/hooks';
 import { onFirebaseHost, cloudUser, cloudStatus, cloudError, cloudLastSync, cloudSignIn, cloudSignOut, cloudChecking, NEW_URL } from '../cloud';
 import { clientId, clientFromBuild, setClientId, validClientId, isLinked, lastDriveSync, syncDrive, unlinkDrive, prepareDrive, useRedirect, redirectUri, resumeAfterRedirect, clearResume, takeDriveError } from '../gdrive';
+import { devicePinSet, checkDevicePin, setDevicePin, clearDevicePin, lockNow } from '../lock';
 import { TopBar, AppHeader, Seg, go, timeAgo } from './common';
 
 declare const __APP_VERSION__: string;
@@ -357,6 +358,49 @@ function DriveCard() {
   );
 }
 
+/** 이 기기 비밀번호: 업장 컴퓨터 등 기기마다 따로. 켜두면 앱을 열 때마다 물음 */
+function DeviceLock() {
+  const [on, setOn] = useState(devicePinSet());
+  const [mode, setMode] = useState<'' | 'set' | 'off'>('');
+  const [a, setA] = useState('');
+  const [b, setB] = useState('');
+  const [err, setErr] = useState('');
+  const reset = () => { setMode(''); setA(''); setB(''); setErr(''); };
+  const inp = (v: string, f: (s: string) => void, ph: string, auto = false) => (
+    <input class="input" type="password" placeholder={ph} value={v} autoFocus={auto} autoComplete="new-password"
+      onInput={(e) => { f((e.target as HTMLInputElement).value); setErr(''); }} />);
+  const save = async (e: Event) => {
+    e.preventDefault();
+    if (mode === 'set') {
+      if (on && !(await checkDevicePin(b))) return setErr('지금 비밀번호가 다릅니다');
+      if (a.length < 4) return setErr('4자 이상으로 정해주세요');
+      if (!on && a !== b) return setErr('두 번 입력한 비밀번호가 다릅니다');
+      await setDevicePin(a); setOn(true); reset(); toast('이 기기 비밀번호를 정했어요');
+    } else if (mode === 'off') {
+      if (!(await checkDevicePin(a))) return setErr('비밀번호가 다릅니다');
+      clearDevicePin(); setOn(false); reset(); toast('이 기기 잠금을 껐어요');
+    }
+  };
+  return (
+    <div class="card stack">
+      <div style="font-weight:600">이 기기 잠금</div>
+      <div class="small muted">{on ? '켜짐 · 이 기기는 앱을 열 때마다 비밀번호를 묻습니다.' : '이 기기에만 따로 비밀번호를 정합니다 (업장 컴퓨터 등). 다른 기기에는 영향 없어요.'}</div>
+      {mode === '' && (on
+        ? <div class="row wrap"><button class="btn primary" onClick={lockNow}>지금 잠그기</button><button class="btn" onClick={() => setMode('set')}>비밀번호 변경</button><button class="btn ghost" onClick={() => setMode('off')}>잠금 끄기</button></div>
+        : <button class="btn block" onClick={() => setMode('set')}>이 기기 비밀번호 정하기</button>)}
+      {mode !== '' && (
+        <form class="stack" onSubmit={save}>
+          {mode === 'set' && on && inp(b, setB, '지금 비밀번호', true)}
+          {mode === 'set' && inp(a, setA, on ? '새 비밀번호' : '새 비밀번호 (4자 이상)', !on)}
+          {mode === 'set' && !on && inp(b, setB, '한 번 더')}
+          {mode === 'off' && inp(a, setA, '지금 비밀번호', true)}
+          {err && <div class="small" style="color:var(--accent)">{err}</div>}
+          <div class="row"><button class="btn primary">{mode === 'off' ? '잠금 끄기' : '저장'}</button><button type="button" class="btn ghost" onClick={reset}>취소</button></div>
+        </form>)}
+    </div>
+  );
+}
+
 function ClickSetting() {
   const [on, setOn] = useState(clickOn());
   return (
@@ -403,6 +447,7 @@ function Settings() {
           options={[...Object.entries(PRESETS).map(([k, p]) => [k, p.label] as [OutputPreset, string]), ['CUSTOM', '커스텀']]} />
       </div>
       <ClickSetting />
+      <DeviceLock />
       <div class="card stack">
         <div style="font-weight:600">샘플 프로젝트</div>
         <button class="btn block" onClick={() => { const { led } = createSample(); go(`/led/${led.id}/in`); }}>샘플 프로젝트 추가</button>
