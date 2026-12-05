@@ -891,12 +891,11 @@ details.sec:not([open]) > summary { border-radius: 6px; }
  * - 폰·태블릿: 미리보기 화면만 맨 위에 붙음 (아래 설정만 스크롤)
  * ================================================================ */
 @media (min-width: 1024px) {
-  .screen.compact > .topbar { position: sticky; top: 0; z-index: 30; background: var(--ar-bg); margin: 0 -28px 8px; padding: 8px 28px; }
-  .ed-main { top: 78px; max-height: calc(100dvh - 90px); }
+  .ed-main { top: calc(var(--tb-h, 66px) + 12px); max-height: calc(100dvh - var(--tb-h, 66px) - 24px); }
 }
 @media (max-width: 1023.98px) {
   .ed-main, .ed-main > .preview-wrap { display: contents; }
-  .ed-main .preview { position: sticky; top: calc(var(--sat) + 4px); z-index: 25; box-shadow: 0 8px 18px rgba(0,0,0,.55) !important; }
+  .ed-main .preview { position: sticky; top: calc(var(--tb-h, 0px) + 4px); z-index: 25; box-shadow: 0 8px 18px rgba(0,0,0,.55) !important; }
 }
 
 /* 폰트 전부 Pretendard (2026-12-02) */
@@ -1135,4 +1134,14 @@ img.tint { filter: url(#zuno-tint); opacity: .9 !important; }
 @media (hover: hover) {
   .club-tile:not(.soon):hover .logo3d-wrap img.logo3d:not(.on) { opacity: 0; }
   .club-tile:not(.soon):hover .logo3d-wrap img.logo3d.on { opacity: 1; }
+}
+
+/* 하위 화면 상단바(TopBar)도 항상 고정: 스크롤해도 맨 위에 붙어 있음 */
+.screen > .topbar:first-child { position: sticky; top: 0; z-index: 30;
+  margin: calc(-1 * (var(--sat) + var(--top-gap) + 12px)) calc(-1 * (var(--sar) + 16px)) 10px calc(-1 * (var(--sal) + 16px));
+  padding: calc(var(--sat) + var(--top-gap) + 12px) calc(var(--sar) + 16px) 8px calc(var(--sal) + 16px);
+  background: linear-gradient(#1A1816, rgba(26,24,22,.94)); border-bottom: 1px solid rgba(217,217,217,.14);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+@media (min-width: 900px) {
+  .screen > .topbar:first-child { margin-left: -28px; margin-right: -28px; padding-left: 28px; padding-right: 28px; }
 }

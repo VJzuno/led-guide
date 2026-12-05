@@ -37,8 +37,16 @@ function StatusPill({ online }: { online: boolean }) {
 }
 
 export function TopBar({ title, sub, back, right }: { title: string; sub?: string; back?: string; right?: ComponentChildren }) {
+  // 상단바는 항상 고정(sticky). 그 아래에 붙는 미리보기가 쓰도록 높이를 --tb-h로 알려 줌
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const set = () => document.documentElement.style.setProperty('--tb-h', el.offsetHeight + 'px');
+    set(); const ro = new ResizeObserver(set); ro.observe(el);
+    return () => { ro.disconnect(); document.documentElement.style.removeProperty('--tb-h'); };
+  }, []);
   return (
-    <div class="topbar">
+    <div class="topbar" ref={ref}>
       {back && (
         <button class="btn icon ghost" aria-label="뒤로" onClick={() => (back === '<' ? history.back() : go(back))}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7" /></svg>
