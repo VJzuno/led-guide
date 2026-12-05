@@ -1145,3 +1145,24 @@ img.tint { filter: url(#zuno-tint); opacity: .9 !important; }
 @media (min-width: 900px) {
   .screen > .topbar:first-child { margin-left: -28px; margin-right: -28px; padding-left: 28px; padding-right: 28px; }
 }
+/* 표준 상단바의 뒤로 버튼 (도구 화면) */
+.ah-back { display: grid; place-items: center; width: 30px; height: 30px; margin-left: -6px; margin-right: -4px; color: var(--text); text-decoration: none; flex: none; border-radius: 8px; }
+.ah-back:active { background: rgba(255,255,255,.08); }
+
+/* 바깥 화면(홈·행사·ACE·더보기) 상단바: 스크롤·화면 길이와 상관없이 항상 같은 자리에 고정 */
+.screen.has-header { padding-top: var(--ah-h, calc(var(--sat) + var(--top-gap) + 57px)) !important; }
+.screen.has-header > .app-header { position: fixed; top: 0; left: var(--side-w); right: 0; margin: 0 !important; z-index: 60; }
+@media (min-width: 900px) {
+  .screen.has-header > .app-header { padding-left: max(28px, calc((100vw - var(--side-w) - 1480px) / 2 + 28px)) !important;
+    padding-right: max(28px, calc((100vw - var(--side-w) - 1480px) / 2 + 28px)) !important; }
+}
+.screen.has-header > .app-header + * { margin-top: 14px; }
+
+/* 행사 카드 = ACE 타일 크기. 로고는 색 그대로(틴트 없음) */
+.proj-tiles { margin-top: 0; }
+.club-art img.proj-tile-logo { width: auto; max-width: 70%; max-height: 62%; object-fit: contain; opacity: 1; }
+.proj-tile-word { font-family: var(--f-title); font-size: clamp(44px, 6vw, 80px); line-height: 1; color: var(--text-2, #BDBDBD); letter-spacing: .02em; }
+@media (max-width: 700px) {
+  .club-art img.proj-tile-logo { max-width: 82%; max-height: 70%; }
+  .proj-tile-word { font-size: clamp(26px, 8vw, 34px); }
+}

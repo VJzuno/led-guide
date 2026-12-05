@@ -28,20 +28,20 @@ export function Projects() {
         </a>
       )}
       {list.length === 0 && <div class="card empty">행사가 없습니다. <b>+</b>로 새 행사를 만드세요.</div>}
-      <div class="proj-grid">
+      {/* 행사 카드: ACE 타일과 같은 크기·구조 (그림 위/왼쪽 · 이름 아래/오른쪽) */}
+      <div class="club-grid proj-tiles">
         {list.map((p) => {
           const leds = ledsOf(p.id), bs = bordersOf(p.id);
           const last = Math.max(p.updatedAt, ...leds.map((l) => l.updatedAt), ...bs.map((b) => b.updatedAt));
           return (
-            <a key={p.id} class={'card proj-card' + (p.logo ? ' has-logo' : '')} href={`#/project/${p.id}`}>
-              <div class="proj-name">{p.name || '이름 없음'}</div>
-              {p.logo && <div class="proj-logo"><img src={p.logo} alt="" style={logoStyle(p.logoSize)} /></div>}
-              <div class="row wrap" style="gap:6px;margin-top:8px">
-                <span class="tag">공연 {showsOf(p).length}</span>
-                <span class="tag">LED {leds.length}</span>
-                <span class="tag">Border {bs.length}</span>
+            <a key={p.id} class="club-tile proj-tile" href={`#/project/${p.id}`}>
+              <div class="club-art">
+                {p.logo ? <img class="proj-tile-logo" src={p.logo} alt="" style={logoStyle(p.logoSize)} /> : <span class="proj-tile-word">{(p.name || '행사').slice(0, 2)}</span>}
               </div>
-              <div class="small muted num" style="margin-top:8px">{timeAgo(last)}</div>
+              <div class="club-txt">
+                <div class="club-title">{p.name || '이름 없음'}</div>
+                <div class="club-sub">공연 {showsOf(p).length} · LED {leds.length} · Border {bs.length} · {timeAgo(last)}</div>
+              </div>
             </a>
           );
         })}

@@ -13,10 +13,23 @@ import { onFirebaseHost, cloudStatus, cloudUser, cloudChecking } from '../cloud'
 export const go = (path: string) => { location.hash = '#' + path; };
 
 /** 메인 탭 화면 상단: ZUNO 로고 | 화면 이름 · 오른쪽 상태 알약 (레퍼런스: 진한 상단 띠) */
-export function AppHeader({ title, right }: { title: string; right?: ComponentChildren }) {
+export function AppHeader({ title, right, back }: { title: string; right?: ComponentChildren; back?: string }) {
   const s = useStore();
+  // 바깥 화면 상단바는 position: fixed → 본문이 밀려 내려가도록 높이를 --ah-h로 알려 줌
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const set = () => document.documentElement.style.setProperty('--ah-h', el.offsetHeight + 'px');
+    set(); const ro = new ResizeObserver(set); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
-    <header class="app-header">
+    <header class="app-header" ref={ref}>
+      {back && (
+        <a class="ah-back" href={'#' + back} aria-label="뒤로">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+        </a>
+      )}
       <img class="ah-logo" src={DEFAULT_LOGO_URL} alt="ZUNO" />
       <span class="ah-div" aria-hidden="true" />
       <h1 class="ah-title">{title}</h1>

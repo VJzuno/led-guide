@@ -25,13 +25,9 @@ export function ToolFrame({ src, title, back }: { src: string; title: string; ba
     return () => { removeEventListener('zuno-tools-updated', reload); clearInterval(t); window.removeEventListener('focus', onFocusOut); };
   }, [src]);
   return (
-    <div class={'tool-screen' + (back ? ' with-bar' : '')}>
-      {back ? (
-        <div class="tool-bar">
-          <a class="btn icon ghost" href={'#' + back} aria-label="뒤로">‹</a>
-          <span class="tool-title">{title}</span>
-        </div>
-      ) : <AppHeader title={title} />}
+    <div class="tool-screen">
+      {/* 도구 화면도 앱 표준 상단바(ZUNO | 제목 | 상태) + 뒤로 */}
+      <AppHeader title={title} back={back} />
       <iframe ref={ref} class="tool-frame" src={src} title={title} allow="fullscreen" allowFullScreen />
     </div>
   );
