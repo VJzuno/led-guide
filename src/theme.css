@@ -1171,3 +1171,8 @@ img.tint { filter: url(#zuno-tint); opacity: .9 !important; }
 .app-header .ah-right { height: 35px; }
 .app-header .ah-pill { height: 26px; }
 .app-header .ah-round { width: 30px; height: 30px; }
+
+/* 폰에서 흰 화면 깜빡임 방지: 도구 iframe 은 로드 끝난 뒤 보여줌 */
+.tool-frame { background: #1A1816; color-scheme: dark; opacity: 0; transition: opacity .12s; }
+.tool-frame.ready { opacity: 1; }
+.tool-screen { background: #1A1816; }
