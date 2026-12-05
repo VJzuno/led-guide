@@ -1,7 +1,8 @@
 import { AppHeader } from './common';
 import { toast } from '../store';
-import { DEFAULT_LOGO_URL } from '../render';
 import spvsLogo from '../assets/supervision-logo.png';
+import zuno3d from '../assets/zuno-3d.png';
+import zuno3dOn from '../assets/zuno-3d-on.png';
 import igIcon from '../assets/ig-icon.png';
 
 /** ACE 탭 (CLUB ACE): 클럽 공연용 도구. 순서 = AutoText · DJ LOGO · DJ 인스타 · 3D 로고 · SPVS 보고서
@@ -33,7 +34,7 @@ function DjIcon() {
 function Art({ art }: { art: Item['art'] }) {
   if (art === 'dj') return <DjIcon />;
   if (art === 'text') return <span class="zuno-text-logo">ZUNO TEXT</span>;
-  if (art === 'logo') return <img class="tint" src={DEFAULT_LOGO_URL} alt="" />;
+  if (art === 'logo') return <span class="logo3d-wrap"><img class="logo3d" src={zuno3d} alt="ZUNO 3D" /><img class="logo3d on" src={zuno3dOn} alt="" /></span>;
   if (art === 'ig') return <img class="ig-icon tint" src={igIcon} alt="Instagram" />;
   if (art === 'spvs') return <img class="spvs-logo tint" src={spvsLogo} alt="SUPERVISION" />;
   return <span class="club-word">Aa</span>;

@@ -1124,3 +1124,15 @@ img.tint { filter: url(#zuno-tint); opacity: .9 !important; }
 @media (max-width: 700px) { .zuno-text-logo { font-size: clamp(20px, 6.2vw, 26px); } }
 .club-tile:not(.soon):active .zuno-text-logo, .club-tile:not(.soon):focus-visible .zuno-text-logo { color: #0B0B0B; }
 @media (hover: hover) { .club-tile:not(.soon):hover .zuno-text-logo { color: #0B0B0B; } }
+/* 3D 로고 타일: ZUNO 메탈 렌더(민트) */
+.club-art .logo3d-wrap { display: grid; width: 50%; max-width: 280px; }
+.club-art .logo3d-wrap img.logo3d { grid-area: 1 / 1; width: 100%; max-width: none; opacity: 1; }
+.club-art .logo3d-wrap img.logo3d.on { opacity: 0; }
+@media (max-width: 700px) { .club-art .logo3d-wrap { width: 76%; max-width: 124px; } }
+/* 눌림·호버(민트 배경): 정면 = 타일 회색, 옆면 = 검정 */
+.club-tile:not(.soon):active .logo3d-wrap img.logo3d:not(.on), .club-tile:not(.soon):focus-visible .logo3d-wrap img.logo3d:not(.on) { opacity: 0; }
+.club-tile:not(.soon):active .logo3d-wrap img.logo3d.on, .club-tile:not(.soon):focus-visible .logo3d-wrap img.logo3d.on { opacity: 1; }
+@media (hover: hover) {
+  .club-tile:not(.soon):hover .logo3d-wrap img.logo3d:not(.on) { opacity: 0; }
+  .club-tile:not(.soon):hover .logo3d-wrap img.logo3d.on { opacity: 1; }
+}
