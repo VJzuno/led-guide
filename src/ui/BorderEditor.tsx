@@ -20,6 +20,7 @@ export function BorderEditor({ id }: { id: string }) {
   const [snap, setSnap] = useState(true);
   const [busy, setBusy] = useState('');
   const [guide, setGuide] = useState<{ url: string; op: number } | null>(null);
+  const guideFile = useRef<HTMLInputElement>(null);
   useEffect(() => { if (B) syncShowBorders(B.projectId); });
 
   if (!B || B.deletedAt) return <div class="screen"><TopBar title="Border 없음" back="/projects" /></div>;
@@ -108,12 +109,13 @@ export function BorderEditor({ id }: { id: string }) {
             } catch (e: any) { toast(e?.message || '가이드를 못 불러왔어요'); }
           }}>▦ LED 가이드: {l.name}</button>
         ))}
-        <label class="chip" style="position:relative">가이드 이미지
-          <input type="file" accept="image/*" style="position:absolute;inset:0;opacity:0" onChange={(e) => {
-            const f = (e.target as HTMLInputElement).files?.[0]; (e.target as HTMLInputElement).value = '';
-            if (f) { if (guide) URL.revokeObjectURL(guide.url); setGuide({ url: URL.createObjectURL(f), op: 0.5 }); }
-          }} />
-        </label>
+        {/* 가이드 이미지: 숨긴 파일 입력을 버튼으로 엶 (투명 input 덮기 방식은 일부 브라우저에서 안 눌림) */}
+        <button class="chip" onClick={() => guideFile.current?.click()}>가이드 이미지</button>
+        <input ref={guideFile} type="file" accept="image/*" hidden onChange={(e) => {
+          const el = e.target as HTMLInputElement, f = el.files?.[0];
+          if (f) { if (guide) URL.revokeObjectURL(guide.url); setGuide({ url: URL.createObjectURL(f), op: guide?.op ?? 0.5 }); }
+          el.value = '';
+        }} />
         {guide && <>
           <input type="range" class="map-alpha" min={0.1} max={1} step={0.05} value={guide.op} aria-label="가이드 불투명도" title="가이드 불투명도"
             onInput={(e) => setGuide({ ...guide, op: +(e.target as HTMLInputElement).value })} />
