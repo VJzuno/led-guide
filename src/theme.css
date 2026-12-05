@@ -1030,11 +1030,11 @@ body, button, input, select, textarea { font-family: var(--f-body); }
     height: calc(var(--tab-h) + var(--tabpad)) !important;
     padding: 6px calc(var(--sar) + 8px) var(--tabpad) calc(var(--sal) + 8px) !important; }
 }
-/* 선택된 탭: 아이콘 칸이 아니라 탭 박스 전체를 민트로 채움 */
-.tabbar a { border-radius: 8px; transition: background .15s, color .15s; }
-.tabbar a.on { background: var(--ar-mint, #7FFFD2) !important; color: #0B0B0B !important; }
-.tabbar a.on .tab-ic { background: transparent !important; box-shadow: none !important; border-color: transparent !important; color: #0B0B0B !important; }
-.tabbar a.on .tab-ic .dot { background: #0B0B0B; }
+/* 선택된 탭: 박스는 채우지 않고 아이콘 · 글씨만 민트 */
+.tabbar a { border-radius: 8px; transition: color .15s; }
+.tabbar a.on { background: transparent !important; color: var(--ar-mint, #7FFFD2) !important; }
+.tabbar a.on .tab-ic { background: transparent !important; box-shadow: none !important; border-color: transparent !important; color: var(--ar-mint, #7FFFD2) !important; }
+.tabbar a.on .tab-ic .dot { background: var(--ar-mint, #7FFFD2); }
 
 /* 폰 상단바: 원래보다 20px 짧게 (50px 줄였다가 30px 다시 늘림). 노치 없는 기기는 그대로 */
 @media (max-width: 1023px) {
@@ -1094,3 +1094,33 @@ img.tint { filter: url(#zuno-tint); opacity: .9 !important; }
 @media (hover: none) { .proj-logo-hero .proj-logo-size { opacity: 1; } }
 .proj-logo-size input { width: 120px; accent-color: var(--accent); }
 .proj-logo-size .btn { min-width: 52px; font-variant-numeric: tabular-nums; }
+/* ACE: DJ LOGO 타일 = 헤드폰 + 파형 아이콘 (민트) */
+.club-art .dj-icon { width: 32%; max-width: 170px; height: auto; color: var(--accent); opacity: .9; }
+@media (max-width: 700px) { .club-art .dj-icon { width: 56%; max-width: 86px; } }
+
+/* ACE 타일: 마우스 올리거나 누르면 박스가 민트로 꽉 참 (선택된 탭처럼) — 준비 중 타일은 제외 */
+.club-tile:not(.soon) { transition: background .15s, border-color .15s, color .15s, transform .15s; }
+.club-tile:not(.soon) .club-art { transition: background .15s; }
+.club-tile:not(.soon):active, .club-tile:not(.soon):focus-visible { background: var(--accent); border-color: var(--accent); color: #0B0B0B; }
+@media (hover: hover) { .club-tile:not(.soon):hover { background: var(--accent); border-color: var(--accent); color: #0B0B0B; } }
+.club-tile:not(.soon):active .club-art, .club-tile:not(.soon):focus-visible .club-art { background: transparent; }
+.club-tile:not(.soon):active .club-txt, .club-tile:not(.soon):focus-visible .club-txt { background: none; }
+.club-tile:not(.soon):active :is(.club-word, .dj-icon), .club-tile:not(.soon):focus-visible :is(.club-word, .dj-icon) { color: #0B0B0B; }
+.club-tile:not(.soon):active img.tint, .club-tile:not(.soon):focus-visible img.tint { filter: brightness(0); opacity: .85 !important; }
+.club-tile:not(.soon):active .club-sub, .club-tile:not(.soon):focus-visible .club-sub { color: rgba(11,11,11,.65); }
+@media (hover: hover) {
+  .club-tile:not(.soon):hover .club-art { background: transparent; }
+  .club-tile:not(.soon):hover .club-txt { background: none; }
+  .club-tile:not(.soon):hover :is(.club-word, .dj-icon) { color: #0B0B0B; }
+  .club-tile:not(.soon):hover img.tint { filter: brightness(0); opacity: .85 !important; }
+  .club-tile:not(.soon):hover .club-sub { color: rgba(11,11,11,.65); }
+}
+
+
+/* ACE: AutoText 타일 = "Zuno Text" 로고 (Impact, 아이폰처럼 Impact 없는 기기는 비슷한 Anton) */
+@font-face { font-family: 'Anton ZT'; src: url('./assets/anton-zunotext.woff2') format('woff2'); font-display: block; }
+.zuno-text-logo { font-family: Impact, 'Anton ZT', 'Haettenschweiler', sans-serif; font-weight: 400; font-size: clamp(34px, 5.4vw, 64px); line-height: 1;
+  color: var(--accent); letter-spacing: -.035em; white-space: nowrap; }
+@media (max-width: 700px) { .zuno-text-logo { font-size: clamp(20px, 6.2vw, 26px); } }
+.club-tile:not(.soon):active .zuno-text-logo, .club-tile:not(.soon):focus-visible .zuno-text-logo { color: #0B0B0B; }
+@media (hover: hover) { .club-tile:not(.soon):hover .zuno-text-logo { color: #0B0B0B; } }

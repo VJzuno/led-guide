@@ -15,11 +15,28 @@ const ITEMS: Item[] = [
   { href: '/club/report', title: 'SPVS 보고서', sub: '근무일지 · 보고서 PDF', art: 'spvs' },
 ];
 
+/** DJ LOGO 아이콘: DJ 컨트롤러 (양쪽 플래터 + 가운데 믹서 · 패드 · 페이더), 민트 라인 */
+const WAVE = [4.5, 6, 10.5, 21.5, 15, 30, 15, 21.5, 10.5, 6, 4.5];
+function DjIcon() {
+  return (
+    <svg class="dj-icon" viewBox="8 15 76 59" aria-label="DJ">
+      <path d="M15.5 50 V47 A30.5 30.5 0 0 1 76.5 47 V50 H71.5 V47 A25.5 25.5 0 0 0 20.5 47 V50 Z" fill="currentColor" />
+      <rect x="15.5" y="45.5" width="7.5" height="24.5" rx="3" fill="currentColor" />
+      <rect x="9.5" y="48.7" width="4.5" height="18.1" rx="2.2" fill="currentColor" />
+      <rect x="69" y="45.5" width="7.5" height="24.5" rx="3" fill="currentColor" />
+      <rect x="78" y="48.7" width="4.5" height="18.1" rx="2.2" fill="currentColor" />
+      {WAVE.map((h, i) => <rect key={i} x={25.7 + i * 3.82} y={57.8 - h / 2} width="2.2" height={h} rx="1.1" fill="currentColor" />)}
+    </svg>
+  );
+}
+
 function Art({ art }: { art: Item['art'] }) {
+  if (art === 'dj') return <DjIcon />;
+  if (art === 'text') return <span class="zuno-text-logo">ZUNO TEXT</span>;
   if (art === 'logo') return <img class="tint" src={DEFAULT_LOGO_URL} alt="" />;
   if (art === 'ig') return <img class="ig-icon tint" src={igIcon} alt="Instagram" />;
   if (art === 'spvs') return <img class="spvs-logo tint" src={spvsLogo} alt="SUPERVISION" />;
-  return <span class="club-word">{art === 'text' ? 'Aa' : 'DJ'}</span>;
+  return <span class="club-word">Aa</span>;
 }
 
 export function Club() {
@@ -29,7 +46,7 @@ export function Club() {
       <div class="club-grid">
         {ITEMS.map((it) => (
           <a key={it.title} class={'club-tile' + (it.href ? '' : ' soon')} href={it.href ? '#' + it.href : undefined}
-            onClick={it.href ? undefined : (e) => { e.preventDefault(); toast('DJ 인스타는 준비 중이에요'); }}>
+            onClick={it.href ? undefined : (e) => { e.preventDefault(); toast('준비 중이에요'); }}>
             <div class="club-art"><Art art={it.art} /></div>
             <div class="club-txt">
               <div class="club-title">{it.title}{!it.href && <span class="club-soon">준비 중</span>}</div>
