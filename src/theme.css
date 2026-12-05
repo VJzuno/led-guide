@@ -1166,3 +1166,8 @@ img.tint { filter: url(#zuno-tint); opacity: .9 !important; }
   .club-art img.proj-tile-logo { max-width: 82%; max-height: 70%; }
   .proj-tile-word { font-size: clamp(26px, 8vw, 34px); }
 }
+/* 상단바 높이 고정: 제목이 한글(행사·홈)이든 영문(ACE)이든, + 버튼이 있든 없든 같은 높이 */
+.app-header .ah-title { height: 35px; line-height: 35px; }
+.app-header .ah-right { height: 35px; }
+.app-header .ah-pill { height: 26px; }
+.app-header .ah-round { width: 30px; height: 30px; }
