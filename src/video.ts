@@ -3,6 +3,7 @@
  * WebCodecs 가 없는 브라우저는 MediaRecorder(실시간) 로 폴백. */
 import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
 import { drawFrame, buildTimeline, motionOf, MOTION, type Layers } from './render';
+import { encodeProRes } from './prores';
 
 export type VideoVariant = 'LOOP' | 'BUILD';
 
@@ -146,4 +147,13 @@ export async function encodeFrames(w: number, h: number, fps: number, frames: nu
   muxer.finalize();
   onProgress(1);
   return new Blob([target.buffer], { type: 'video/mp4' });
+}
+
+/** 가이드 영상(LOOP / BUILD) → ProRes 422 HQ MOV (원본 해상도) */
+export function encodeVideoProRes(L: Layers, v: VideoVariant, onProgress: (p: number) => void): Promise<Blob> {
+  const fps = MOTION.fps, frames = Math.round(videoDuration(L, v) * fps), mode = v === 'LOOP' ? 'loop' : 'build';
+  return encodeProRes(L.W, L.H, fps, frames, (ctx, i) => {
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    drawFrame(ctx, L, i / fps, mode);
+  }, onProgress);
 }

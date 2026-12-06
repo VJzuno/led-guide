@@ -76,7 +76,7 @@ export function FrameTestExport({ led, kind }: { led: Led; kind: GuideKind }) {
         <Seg<SunLayout> value={p.mode} onChange={(v) => set({ mode: v })} options={[['canvas', '캔버스 전체'], ['faces', '면마다']]} />
       </div>
       <button class="btn primary big block" disabled={busy} onClick={run}>
-        {busy ? `인코딩 ${Math.round(prog * 100)}%` : `MP4 추출 · ${lay.W}×${lay.H}`}
+        {busy ? `인코딩 ${Math.round(prog * 100)}%` : `ProRes 추출 · ${lay.W}×${lay.H}`}
       </button>
       {busy && <div class="meter"><i style={{ width: prog * 100 + '%' }} /></div>}
       <div class="small muted">1초 = {Math.round(p.fps)}칸, 매초 첫 프레임은 노란색. 소스와 LED를 같이 찍어 번호 차이 = 딜레이 프레임. 면마다: 면별로 따로 돌아서 처리기·면 사이 딜레이 비교용.</div>

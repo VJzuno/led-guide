@@ -58,7 +58,7 @@ export function Recent() {
 
 function Item({ e, S }: { e: ExportMeta; S: ReturnType<typeof useSelection> }) {
   const [thumb, setThumb] = useState<string>('');
-  const video = e.format === 'mp4' || e.format === 'webm';
+  const video = e.format === 'mp4' || e.format === 'webm' || e.format === 'mov';
   useEffect(() => {
     let url = '';
     if (video) return;

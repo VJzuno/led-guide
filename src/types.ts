@@ -167,7 +167,7 @@ export interface ExportMeta {
   w: number;
   h: number;
   createdAt: number;
-  format?: 'png' | 'mp4' | 'webm';
+  format?: 'png' | 'mp4' | 'webm' | 'mov';
   variant?: 'LOOP' | 'BUILD';
 }
 export interface ExportRecord extends ExportMeta {

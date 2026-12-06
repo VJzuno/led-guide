@@ -3,8 +3,8 @@
 import type { Led, GuideKind } from './types';
 import { safeName } from './layout';
 import { layoutFor, deliver } from './export';
-import { encodeCandidates, encodeFrames } from './video';
-import { toast, getProject, showsOf, showKey } from './store';
+import { encodeProRes } from './prores';
+import { getProject, showsOf, showKey } from './store';
 
 type DrawFn = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, frame: number, fps: number, o?: { border?: boolean; label?: string }) => void;
 let mod: Promise<{ drawFrameSun: DrawFn }> | null = null;
@@ -18,23 +18,14 @@ export async function exportFrameSun(l: Led, kind: GuideKind, fps: number, secon
   await document.fonts?.load('800 100px Pretendard').catch(() => undefined);
   const lay = layoutFor(l, kind);
   const frames = Math.round(seconds * fps);
-  let blob: Blob | null = null, used = { w: lay.W, h: lay.H, scale: 1 }, lastErr: unknown = null;
-  for (const c of await encodeCandidates(lay.W, lay.H, fps)) {
-    if (c.scale < 1) toast(`${lay.W}×${lay.H}은 이 기기에서 영상으로 못 만들어서 ${c.w}×${c.h}로 줄여 만드는 중…`);
-    const sx = c.w / lay.W, sy = c.h / lay.H;
-    try {
-      blob = await encodeFrames(c.w, c.h, fps, frames, (ctx, i) => {
-        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.w, c.h);
-        if (mode === 'canvas') drawFrameSun(ctx, 0, 0, c.w, c.h, i, fps);
-        else for (const f of lay.faces) drawFrameSun(ctx, f.x * sx, f.y * sy, f.w * sx, f.h * sy, i, fps, { label: f.face.name });
-      }, onProgress);
-      used = c;
-      break;
-    } catch (e) { lastErr = e; console.warn('FrameSun 인코딩 실패, 더 작은 크기로', c, e); }
-  }
-  if (!blob) throw lastErr instanceof Error ? lastErr : new Error('영상 만들기 실패');
-  if (used.scale < 1) toast(`${used.w}×${used.h}로 줄여서 저장했어요 (원본 ${lay.W}×${lay.H})`);
-  const name = `${safeName(showName(l))}_${String(fps).replace('.', '_')}fps.mp4`;
+  // ProRes: 해상도 제한 없음 → LED 캔버스 크기 그대로
+  const blob = await encodeProRes(lay.W, lay.H, fps, frames, (ctx, i) => {
+    const w = ctx.canvas.width, h = ctx.canvas.height;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+    if (mode === 'canvas') drawFrameSun(ctx, 0, 0, lay.W, lay.H, i, fps);
+    else for (const f of lay.faces) drawFrameSun(ctx, f.x, f.y, f.w, f.h, i, fps, { label: f.face.name });
+  }, onProgress);
+  const name = `${safeName(showName(l))}_${String(fps).replace('.', '_')}fps_ProRes.mov`;
   await deliver(blob, name);
 }
 

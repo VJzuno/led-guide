@@ -571,7 +571,7 @@ export function ExportButtons({ led, kind, onCopy, video = true }: { led: Led; k
         <button class="btn big grow" disabled={!!busy} onClick={() => run('BUILD')}>{label('BUILD', '영상 · 빌드업')}</button>
       </div>}
       {busy && busy !== 'PNG' && <div class="meter"><i style={{ width: prog * 100 + '%' }} /></div>}
-      {video && <div class="small muted">MP4 · {MOTION.fps}fps · 원본 해상도 · 루프 {motionOf(led).loop}초 · 빌드업 {buildDuration(led).toFixed(1)}초</div>}
+      {video && <div class="small muted">ProRes 422 HQ (MOV) · {MOTION.fps}fps · 원본 해상도 · 루프 {motionOf(led).loop}초 · 빌드업 {buildDuration(led).toFixed(1)}초</div>}
     </div>
   );
 }
