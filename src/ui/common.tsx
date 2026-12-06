@@ -549,12 +549,14 @@ export function LogoPicker({ led }: { led: Led }) {
 export function ExportButtons({ led, kind, onCopy, video = true }: { led: Led; kind: GuideKind; onCopy: () => void; video?: boolean }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [prog, setProg] = useState(0);
+  const [fmt, setFmtS] = useState<'prores' | 'mp4'>(() => { try { return localStorage.getItem('zuno.videoFmt') === 'mp4' ? 'mp4' : 'prores'; } catch { return 'prores'; } });
+  const setFmt = (v: 'prores' | 'mp4') => { setFmtS(v); try { localStorage.setItem('zuno.videoFmt', v); } catch { /* ignore */ } };
   const run = async (what: 'PNG' | VideoVariant) => {
     if (busy) return;
     setBusy(what); setProg(0);
     try {
       if (what === 'PNG') await exportPng(led, kind);
-      else await exportVideo(led, kind, what, setProg);
+      else await exportVideo(led, kind, what, setProg, fmt);
     } catch (e: any) { toast(e?.message || '실패'); console.error(e); }
     setBusy(null);
   };
@@ -566,12 +568,13 @@ export function ExportButtons({ led, kind, onCopy, video = true }: { led: Led; k
         <button class="btn primary big grow" disabled={!!busy} onClick={() => run('PNG')}>{label('PNG', 'PNG 추출')}</button>
         <button class="btn big grow" onClick={onCopy}>좌표 복사</button>
       </div>
+      {video && <Seg<'prores' | 'mp4'> value={fmt} onChange={setFmt} options={[['prores', 'ProRes (MOV)'], ['mp4', 'MP4']]} />}
       {video && <div class="row">
         <button class="btn big grow" disabled={!!busy} onClick={() => run('LOOP')}>{label('LOOP', '영상 · 루프')}</button>
         <button class="btn big grow" disabled={!!busy} onClick={() => run('BUILD')}>{label('BUILD', '영상 · 빌드업')}</button>
       </div>}
       {busy && busy !== 'PNG' && <div class="meter"><i style={{ width: prog * 100 + '%' }} /></div>}
-      {video && <div class="small muted">ProRes 422 HQ (MOV) · {MOTION.fps}fps · 원본 해상도 · 루프 {motionOf(led).loop}초 · 빌드업 {buildDuration(led).toFixed(1)}초</div>}
+      {video && <div class="small muted">{fmt === 'mp4' ? 'MP4 (H.264, 큰 화면은 줄여짐)' : 'ProRes 422 HQ (MOV) · 원본 해상도'} · {MOTION.fps}fps · 루프 {motionOf(led).loop}초 · 빌드업 {buildDuration(led).toFixed(1)}초</div>}
     </div>
   );
 }

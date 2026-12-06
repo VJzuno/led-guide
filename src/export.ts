@@ -1,7 +1,9 @@
 import type { Led, GuideKind, ExportRecord } from './types';
 import { inputLayout, outputLayout, fileName, MAX_CANVAS_PX, type Layout } from './layout';
 import { drawGuide, buildLayers, loadLogo, type RenderStyle, type Layers } from './render';
-import { encodeVideoProRes, type VideoVariant } from './video';
+import { encodeVideoProRes, encodeVideo, encodeCandidates, type VideoVariant } from './video';
+
+export type VideoFormat = 'prores' | 'mp4';
 import { addExport } from './db';
 import { makeZip } from './zip';
 import { state, uid, refreshExports, updateLed, toast, set } from './store';
@@ -104,17 +106,35 @@ export async function deliverMany(files: { name: string; blob: Blob }[]) {
   await deliver(zip, `ZUNO_${files.length}files_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.zip`);
 }
 
-/** 영상 추출: LOOP(링이 계속 퍼짐) / BUILD(하나씩 생기는 버전) → ProRes 422 HQ MOV, 원본 해상도 */
-export async function exportVideo(l: Led, kind: GuideKind, variant: VideoVariant, onProgress: (p: number) => void) {
+/** 영상 추출: LOOP(링이 계속 퍼짐) / BUILD(하나씩 생기는 버전)
+ *  prores: ProRes 422 HQ MOV, 원본 해상도 / mp4: H.264, 인코더 한도를 넘으면 비율 유지해서 줄임 */
+export async function exportVideo(l: Led, kind: GuideKind, variant: VideoVariant, onProgress: (p: number) => void, format: VideoFormat = 'prores') {
   const lay = layoutFor(l, kind);
   await ensureFontsFor(l);
   const st = await renderStyle(l);
-  const L = buildLayers(l, lay, optionsFor(l, kind), st, 1);
-  onProgress(0);
-  const blob = await encodeVideoProRes(L, variant, onProgress);
-  const name = fileName(l, kind, L.W, L.H).replace(/\.png$/, `_${variant}_ProRes.mov`);
+  let blob: Blob | null = null, L: Layers | null = null;
+  if (format === 'prores') {
+    L = buildLayers(l, lay, optionsFor(l, kind), st, 1);
+    onProgress(0);
+    blob = await encodeVideoProRes(L, variant, onProgress);
+  } else {
+    let lastErr: unknown = null;
+    for (const c of await encodeCandidates(lay.W, lay.H)) {
+      if (c.scale < 1) toast(`원본 ${lay.W}×${lay.H}은 MP4로 못 만들어서 ${c.w}×${c.h}로 줄여 만드는 중… (원본 크기는 ProRes로)`);
+      try {
+        L = buildLayers(l, lay, optionsFor(l, kind), st, c.scale);
+        onProgress(0);
+        blob = await encodeVideo(L, variant, onProgress);
+        break;
+      } catch (e) { lastErr = e; console.warn('영상 인코딩 실패, 더 작은 크기로 다시 시도', c, e); }
+    }
+    if (!blob || !L) throw lastErr instanceof Error ? lastErr : new Error('영상 만들기 실패');
+    if (L.scale < 1) toast(`${L.W}×${L.H}로 줄여서 저장했습니다 (원본 ${lay.W}×${lay.H})`);
+  }
+  const ext = format === 'prores' ? 'mov' : blob.type.includes('mp4') ? 'mp4' : 'webm';
+  const name = fileName(l, kind, L.W, L.H).replace(/\.png$/, format === 'prores' ? `_${variant}_ProRes.mov` : `_${variant}.${ext}`);
   // 최근 기록에 남기기 (300MB 넘는 영상이나 저장 공간이 모자라면 기록만 건너뜀)
-  if (blob.size < 300 * 1048576) { try { await record(l, kind, blob, name, L.W, L.H, 'mov', variant); } catch (e) { console.warn('영상 기록 생략', e); } }
+  if (blob.size < 300 * 1048576) { try { await record(l, kind, blob, name, L.W, L.H, ext as 'mov' | 'mp4' | 'webm', variant); } catch (e) { console.warn('영상 기록 생략', e); } }
   await deliver(blob, name);
 }
 

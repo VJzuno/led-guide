@@ -5,10 +5,11 @@ import { exportFrameSun, SUN_FPS, type SunLayout } from '../framesun';
 import { toast } from '../store';
 import { Seg } from './common';
 
-const KEY = 'zuno.frameSun';
-type Pref = { fps: number; sec: number; mode: SunLayout };
+const KEY = 'zuno.frameSun2';
+type Pref = { fps: number; sec: number; mode: SunLayout; fmt: 'prores' | 'mp4' };
 const loadPref = (): Pref => {
-  try { return { fps: 60, sec: 30, mode: 'canvas', ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { fps: 60, sec: 30, mode: 'canvas' }; }
+  const d: Pref = { fps: 60, sec: 4, mode: 'canvas', fmt: 'prores' };
+  try { return { ...d, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return d; }
 };
 
 /** LED 가이드 화면: 이 LED 캔버스 크기 그대로 FrameSun(프레임 딜레이 테스트) 영상 추출 */
@@ -51,7 +52,7 @@ export function FrameTestExport({ led, kind }: { led: Led; kind: GuideKind }) {
   const run = async () => {
     if (busy) return;
     setBusy(true); setProg(0);
-    try { await exportFrameSun(led, kind, p.fps, p.sec, p.mode, setProg); }
+    try { await exportFrameSun(led, kind, p.fps, p.sec, p.mode, setProg, p.fmt); }
     catch (e: any) { toast(e?.message || '실패'); console.error(e); }
     setBusy(false);
   };
@@ -70,13 +71,16 @@ export function FrameTestExport({ led, kind }: { led: Led; kind: GuideKind }) {
         <Seg<string> value={String(p.fps)} onChange={(v) => set({ fps: +v })} options={SUN_FPS.map((f) => [String(f), String(f)] as [string, string])} />
       </div>
       <div class="ft-row"><span class="lbl">길이</span>
-        <Seg<string> value={String(p.sec)} onChange={(v) => set({ sec: +v })} options={[['10', '10초'], ['30', '30초'], ['60', '60초']]} />
+        <Seg<string> value={String(p.sec)} onChange={(v) => set({ sec: +v })} options={[['4', '4초 루프'], ['10', '10초'], ['30', '30초']]} />
       </div>
       <div class="ft-row"><span class="lbl">배치</span>
         <Seg<SunLayout> value={p.mode} onChange={(v) => set({ mode: v })} options={[['canvas', '캔버스 전체'], ['faces', '면마다']]} />
       </div>
+      <div class="ft-row"><span class="lbl">형식</span>
+        <Seg<'prores' | 'mp4'> value={p.fmt} onChange={(v) => set({ fmt: v })} options={[['prores', 'ProRes (MOV)'], ['mp4', 'MP4']]} />
+      </div>
       <button class="btn primary big block" disabled={busy} onClick={run}>
-        {busy ? `인코딩 ${Math.round(prog * 100)}%` : `ProRes 추출 · ${lay.W}×${lay.H}`}
+        {busy ? `인코딩 ${Math.round(prog * 100)}%` : `${p.fmt === 'mp4' ? 'MP4' : 'ProRes'} 추출 · ${lay.W}×${lay.H}`}
       </button>
       {busy && <div class="meter"><i style={{ width: prog * 100 + '%' }} /></div>}
       <div class="small muted">1초 = {Math.round(p.fps)}칸, 매초 첫 프레임은 노란색. 소스와 LED를 같이 찍어 번호 차이 = 딜레이 프레임. 면마다: 면별로 따로 돌아서 처리기·면 사이 딜레이 비교용.</div>
