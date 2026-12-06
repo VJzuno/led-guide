@@ -36,7 +36,7 @@ export function Projects() {
           return (
             <a key={p.id} class="club-tile proj-tile" href={`#/project/${p.id}`}>
               <div class="club-art">
-                {p.logo ? <img class="proj-tile-logo" src={p.logo} alt="" style={logoStyle(p.logoSize)} /> : <span class="proj-tile-word">{(p.name || '행사').slice(0, 2)}</span>}
+                {p.logo ? <img class="proj-tile-logo" src={p.logo} alt="" style={logoStyle(p.logoSize)} /> : <span class="proj-tile-grid" aria-hidden="true" />}
               </div>
               <div class="club-txt">
                 <div class="club-title">{p.name || '이름 없음'}</div>

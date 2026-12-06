@@ -38,12 +38,7 @@ export function Menu({ sub }: { sub?: string }) {
           </a>
         ))}
       </div>
-      <div class="card" style="text-align:center">
-        <div class="small muted">WHO'S MADE</div>
-        <div style="font-family:var(--f-title);font-size:28px;letter-spacing:.04em;margin-top:4px">ZUNO</div>
-        <div class="small" style="color:var(--accent);letter-spacing:.2em">VJ · SUPERVISION</div>
-      </div>
-      <div class="small muted num" style="text-align:center;margin-top:16px">v{VERSION} · schema {SCHEMA_VERSION}</div>
+      <div class="small muted num" style="text-align:center;margin-top:16px">ZUNO · VJ, SUPERVISION · v{VERSION} · schema {SCHEMA_VERSION}</div>
     </div>
   );
 }
@@ -58,9 +53,8 @@ function About() {
         <p class="muted" style="margin:0">모든 데이터는 이 기기 안(IndexedDB)에만 저장되며, 오프라인에서도 입력·수정·PNG 추출이 모두 됩니다. 기기를 바꾸거나 앱을 지우기 전에는 백업 · 복원에서 JSON으로 백업하세요.</p>
       </div>
       <div class="card">
-        <div class="small muted">WHO'S MADE</div>
-        <div style="font-family:var(--f-title);font-size:24px">ZUNO</div>
-        <div class="small" style="color:var(--accent)">VJ · SUPERVISION</div>
+        <div style="font-weight:600">만든 사람</div>
+        <div class="small muted">ZUNO · VJ, SUPERVISION</div>
         <div class="small muted num" style="margin-top:8px">v{VERSION}</div>
       </div>
     </div>
