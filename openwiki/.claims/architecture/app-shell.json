@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:bc0d62a37ec4243848370aa070d4810df2c4e4a241f7d07165ea3a6fddc487a3",
+  "claims": [
+    {
+      "id": "claim_c1140d397c1c434aade0727e57b65ec7",
+      "statement": "boot()는 IndexedDB에서 전체 데이터를 불러와 state에 넣고, 새 저장소에 프로젝트가 없으면 샘플 프로젝트를 만든다.",
+      "evidence": [
+        {
+          "resource": "repo://src/main.tsx#L191-L198",
+          "version": "repo-lines-v1:sha256:96ba0d45cead0b7bf17948d938bf96e22ae8b4c6b85b29c26a0cad206c0deee4:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2Q3ZDk3M2UzNTM2NzYzZTdlN2RlMzZhNDNkZmMxZjJiODEzNGM3YmJlZmU5OWU0OTZhNTkxMGJiYTczMDg5MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzYxOTA3M2JkMzRkMGU0NGE4NTg4M2Q3ZTY2NGUzZjBiNmNjMzZhODRiMzE0MzhiYTBjZDIwOTU0ZWE3NTRkMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDk0ZmMwYzE3M2QxZWMzZmM1MDFkN2RmYTkyODU1MDFjNTI3Y2ZiNDcxMjU4M2RhM2NjMzYxODA1NjZiNGJlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTA3MjY3OTNhZmQ2NGZiYjllZTliOGI1YjAyNjg4NTgzMmY2N2RjMGJkYmYzMTBkNWJlMmRiNmQ4M2QwNDdlZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_06736a0ab24040afba54813bbba8efb6",
+      "statement": "Firebase 호스트(web.app/firebaseapp.com/localhost)에서는 Firestore 실시간 동기화(startCloud)를, 그 밖의 호스트(예전 GitHub Pages)에서는 구글 드라이브 자동 동기화(startAutoSync)를 시작한다.",
+      "evidence": [
+        {
+          "resource": "repo://src/cloud.ts#L24-L24",
+          "version": "repo-lines-v1:sha256:95c08379095d8b928fbc74f0208f9e17b4f7f6b7ff1a732b058ab7ee2ebea82f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTVjMDgzNzkwOTVkOGI5MjhmYmM3NGYwMjA4ZjllMTdiNGY3ZjZiN2ZmMWE3MzJiMDU4YWI3ZWUyZWJlYTgyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTVjMDgzNzkwOTVkOGI5MjhmYmM3NGYwMjA4ZjllMTdiNGY3ZjZiN2ZmMWE3MzJiMDU4YWI3ZWUyZWJlYTgyZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDY4MGM0MTgyOGI4YzU2NGJmZGUwNzJhYWQwYjEyOWQ4YjFmMDA0MDA3NzAzYTI1YWNhMmY5ODMxZTI3ZGNmOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTk3YTE5NTAyYzg2Nzk4OWQ0NDQ2Y2ZhOTcwNTVhOGNlNmIzNjg2YzIyOGM1M2FjMDI5OGEwODJiZWIwYjhmMiJ9"
+        },
+        {
+          "resource": "repo://src/main.tsx#L215-L216",
+          "version": "repo-lines-v1:sha256:7be2cc9d89ecf3b6ea14f49912c5dc72dc5287425f94e6c9e7ed3243f7e80b93:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2IzZGI2MDA0NDEzNjk0NmI5MWVlMzQ2ODFjM2JmYTk1NTk1MDg3OWYyZDE5MDRlNjkzNDdlZTE5YjhhN2JkYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGRlN2VkZGU1ZmEwMDUyYjg4YTNkMGRkMTU2Yjg2ZjM4ZWYxNjdhMTQ4YzNiMTU3MTc0ZmQ5YWViMGU5ZjUwOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTJjOTMzZGQxYWY1ZTdmYjcxMzEwZDIxYjk5YjNiNjUzYWE5YmRjZTgzYTJjMDVkOWNiZWY5YTIzMWI0YTRjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTgwNjAzMTVjZTdhNGZkOGRmMjAzM2IxYzhkMmVlYzE5YTU0YzJhMjMwMTZmZWI5NGEwZjk4OGQxYjc1NWRiNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b6642741df0644349abc91c437095d31",
+      "statement": "화면 선택은 location.hash를 '/'로 나눈 조각에 대한 if 사슬로 이뤄지며, 외부 라우터 라이브러리를 쓰지 않는다.",
+      "evidence": [
+        {
+          "resource": "repo://src/main.tsx#L122-L141",
+          "version": "repo-lines-v1:sha256:825856fd3cd361fadce4cdcdd90961b3905428d6a3c29b08a972e768323add14:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4Y2IwZWM1OWYyOThjMzZiYjIxNTdiNTNmMTUxYmUxMmNhN2IxNTQ4ZTU5OGJjYWYwYTNkZjhiNjA3Zjc2OGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjNGZkM2FlOTg3MDk4NWMyMzJlOTc1ZGU2NGZjYmUxMjE3ZWRmYzE1YjFmNjgwZjk0Y2FiYWJiYWRkMTAxODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2NjQxZGU0NjljZWQ4MTlmNzI2MDY0YjkxYzI3OTI5ZDk1NzFlYzM1MTg2YmY4ODQyYWQ4ZTkyYzU3YjA2YmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0ODY4YTJiM2RkOTA3YTlkMmQ3MTQ2ZGEzMzAzY2JlNjY2MWYxZmNlMDY5NjQ0OGQwMjA4MjFiYzA4MjlkMjUifQ"
+        },
+        {
+          "resource": "repo://src/main.tsx#L55-L63",
+          "version": "repo-lines-v1:sha256:3aca2d6a9f52cc9f9c028a1f22549942d65ab6b9990cb4e98c9828eaffe71852:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTcxMWJmZDRjMWRlNmEzNDUwZWE2MjNmZGRiNzQwZTkyNDI3MzEyMDkxZTk5ZDg0MzczODE0N2JlYWExNjc4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmQ0MDIyZGMxMzIyNWFlZjc2OTE5ODZjMzYxNWQwMGI3YzM5ZTEyMWI5YmM5Y2M2OWVhODM1N2QwZjc0Yzg5YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmQ3MzBiZTRiOGUyNzQ5M2JmOTYyOGVkY2FiMmU3MDFlNDY5MmIwNTY5NWIwZjYxYjQwZWZkZWI1NWFjY2VhNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb07aea12abd4fae8872e0455212451a",
+      "statement": "*.firebaseapp.com 호스트로 열리면 서비스 워커를 해제하고 zuno-workspace.web.app로 보낸다(로그인 경로 /__/ 제외).",
+      "evidence": [
+        {
+          "resource": "repo://src/main.tsx#L35-L41",
+          "version": "repo-lines-v1:sha256:f371891bec70c652041378a8496ab99933ea1097d56850c07b9edc58936c63b4:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWI3OTcxMTZlZjdiZGQ0OGJkNGMxZTAxMzkxZGVmZGIzYWNiOGU3NmU3Mjk4YjY1MzEyZTlkOTUyMTVlOWJkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTA0NWRjODdmMzBkOGU1MWQ5ZTQzNmY5NDliYWQyMWU2YTNlZWNlMGU3NjhjNDdiZjFjNmMwYmYwZGRlZjkxOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGUyYmI5OWEyOGVjNGMxYzg0NjQ0NWI5OWM2ZmIxZjU2MmQzYzM1ODUzYWYxNGEzOGUyMjUzZDAyYzBiZDczZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9cdc9e6a6e5e4d56b7359cce585b16db",
+      "statement": "서비스 워커는 prompt 방식으로 등록되어 새 버전이 있으면 updateReady 토스트를 띄우고, 열려 있는 동안 온라인일 때 1시간마다 업데이트를 확인한다.",
+      "evidence": [
+        {
+          "resource": "repo://src/main.tsx#L42-L50",
+          "version": "repo-lines-v1:sha256:9623c3da122664bf91367a0ef3cb2cdee7849730b1fab260b9b1594a0aeeb530:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWU1NmE0ZjdmYTE4NWEyOWU0NzM0ZTc4OWQ0ZDk4MWI1OTQ3NDdiZGMyYTVlMzQzMGRmNDRkMzcyODdlNDYxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2EwMmZmNTgxZDBiMjc1NWExZTE0NDkxMGIzYzgxZmIzYmEzN2UyMmE2YWQwZTE5MDhlMGY2MDg3MGNmMzY1MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2Y2OTFlZjFjOGY0YTkxMWM1NmE3YzhlMmViZDhiMTFjNWM1NTYyMzJiNTEwMmVhMDliNzJhMzViYzhkZTljMiJ9"
+        },
+        {
+          "resource": "repo://vite.config.ts#L16-L17",
+          "version": "repo-lines-v1:sha256:b356061df193c351548881aff67fa62fbade172482512b80c75386441bb76e83:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmY2Y2MxMTk3ZjY2YmMyODc2YjM3ZDdmMzA1YmMyNWU2NWQ1OThiZDkzMWJmODhjZTg3YTE3ZmRjODE1ZGI3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDYzNjhmZmMyZTIxOGI3ZjBjNzQyMDVjNjZkOTllODYxYjM3MTZlNThlZGRhNDQwNDI5YzI1YjUwOGNiNDg5YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDc1ZjNjYTJhNDk2ZDk4NGY0MjBkOTVkOWRkZjI0ZjA2OGFkOTY2MWJlMzgyNmE5NGQzZDAyYzc5NTY2ZGJkNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWJmNDZlNjNmNmFlZjAzYzAxNjAwODY1NzliOGZhZWRlZDI1MWQxMTJkYjBhZTYyZjJmY2MzYmM0YzNjMmFjMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_572546b9a480444ab1750727c9938a23",
+      "statement": "Workbox는 앱 셸과 폰트를 프리캐시하되 ffmpeg 인코더는 제외하고, /tools/ 와 /__/ 경로는 index.html 네비게이션 폴백에서 뺀다.",
+      "evidence": [
+        {
+          "resource": "repo://vite.config.ts#L36-L44",
+          "version": "repo-lines-v1:sha256:ea59e2ecc4b951355815131b5d5fe26f9dda27dd80a24a80ea172944615acfe6:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY0YzRkMDM1MGNhN2FhZWU2YWZlNWRjYTgzZGU5ODcwYTA3NWRkNTlmZGNlMmNiY2VmNmJkODVmMGJhMDY5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDVmZjBjOTAxMWUwMTQwNjY4YjBiZWZiMTljM2Q4MGYwYTAzOTM4ZTFkNzExMjVhN2U0NzFhMTM5ZjVkMjgyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmExMDk2ZjI2MDA1ZTVhYjI0ZGM5MWNhOWY0ZDE1MTM2YmZkMzM3NmU4OWQ0Zjc1ZTQwZWFiYzJiNTM1OGUxNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjU3ZGUzOWZhZmY4NTEwMDFkOGIwMjUwMzUyZTMyMDI1YmM4MTZjMzcwN2UwMWVmNmUyMzM4MGZjNzZkOGY5MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_692be9afddea429b8d1b765eb3f1d672",
+      "statement": "Vite 빌드는 index.html 외에 AutoText 조작판·출력·사진 페이지를 별도 rollup 진입점으로 묶는다.",
+      "evidence": [
+        {
+          "resource": "repo://vite.config.ts#L62-L72",
+          "version": "repo-lines-v1:sha256:a8581b04981fe74e5bdc741218d833b8106ae5f8d603ca8b722b1080473d89c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYTFhM2YwOTZjYTJhZjM2ZTg0NWZlODZiOWY3YzFjMDQxMTI5MDUxNTg5ZjFmNTE2NGM5YTQ4MTkyNzZjN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxZWMwOThjYzIzYjY3MDJkYjI3ZDcwMGI3NGUyOWI1YWRjYzJiMGJmZDNjNmEwM2UxMTcxMGQzYmRlNzIwZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d12646c95ff94f71bb4e81117687b888",
+      "statement": "바깥 화면(홈·행사·ACE·더보기)에서는 fitLock이 내용이 하단바 위에 다 들어가면 html에 fit-lock 클래스를 붙여 스크롤을 막는다.",
+      "evidence": [
+        {
+          "resource": "repo://src/main.tsx#L115-L117",
+          "version": "repo-lines-v1:sha256:9c8411e73db546b143f5f5d9a7edfa10d336c09a8eb27df23419d2b9d6979710:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM0NmE2OGYwYjhjYzVkNDFkMWNhNTdlNmUxODcwZjYxNjZiOGFlZDZiOTEwYmE2ZDYyMWI5Y2VmYWFjNGVmNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY0NzEwNjI2YzVlMjg1NWM3NWQwYzcyZDg3YzY1OGY0YmYwMjdlNTUxN2I2MDNjYWQ3MzE1OTMxY2VkMzk0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjc4YjRjY2U0YTJlODk3NmFlNWQxNzg4NjNlZmViNTc5MzA0ZWY3MTBlZTRlYjU0ZTA1ZGU5M2FlMDA5YzE4YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzA1ODM5MjA2ODNkODI1NjdjNDEyZGUxMmY5NjAxYzk0YjMxMTUxZjg1MmFlNjA4ODQ1NDM4ZTg0MTRkYTM5ZSJ9"
+        },
+        {
+          "resource": "repo://src/main.tsx#L89-L107",
+          "version": "repo-lines-v1:sha256:31a3eddf87bd2b7a2f97bb9dab44871a6b0e71e178f547aee38b1c19bcfad88a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NjY5NTg2NTBkMzcyOTJhYzk2ZWY5ZmQxZWUxMmVjMDk4M2ZlOGY3Y2FmNmE0MTU4NzBkMjYxZjk1ZGRlMzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyN2Q0MTMxMzE1YTcxYzNkNzRlM2U5ZDE3N2FhZjgzNzQzZmU2MzIwNWRiMWRhYTEyY2ViMzBjNTJjZjYzMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3NDRhNzQ5Yzg3ZDc1NjNjZDVjMjgwYTA3N2JkMDM0OTFiMmYzOTZiMWI4Yjc1MWFhNDQ4ZDZlMzFkYTRlNGYifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T10:26:15.605Z"
+  }
+}

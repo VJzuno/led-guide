@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:1daee04af3d4b5ead06b6927aca0b036246844165174a4a32d02f8de0377540c",
+  "claims": [
+    {
+      "id": "claim_3799653b3f41449dba7815edfd5878bb",
+      "statement": "이미지 면 감지는 테두리 최빈색(또는 검정)과 앱 가이드의 갭 색 #0B0912를 배경으로 보는 마스크를 만든 뒤, 연결 성분 → XY 컷 → 맞붙은 면 나누기 순서로 사각형을 구하고 작은 조각을 버린다.",
+      "evidence": [
+        {
+          "resource": "repo://src/importmap.ts#L19-L54",
+          "version": "repo-lines-v1:sha256:858bf741a9a5e68090861cffabdae851506c244db2a8ad84b50700a7ecac6f8a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiZWYyYjk3NzU2NGUzMWEwYTJhMzNmNzJkMzQ5OGU0ZDc2NGY0MTc2Yjk3NGEyMjIyYWVjMTUwZDljNmE0NDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhMzI4NTdkMzkzMTllZDhhMDRmYzhhMjYxM2ExYWUzMzJlZDBjZGQyNjYzNmI0NWVjNWEwZmQ3YzU4NzQ3ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViNDNkMTgzNWZiMWUyODk2ZjE4MGE1OGVhOTVkOWM2MDVmODA3N2ZiM2M2NWYxMzZkZjk4YmYxZGIyMjNjMDQifQ"
+        },
+        {
+          "resource": "repo://src/importmap.ts#L206-L219",
+          "version": "repo-lines-v1:sha256:57b7c6c2a8a1308cae5486b0fdd63f0084d11e616d8c0289e90418d705b1b4a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NThmNDY3YzRkZDAyODhiZDRhMWQ2YWM3MGQzMThlNGRiMzFhY2I2N2IxMDY0ZmJjMzNlMzc2MDMwNmQyMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0NjJlOWM2ZDJmOGFlZTA3NjYyNDFmYzY4YjcxYmJkZTY2OTcwODkxYzkyMzhiNmZmNmE3Y2I5ZGNhY2FkMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxYjAwZGJlMDQ1ZTlmMDA5N2NjZTRjZmZiMjk4ZDg0ZmM1ZjE5YmEyZWM4NjYyYjliN2ZjNjA1NDY2YzIwZjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0bba125d05474d49880bd7119604c6c3",
+      "statement": "가로세로비가 12를 넘고 높이가 이미지의 10% 미만인 조각은 라벨로 보고 기본 선택에서 빠지며, 라벨 제외 감지 개수가 기존 면 개수와 같으면 기존 면 이름을 이어받는다.",
+      "evidence": [
+        {
+          "resource": "repo://src/importmap.ts#L221-L222",
+          "version": "repo-lines-v1:sha256:da2905fb3a83552590b51a77269f10083e7a64d0568c1234f05192004a12523c:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjYwNWVmM2M0MzI2YjBjNzlhZGNmYjFmMDg1MjcwMDNjNWM5YmM4OGE3NzAxMjg5MjUyZjVjYjJhMWFhMGMyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDI1YWY0NmQwMDUxZDhlZTJiNjcxMGZiOTE5NjU4MTg1NjEzYjYxYjE1MDQ3MDFmZTk1Y2VlOTdmM2FlOWY0MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWZlYzAzNzkxOWZhZWUxODViNGUxYjc4YmU3MmE5MTIzYzAzMTE5YWJhOWE3NzE4ZmQ4YmYwMDFkNGU1ZDNjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmMzMWQyOTgwN2E2MWQ1ZWE1MWMxNDJkMjFiNjFiMTg1ZGYwOTE3ZjUwN2E3MzUyYWQwZTBhOGQzOWI2MmM2ZCJ9"
+        },
+        {
+          "resource": "repo://src/ui/ImportMap.tsx#L45-L51",
+          "version": "repo-lines-v1:sha256:c8641e227f61a175da113fce18db2866492193e4f9209a8db5a7d0ce50d7fbfc:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzYwYmEyMWE3MDlhZjMwZTNlZjNlZWE0MWU4ZDYzZTFmM2RjNjFlMDM0ZGQzZTc5NDFhOGEyNWI1NGFjZDc2ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmM5YjIwYzY0YzMyYmY4ODAyODAxOTk3NDAwOTM3YjQzMTQ3MTczNTRkOGNlYTkzYmZmZDY2MjMwMTBlYTVhOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjNjOWJkMWU0NDA5OTgwZTU4MWU1MWU2Yzk2MjA3NTM1NTA5ZWFhMjNlZDRlODMyM2NkMTk0NmE3YTMwNDY3YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGViMjFkMTMwOTAxMDI2ZGI4ZTFhNzI0MjQzNmJlZDZlMTY0YmY1ZDc0MDcwODYwYzk3ZWQxNzZkYjI2MDYwMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a9b6e73058bb47e4b1d7920efb00d2b8",
+      "statement": "큰 인풋맵 이미지는 MAX_CANVAS_PX의 절반 이하로 축소해 분석하고 좌표와 캐비닛 추정값을 원본 배율로 되돌리며, 검수용 썸네일은 긴 변 1600px JPEG로 만든다.",
+      "evidence": [
+        {
+          "resource": "repo://src/ui/ImportMap.tsx#L32-L61",
+          "version": "repo-lines-v1:sha256:fb4e41c05353b33bcaf04b9b3f3cc014c4d04001e8e7cdd9c582702d33b604ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhMWIyNTU4ZWI1YmU5Y2FiZDNhNzM0N2Q5Njk0YjY3ZTZiYjMyNDAzNzlhNGNmZWNjODg0MTY4ODVkNzQyNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NWZkMjlkM2RkYjI1M2UzYTM4OWRhYzFmZjQ5MDY1MzY1NWIyOTEzNDA0ODVhZDA1ZjdiZWQwMzUwMTM1NjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5NDZiMzYxNzllNWZkODFhNGZiODBjMjQ1ZmViYmRiMWY4ZmZmM2E1YWM2ZTE5NmEzYTQ3ZmNmMjkxMDM5MTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2MzVlNmFlNmVjZTE2OTBkNjViMTc5YWM2NWU0ZmNmNjg1YzdmNzA3ZWZiMTFhOGNmYWJmZjg0Njc5MWZjYjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cadfbe57bf5b4cefbc8009385e58109d",
+      "statement": "캐비닛 px 추정은 후보 간격 배수 위치 경계 에너지의 하위 25%를 평균으로 나눈 점수를 쓰며, 최고 점수가 3 미만이면 포기하고 최고의 80% 이상인 가장 작은 간격을 고르며 가능하면 정사각형으로 맞춘다.",
+      "evidence": [
+        {
+          "resource": "repo://src/importmap.ts#L231-L282",
+          "version": "repo-lines-v1:sha256:b10a8f28461f3878a5a2873ad7459a55165f707f495871f23e3cf6da79a2cc9a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZGRiYTFiYmNmYjRhMTNiOGZhMjYwMzRmMGJhNWRlNjUyMWQ5YzViOGU1NmY0NDdmM2U4YjRmOTYyNDA5MmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5ZDkzM2FjYzg2YjNlY2NlZmZiYWFhMmI3MDI5N2IyMDgxMjQyNmM3N2I1NzFiMTgwNjg4MWYwZGRkNzkzMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxMDA3YTc2ODU4MTE2MjRiOTdiNzRmYTc0ZjhjYTE1NTEyYjdjOTQwYWFkNzUwZTk5YzdjMzE3NTVhNWNhMDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5061fd3a1e344c208888e65888b7b01d",
+      "statement": "Resolume XML은 정규식으로 파싱하며, ScreenSetup이 없으면 거부하고, 각 Screen의 Slice InputRect 꼭짓점 bbox를 면으로, CurrentCompositionTextureSize를 캔버스 크기로 읽는다.",
+      "evidence": [
+        {
+          "resource": "repo://src/importmap.ts#L298-L335",
+          "version": "repo-lines-v1:sha256:f95c7391d92a1b6f7a8c5fa9721138ad206c037ceefeb1242bb4a6908d060e5d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMzM3ZmVkMGVlYmVkMTE2MzFiN2ZjNmJiOWFmNDY3YzY5ZTlkOWY4YWQ2MDdhZTk3OTg0ODNlMGRhZDJiNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MTdlZDQ1NmQ2MjJhZWQ3YmU5NTMwNGY1NjhlYmZhZjM0MTQ4MjJkNTM0N2YwYjFjYTgyNDdhYWI0OTQ5MDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliZDE1YjgzNjA2ZWU1NGMxYzE1N2EyZjU4YTZkNmFlYmU1OTQxZGM4ZDcyZWUyMDdhZGZkYTA1NjE0NGQxNDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0MzM4M2U3MWVhNGUzYmE1MWM2ODI2MmI5OTIyZmU2MTEzNDhkODE5M2I3MGM2ZDAzZjhmNzJlMzNkNjA3ZTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f9c0b939f38d4f1c8e3374ac8d18f232",
+      "statement": "기본 선택 Screen은 켜진 Screen 중 겔치지 않는 켜진 슬라이스 면적 합이 가장 큰 것이며, 컴포지션 95% 이상을 덮는 FULL 슬라이스는 제외된다.",
+      "evidence": [
+        {
+          "resource": "repo://src/importmap.ts#L337-L354",
+          "version": "repo-lines-v1:sha256:6f6a2d88b7982672eac5c20fa3eba815aee63c1cf143e56c0c6f9cf00509b442:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmY2M3N2U0YTBmMGNlMDRjN2RiZGMyMThmNTJlYjE1OGJkMTU1MmIyYmUwNzZiZjIyODEyN2EwMjRmZDE1MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZmIwOGRlZmE1MmUxOGZiZTVhMmJhZjU4OGZkYjAzYTIwOWI5ZDk1YjQ3NTczZDhjMWFkNTQyZWI2MTZmYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxMmNiMTYyZmVjNTNiNjlmMjEwNDc5MzU2ZTI3OTNkMTQ5ZmU3YWU3ZWFmNTQxNWQyYWQ5Yzc5YzU5MzExNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2M2M5M2IwMmZjZTAxNThhNDMxMjkzZmY0ZTViZGRjNzA2YTIwMmM2NTZjYzcxZGE1N2MxZWMzYjk5MGRmMWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f7bd2f7873c426fa3eee842dc1ac2cc",
+      "statement": "applyImport는 모든 면이 y=0에서 x=0부터 시작하고 사이 간격이 0 또는 하나의 값이면 자동 배치(gapBefore/gapPx)로, 아니면 input.manual 수동 위치로 넣고, output.manual은 항상 지운다.",
+      "evidence": [
+        {
+          "resource": "repo://src/importmap.ts#L377-L402",
+          "version": "repo-lines-v1:sha256:3f8fcd256961eaf20eb8625ddf5366ba15c7bd7219128f563eb07036d44902ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3NmRmYWEyOTA3MWEyMTZjNDU5NjU2MjE4NWQ3ZDA2NDE1MjQwMGEyZGIwZjY4NGE4MjU2ZDlhN2FkNDVmYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlOTBiMmMxOGI5Y2M3YzJiMTI3YjU2Mjg5ZDNlZjc2YWMzMjU1NTVhYTljODhiNzllMDVmZWZhODY3ZGZjZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdjZWQ3NjlhMzVlN2E2YTU3N2Y5N2VlMTE2MjJlYTljN2UzYTdjMTRkZGQzZjEyYmE2OGEwMTA2ODJmM2UxNDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_66a3fc9d085848f5947ac990ffb3e18b",
+      "statement": "snap 옵션은 면 크기를 캐비닛 배수로 맞추되 차이가 캐비닛의 6%(최소 1px) 이내일 때만 적용하고, 인풋 캔버스는 파일 크기가 면 bbox와 같으면 auto, 다르면 custom이 된다.",
+      "evidence": [
+        {
+          "resource": "repo://src/importmap.ts#L371-L375",
+          "version": "repo-lines-v1:sha256:1431e0c0b1fd798f52ef80dcbccc5abd85977f068862b8893018c8d0a76c1553:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDgwMGJiODU3ODgxYTcxMGFhNjU5MzNkNjVlYTAwNzBmM2U1NTI1OGIyNTQ4NGMyZmU4NDk5ZjlkMGNhNmE4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWExZDFhNjMzOTAyMjljNzk4MzQ3ZTgzYTA0MDU0NDFjOTQwMDAzNTI4NGFkMTY4YzFiZjZjZGYxZDcwYTM3MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2U1ODU1ODI5NzM0ODJmNGYwNTIxZmZhY2IwMzIyNzk1Njk3NTk0ZTRlMTRjMGEyMjFmZTQwZWM1ODZiMzYzNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2JhMmZmNGY3ZDdmNmE1OTI2Y2FhZDA4NDhjZTEyOGMwZDkzMGNhMzkxODYwZjIwYzdkNzZmMzkxOGQ5NDI0OSJ9"
+        },
+        {
+          "resource": "repo://src/importmap.ts#L403-L408",
+          "version": "repo-lines-v1:sha256:f75cc32017cf69cda0af6a11fb8360689b9d4f37e2e522acf162fcf3e26c86af:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDY4ZjkxMWZkZGY3MjgzYWJkOGE4MTA3NzdjMDc4NDY2NjY4ZjVjMDljMzNmZDQ2ZjkwYTUyYjI2NDcxN2JmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmY1NDExMzE5M2UxZjIwODE3MWM3ODU5MDk5OTg5NmZmMjFmNWMyY2M3ZmE5NGJjY2YyMmEwODk0NmVjY2QyNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDMzNTNlMWZkYTRjOGY0MjM4MGM2ZWY2N2Q2NDcwYmY2ZDM5YTZhMDQ5NjM1ZWFmY2U4MGNkNDI0ODY2NWM1MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T10:26:15.605Z"
+  }
+}

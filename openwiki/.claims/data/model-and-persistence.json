@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:6b78ccd87cc79d0e8e92f614b8c88909b5f3ecf0cf2a966643041dbfdfe0712e",
+  "claims": [
+    {
+      "id": "claim_f06ee968f2584606bbc15411a4d62ca9",
+      "statement": "IndexedDB 'zuno-led'(DB 버전 2)는 meta, projects, leds, exports, borders 오브젝트 스토어를 가지며 borders는 v2에서 추가되었다.",
+      "evidence": [
+        {
+          "resource": "repo://src/db.ts#L7-L32",
+          "version": "repo-lines-v1:sha256:c648d290f9a17d853a931f33b932a1e74652d3923eea7d82f76ee948de7e5ef0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlOTczMWY5Y2Q4OGNhOTE0MjYzMTBiZDIxNGMxYTlmYzIwZGUwZjE2YjMwZWNmMzg0NGQwOTNkYjFjMjljNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0YzFlYWNlZTJiNTMyM2FlOTUxYjc1NzNjZjY2YTkwMTk1MmUyOWRhM2U2YjVkYzRiNmUxOWUwMThmNDE4MGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhMWI1NzhlMzdhMjc2ZjExZDk1MjI5MjU4NmY2MWVjMjdkYzJlOWQxN2UxNTc3ZDA3MDQxZjgxNzFjZGY1YWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f9c322942484ea1bcc708766be4e202",
+      "statement": "데이터 스키마 버전(SCHEMA_VERSION=6)은 meta.schema에 저장되고, 로드 시 낮으면 migrations[N] 함수를 순서대로 적용해 projects·leds·settings를 다시 쓴다.",
+      "evidence": [
+        {
+          "resource": "repo://src/db.ts#L39-L103",
+          "version": "repo-lines-v1:sha256:2acf85501692d2d3e381fe87e2498574233831081a5897b4bb2e6a36af8d22dc:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4MGUzZjhjMWZhNTFlMDBlOThkMzVlMjhjZDJiOGFmZjkzYWQ2NjMwNDEyMmQyYTRkZDg3ODUzMzc2ZGI0YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5MjAxZTk3YmQ2OWU5NjRlNzlhMTE4MDUwZjlkYmZiNjljYzU2MDk2ZDI2ZmU5NGQyZTNjOTRiMjFjNjg3MDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1ZmI5MzZiOTJjMzg1ZjAwOTUzMjk0MDA1ZGQxYjk3MGJmNzM3ZDUzY2VjYTMzMDlmZjU0NmQ0NGU1OTIyOWIifQ"
+        },
+        {
+          "resource": "repo://src/types.ts#L1-L1",
+          "version": "repo-lines-v1:sha256:16dcb16582cfac3e48c2d87f3a712ebdc62133535f1caaf0754a85b8af55cbd8:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTZkY2IxNjU4MmNmYWMzZTQ4YzJkODdmM2E3MTJlYmRjNjIxMzM1MzVmMWNhYWYwNzU0YTg1YjhhZjU1Y2JkOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTZkY2IxNjU4MmNmYWMzZTQ4YzJkODdmM2E3MTJlYmRjNjIxMzM1MzVmMWNhYWYwNzU0YTg1YjhhZjU1Y2JkOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjMxYmYwODk2OTUwMjIwZDgyMDMwZGFmM2E4OTk3ZjE5ZDFkNmY4ZDI4YzJiNGE0MzY4MGQyODdhMjMzMmVmZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_46b3d85ae6da4b42a8a15550af9ac2db",
+      "statement": "v5 마이그레이션은 면 크기를 캐비닛 수(cols/rows)에서 픽셀 w/h로 바꿨다.",
+      "evidence": [
+        {
+          "resource": "repo://src/db.ts#L57-L67",
+          "version": "repo-lines-v1:sha256:de4626ec8951f1ab7abdbbfdd46d8b329a37731c8a05a6f139dcdb2d9584de49:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhYzQ0NTk2MWQ0Y2Y4NjhmY2M1ZGM4ZDJlOThlZWNkZTI4YWE1OWU2MjBlMmZjMWUwZWQyMTg0ZDU4MDY0NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4NmM5Njk1ZDE4ZGZmMThkZmE4ODAxOWM5Y2Y0OTg4YTc1YTI1N2NlMDZiNzAzNWVhZjM2MzlhOWI2NzhkMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzOWZmOWEzNzYyY2IxM2Q4ZDlhMGU5M2UxYmU0MGEyYjY1YTliYjBjYjlkZmJhMTlkMWMyMDgxNWUxMGEzMGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_71e2d7e2f25046f2a25548796b479979",
+      "statement": "백업 파일은 app 식별자가 'zuno-led-guide-maker'가 아니거나 schemaVersion이 현재보다 크면 거부되고, 병합 시 같은 id는 updatedAt이 더 큰 쪽을 남긴다.",
+      "evidence": [
+        {
+          "resource": "repo://src/db.ts#L135-L168",
+          "version": "repo-lines-v1:sha256:3a65d5e8b5fd05f69722a4425b500667641e3af988e59ed6c346ecd0e461f4cb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0MjhhOTYzYmIwMmFkZDZhYmViZWM5ZDg3Y2RlYmE5MTc5MDhlNmQ1NDg3NmFmZjVkNTVkNzZjYjRjNDI2MmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyNzliNjgwNTIwZWQ1MjZkY2M0YzhhYTM3MzUyNzU5MGUyODE5NWU0MGZiZTYxMDdlMWU1YjQ5NWE0NTc3MzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkNjE3MGI2Yjc1OGIzMWUwODIwMmVjNWQzM2E2NzVmZjdkOTVkODUwMzYwMTcxYWJmZmRjODdjZjA1NTc4YTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_537aa77763374276ac0dfdc2d6422895",
+      "statement": "저장 함수는 updatedAt을 갱신하고 state를 바꾼 뒤 IndexedDB 쓰기를 키별로 묶어 0.25초 디바운스로 처리하며, pagehide나 문서가 숨겨질 때 즉시 flush한다.",
+      "evidence": [
+        {
+          "resource": "repo://src/store.ts#L366-L371",
+          "version": "repo-lines-v1:sha256:8a8b84849a526d814f7d0eb670aedc7249e61df64b836c98bce69f76ea368210:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGZmZTQwNDg3NDJjYWFjZjE5OGMzYjg1MjgzNDJjNDk0NjYyODZiNDkxMWI3ZGNhZDdjZmU2MmI3YjZjZDk1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmE3ZDExMjczOTNkNTAyMmIxMTQ4ZTcxNWViYjUyMjY1ZWUwZTlhZjFhMzFhNGQ0MjI3YjRkOWI0ZWUzMmVjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGFmNGJiZTU5Y2RmYmM5NGY3ODIzNGU0OTE5OGU0ZDdmZmM2ZDFlNmY3N2Y2MGFlMDM0MDQ5YmQ3MjUwMTU1MiJ9"
+        },
+        {
+          "resource": "repo://src/store.ts#L57-L77",
+          "version": "repo-lines-v1:sha256:20869b7f7e830959ef835633844c424f02b3177a03ccb5ce62faa07c5fb16e3e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ODFjMTUwYmQzYjViODQxNjJkYjU5ZjFlYzA0Nzk3YmVjZTllNDcwMjllZWFkY2FlNDE0NzFlYjliYjZiZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4MDMxN2M2ODEwMTJiMjBjNTA1YjRkZjNiZmJiNGU0ZWQxMzllNWZjNTI4MmZjNzgxMGY1OGM2NGNjNDMzN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyZDQ5ZTUxOGMxYWVlMzBhYjU1NDUzZDVmYmY4MGQ1MWVhN2FkMGNjZmI3NjJiMjY2ZGE3MWRkYjU0NDRjOTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_99ae55bcc2e646b29e4b6313c7fc38f9",
+      "statement": "프로젝트에 공연이 없으면 id가 '<projectId>-s1'인 기본 공연 하나로 취급하고, LED의 showId가 없거나 지워진 공연이면 첫 공연에 속한 것으로 본다.",
+      "evidence": [
+        {
+          "resource": "repo://src/store.ts#L98-L103",
+          "version": "repo-lines-v1:sha256:a85fb16e27a7ee0347bf5a9870c5109c73b99001d1476867927a60465d64c1e4:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjk5ZGZjOTlhNTM1MmRjMTlmZTNjNDBhNTU5ZWJlNTMxZWQwYTdmZGE4MjZlZTMyYjIyYWZiODVjNzA4YmMyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzU1NzEzYzI0NTVjMWI5NDg3NTAzZjFkMzY4M2Q1YjEwNDMyMzJiYWU2NjliZDAwZTFiMmMwNWNjMjQwMDhkMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTdmNTRmNGE4ZDZjMGJiYzM4OTA2MWY1Y2FiNGFmZDA1YzMwMDhjZmE4MzRmODFjZmU1NzRhZWQ0MWY5ZmQyZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjljYTdkZTFlOTg0ZWNiODgyNzM3Njc1ZWNkYTE1YzQwN2I0NzFjOTcwYjQ0ZTlhNjczNjI4ODcxOGIwZTgzNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a81d55cfe3ac48d887ce64c1b5c56616",
+      "statement": "공연 해상도는 공연에 직접 지정한 size, 없으면 공연 첫 LED의 인풋 레이아웃 크기다.",
+      "evidence": [
+        {
+          "resource": "repo://src/store.ts#L105-L115",
+          "version": "repo-lines-v1:sha256:d01e566ad13d9c080b1eae574a798f2cb4a26df65792e334e08ec348cae7c9a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NWVkMDM2ZjY2NzM0OTFjYWU0NWU1ZjU0MWNhOTA2YWU1OWNjOWYzMDA2Y2ZhYjczMWY2ZTY2MTFiZmQ4MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExY2M2ZmRlM2U2ZGI1YzU3MjhjMGYxYjc3YTgzNDEyZjQ4MzI5NTJhYzI3NjBhZGRmZGRlYjMyMTJjMGUwYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjYWYwMmQ3ZGI1NmU4ZjQwZjQ4ZDY3NjE5M2I4NDA1NzlkZGRjNmQwY2RmYWE2MTQzZDQ4MDA0MjQzOTFlZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlNDA1YmIxOTk0YmY0OGViOGNmZWE0NGU3ZDAwNDBmMDdjODhmZTk2YmVlZjI1M2RiMmFjYmM0ODQzZmRiMGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_99ff47a54bd04ece9dbe09d5dd81da8d",
+      "statement": "휴지통은 deletedAt을 찍는 소프트 삭제이고, LED·보더를 복원하면 휴지통의 부모 프로젝트도 복원되며, 공연을 삭제하면 안의 LED·보더는 휴지통으로 간다.",
+      "evidence": [
+        {
+          "resource": "repo://src/store.ts#L162-L166",
+          "version": "repo-lines-v1:sha256:dc796f2b4300ef047c1784a29aef39dab4b509813afcb91a4613df892b57b8df:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc0ODVhZDRmYzNhYjlhZTZjMjg2OWZiMGI1OTA2MmMzMTgzYmMwZTY3MzNkZTQ2MDU4ZGYxMDg1OGFlZjJlZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTk3YTQzY2NiMWJhNTU1NjNhNjU5YjQ0NDY3Y2Y3MTc4NTAxYzliYWFjYjI1MzYzNWVjM2MxZmM4ODdmZmM1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2Q5N2UwMzJjNDE0NmMzY2EzNDg1NGJkOWIwMmI5ODkyMWNmYjQ5NzEyOTNhNDhhODdlZTMyNDc4YWU3NWY2NiJ9"
+        },
+        {
+          "resource": "repo://src/store.ts#L215-L222",
+          "version": "repo-lines-v1:sha256:f9e5c4e4666bca40368f1249e882687112616b63fb33a3fb4da976a115f5bd30:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDcxZDRhM2I4YmE0OGFiNGMyZmE0NTY3ZjAyZTNjZTNhYzRjOTY0Njc1NDlhMjg0NzBhMGFkMTIwYjRhMTUyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTZjNDAxODM3YzliMDZlNjU2NjVlYTQ4YmFmZDkxZDJiZDBjMjQ1ZGQxZGExM2NmNDkyMTNjOTg0NTk4Mjk1ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDhlYTI3ODI2ZTQ1NTAwNmRlNjE1ZTY3ZTlhOTlmZjI2ZTdlZmI4ZGMwYThmZDIzZDUzZDRmMmZjNDA4MTA2NyJ9"
+        },
+        {
+          "resource": "repo://src/store.ts#L399-L404",
+          "version": "repo-lines-v1:sha256:d76a5d0249d85fb4bf51c42202f662a6ce5b492ffe2c196236e52769f77202a7:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzliZTg4YThhZjE0NTU2NjUxYTcxMmZhMzRhZmJhODE2ODA1MGIxYzFiYjFiMDJmZGJiZWMxNzY2MGNiNWQ3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDdhNGM0NzhiMzVkZDhlMDc1NzY0MWY3M2M2YmFlNDA4ZTAxMTI2NjYxMDgxMjAxMDdmMjc4NjY2NDUzMThmNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjU5NTNlY2U4MTM0ZWM5ZDBjNGZhYmZhZjJjMzY3MDhjZWRjM2YxY2Q5NTZkYTE4NjUzNWVkYmJjZjY1MDcxYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5eb1332bf72a45fbb5d2523b2a949eae",
+      "statement": "applyRemote는 받은 항목의 updatedAt이 로컬보다 클 때만 반영하고, 디바운스 저장·localChange를 거치지 않아 다시 업로드되지 않는다.",
+      "evidence": [
+        {
+          "resource": "repo://src/store.ts#L411-L430",
+          "version": "repo-lines-v1:sha256:60040b249ddb55623f9e83ea1b45ee7b0521dfa58fdf8b95962a83a0e8c0526f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkM2IwYTY3ZDEwMjZlODY5Njk0MWRmYWUzNWE2OTQ2MmFhMTM2MGU1ZWNiNjhhOWExOWNiNzk5ZWFhOTE1ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzMmFkZjVmZTk3OGQzZDg1ZTk0MGRjZWQ4MTgxYzA0YjQyODZhMDQ0MzlhMzc0ZTE2NjVkMmJjMmUyMWU3M2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiYTdlYjQ0NjJhMjRlMGM5NDBjYmJhNzI1NmQ2YTRkNDBlY2Y3MDZjYjY0ZWZlZmZmN2UyNDExY2ZmYWIxMDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_30f11464e01a42fe8c938d4b659b85a6",
+      "statement": "공연에 LED를 추가하면 마지막 LED를 복제해 캐비닛·면 설정을 이어받되 면 id는 새로 만들고 완료 표시·아웃풋 수동 위치·인풋맵은 버린다.",
+      "evidence": [
+        {
+          "resource": "repo://src/store.ts#L341-L356",
+          "version": "repo-lines-v1:sha256:087112086dbc39fad71f6b2380782a454db46b6bcd3ff4040c413b8040e7f61c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3NjFmN2M5ZTk0YjNlOWJjZDFhYjI4N2UxNmFjMzZiYWUzZTUzNDViM2JmODI5N2Y4MTcxNTI3OWViOTNlMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkMDZiYWUxODQ3NTg2Njg5NmMwMmMwNzZhZDUzMjIzODZjYWUyOTcxMTA4YWI2ZjRlMTE1NDQwYmZkYWU4NzEifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T10:26:15.605Z"
+  }
+}

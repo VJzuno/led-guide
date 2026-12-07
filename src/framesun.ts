@@ -17,7 +17,7 @@ export const SUN_FPS = [60, 59.94, 50, 30, 25, 24] as const;
 
 export async function exportFrameSun(l: Led, kind: GuideKind, fps: number, seconds: number, mode: SunLayout, onProgress: (p: number) => void, format: 'prores' | 'mp4' = 'prores') {
   const { drawFrameSun } = await load();
-  await document.fonts?.load('800 100px Pretendard').catch(() => undefined);
+  await document.fonts?.load('800 100px SUIT').catch(() => undefined);
   const lay = layoutFor(l, kind);
   const frames = Math.round(seconds * fps); // 패턴이 1초마다 반복 → 정수 초면 끊김 없이 루프
   const paint = (ctx: CanvasRenderingContext2D, i: number, sx: number, sy: number) => {

@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:f1a6bdf9a32fb398e6520c2abf996b4750af78b6c595f8c3571b378fb4daab3b",
+  "claims": [
+    {
+      "id": "claim_ae8eec4667f14e38866dc9ac0c0a8299",
+      "statement": "인풋 레이아웃은 면을 y=0에서 왼쪽→오른쪽으로 놓고 gapBefore 면 앞에 gapPx를 두며, input.manual 위치가 있으면 그것이 우선한다.",
+      "evidence": [
+        {
+          "resource": "repo://src/layout.ts#L34-L45",
+          "version": "repo-lines-v1:sha256:8f4ae3addc773ac1d3b4ea9d4d78bc4f96a9e38ec2b6550bc54a5f3ce4fe5c05:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNWZlZmQ3ZDhiY2ZlMTlmY2NhMzM0MmMwMDA3ODYzZDBlNDU4YjdhYzE2M2U5OWVlODQ1YjU0ZmIxYWJlNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1MThjYWU1ZTQ1Y2ZiNTU4ZmQ3MzExZTVmZDdjOTgzYmE0YmE1MTdlMmViMzQ3NDA2NzJlNmRiOGRiZjEyYTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmZTBmMDE2OWMwNmQ5ODA4OTcxOGYyMzg5N2E5MTE5OWZiNjE4NTUwNjA0MDE4YzMwNDBjYzM1YTkzMTg0YTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkNjVjYWM2ZDNkMjBkMjc3ZDRhZGM0ZmU4Y2ZmZDc0YTI5MzQ2M2VmYTczNWE0ZjhhNjczOWQxMzNlNDBiMmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3a85fb85db2d4c819ad3d08af6a44ae9",
+      "statement": "인풋 캔버스는 custom 모드면 입력한 W×H, 아니면 면 배치 bbox이며 캔버스를 벗어난 면은 overflow로 표시된다.",
+      "evidence": [
+        {
+          "resource": "repo://src/layout.ts#L57-L68",
+          "version": "repo-lines-v1:sha256:972725bc0243474eaf5f455c4e99795014e54e114c1bad86a7027bc6a37d5101:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2OGY5MTFmZGRmNzI4M2FiZDhhODEwNzc3YzA3ODQ2NjY2OGY1YzA5YzMzZmQ0NmY5MGE1MmIyNjQ3MTdiZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNTZmM2Q3OTNhYjZhYjkyN2VjZjAyNjdkZmYyZmQzZGMwYzA1NTU3MWE0NjQ5ZTBkY2JhOGM4NThhNzFjNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlNGY0OWJmMDFlYjIyZjc1NWFiYjUxODY2MWQ4YjU5MzgwMGQyOTFmOWYzNzMyMDI3MjE5NWY2MTk5Y2MxODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5ZTUzZWQxYzUyYTZmMmYyZjVhNmY5NDlmOTUzNDExOTEyYTVhNzM4MTYwYzQ1ODE3ZGMxODZmNjcyMTliNWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_20cee895998b4f94bc29ff3841dcc4aa",
+      "statement": "아웃풋 캔버스는 UHD 3840×2160, DCI 4096×2160, FHD 1920×1080 프리셋 또는 커스텀 크기다.",
+      "evidence": [
+        {
+          "resource": "repo://src/layout.ts#L86-L89",
+          "version": "repo-lines-v1:sha256:29bf70dfdef441ed723603b63ea96fcc595011f79dde266c77b3989f44f9974c:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWM5NmQyMjE4MGY0MzM2MmUyYmYzNDA1YmZkZDM1MzgzYjI5NzZhMDcyMjNkZmEzNzQzMGYwYzYyZDc5N2U0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODEzNTEyZTNhODMzYjFjMTA1ZjQ2ODg2NTY4ZGYzMTNhNTFiYzgxMzY4NDZiZjQ0ODVmYjVmM2VmOTg4MmYwMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDU0NzA2MzVlZDJhYjUwMzc3YjRiNGQ0YTg0OTI3N2U4YTdkZTYzOTlhZTkyNTIxODJiZjkzNmE4NjRjMzM2ZiJ9"
+        },
+        {
+          "resource": "repo://src/types.ts#L198-L202",
+          "version": "repo-lines-v1:sha256:3eb04865f2362d04f2c9141f3a5108ee6d508cb00ef4cb7530e5d417bf5d5562:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjQ0Y2JmMWMxYWMxNTY0ZTQ0MDhjYjQxZWVlYWNjYTY3YmExMmVkY2YyNmNiY2Y5ZTU5YmY2MmQ5MDg3NTI5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWExZDFhNjMzOTAyMjljNzk4MzQ3ZTgzYTA0MDU0NDFjOTQwMDAzNTI4NGFkMTY4YzFiZjZjZGYxZDcwYTM3MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjA4N2E0ZmVlNDk5NDhkNjU4ZGYyZjVlZmNjZWY5ZmJmOGQ1Njg5MTI0NzcxM2NmMjY2YTZhYjZlNGZjYzRiZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDU5MDljNzQyNjc5MTMxZGVkZDQ3NTAyYzcxN2U1NmEyNjFkM2FjZjdmOThjNmE2ODhjZmY3NzAzNGZmZDgxYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1b50996c8e2548ddb2655355ccf4ad57",
+      "statement": "아웃풋 레이아웃은 인풋 면 순서대로 row-wrap(폭 넘치면 다음 줄) 또는 column-wrap(높이 넘치면 다음 열)으로 배치하고, keepGap일 때만 줄/열 안에서 갭을 넣는다.",
+      "evidence": [
+        {
+          "resource": "repo://src/layout.ts#L92-L120",
+          "version": "repo-lines-v1:sha256:662098728c1a38728eba70eb10963ba5caf4c49e3bb93650410104c17e14d414:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3MGUzYjViNjNkN2RlNTRhMmZhNDQ2NDI3NzY5OTM2NmI1YmNjNjQ2NGNjOGMwYjFmNTEwMzY4YjEwZTUzZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1MzdjMDJkMmQ5Y2Y1ZDJmNWExYTU2OTk4N2JlMzU3ZTUwOTk2MGU2Y2M4MTJkOTQ1ZmIzZGM1MmQ1MmY1N2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMTM4Y2Q4OTNkNzE5YzZkNzQyYzA5YzkwMTE0ODhkYWQxMWUyOGZmOTAyYTRlOGQzNmM0OGQ4NzhiMzUxNTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f81d33a381a54c5b8e5c837bb022f9d6",
+      "statement": "output.size가 하나라도 있으면 모든 아웃풋 면에 인풋 위치·원래 크기 src를 붙이고 지정 크기로 늘이며, center 정렬은 manual과 size가 모두 없을 때만 적용된다.",
+      "evidence": [
+        {
+          "resource": "repo://src/layout.ts#L122-L140",
+          "version": "repo-lines-v1:sha256:f709e2afd8f938730f194b4f326f838d30c100cb8f78fe68ed33bf3c446e53f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NzNjOTJmNTUwN2Y4YjMxYjgzNWRhYmI5NjhlM2MyNzUwYTQ5NDU2Njc3ODA0MzM4ZjkxYmVlMzljZDJhYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5YWUzODc4NTUyNGIyOWVmMzExNTdmYTkwZTczODQ4N2I3NDAzNDlmNGUzYWJhMzQ4MzhlOTk0YTRlNTEzZDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_34462274d8c4445ab452542d670ca274",
+      "statement": "FULL은 인풋 순서 한 줄 배치의 bbox를 출력 캔버스에 가로·세로 따로 늘려 output.manual과 output.size로 저장한다.",
+      "evidence": [
+        {
+          "resource": "repo://src/layout.ts#L178-L202",
+          "version": "repo-lines-v1:sha256:2fa6cb4f19d0cdbe786d94d3069f9b9cc365b053d395c37a47e0d0bd3ea125f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxNzlkZGRkZDA2MDJjYzllZDY3Y2ZlODU1NmEzY2I2MTdlNTEwOWRlMzU0ZTQ5MTA0ZmEzNGRiY2VjMzkyNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxYTU3Zjk4OTJjNWM0MDI0ZGQ0OTUxMzQ3N2I0ODNmZTFkNjMzMGY1NjEzZTg0N2I3NzU1NTYxYTRmNTcyYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/ui/OutputGuide.tsx#L40-L41",
+          "version": "repo-lines-v1:sha256:1ab054163c32fa68f2903a444237772afe2b20f4095ecd30578790aa14de94ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTJmOTQyODMwZDJlMGQ1NmM0YWI0NzU4ZDM5YTJlN2IyYjUyNzE5NDA1MmQ5NjE0MTNkYTg3ODg2YWVmMmQ4ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTcwMzMwMWU3OWIzYWE1NTJjODE1MDhhOTA3ZGRmODJiZWNjZjU3NTgyNzI1NjkwMWZiOTJhODVlMzFhZGM1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWU3ZjhhZTk0MWIyODkwMGYwZTczMGJmMTUwZmE4ZTJiZjU1MmNkNjBiMDFhZWY1ODIxNjI5N2I3MTM0OGNiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDJiMzZlZTJkNjVlYmQ3MzI3OGY5ZmU1MTQyNzUwNTE0M2Y0Y2M4YzI1ODFmODM3NWRjNGYxOTY0YmUwYTJhMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_df596ebceda54c1ab911bf6eec6d8ec4",
+      "statement": "미리보기에서 면을 처음 끌면 현재 배치 전체를 manual로 고정하고, 이후 이동은 스냅(캔버스 가장자리·중앙, 다른 면 가장자리)을 거쳐 requestAnimationFrame으로 updateLed한다.",
+      "evidence": [
+        {
+          "resource": "repo://src/layout.ts#L72-L84",
+          "version": "repo-lines-v1:sha256:e6a154aebfb1c04e268223b1493b5a18108dfec9c2d40c90649675117e7ec1c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3N2UzZGNlN2EyMTEwZDFiYTYxNDBlZGYxMGRlM2Q0OWFhYzU5MjY3NzQyODAzYTQxMjVhMDAwN2E4ZmM3YzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5ZTUzZWQxYzUyYTZmMmYyZjVhNmY5NDlmOTUzNDExOTEyYTVhNzM4MTYwYzQ1ODE3ZGMxODZmNjcyMTliNWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExMWMyNGNkMjUwY2ZkYWE1NmM2MWMxYjgzMjQ4YmIyNjEyM2ExMDBmYWRjYjg5ZDRhZDQ3NTIzMjBmZThjNTYifQ"
+        },
+        {
+          "resource": "repo://src/ui/common.tsx#L325-L337",
+          "version": "repo-lines-v1:sha256:29521875381b1a7c37dadc4f7a479b9b02485510d1191b66f27b4e868736d9d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1MDQ4MGJmMzlhZGEwZWM2YzQyMzY0MzViYjEzMmIxYTY2MGM4ODRkYzcxZjYyMDRhZDhjYmNmNTIxMTY4M2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0Yzk3MjZiYjJiYzYxZmZkZWU2YmE1ZjBmZmIyYmZhMmQzMDA2ZDNhNTU0NmE3YTQ1NWVlZDM5MDdjM2MyOGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3NTlmOTZhODYzZDM2NjkzN2ZjYzA0ZTAxNzlkMjJkZjBkNDAxN2UyMDdhM2YyNjdjZjM5OGYzMWY3YjQyYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1YTlhYmIyYmJlMjFmNmNiZjJmNzBmMmUyMTBmNzNkYzAxYWU0ODk4MWM2Nzc0NmM2Yjc4ZTIzNWFhYWFlYzgifQ"
+        },
+        {
+          "resource": "repo://src/ui/common.tsx#L376-L383",
+          "version": "repo-lines-v1:sha256:74d347151bf88eadf6defb3cd01f7cf465bc79acee43b17017f02d483ebc429e:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGE3MWMwYjA5ZDgxZWUwZWQ1YWVkZmJiNjNiMjE3ZDY4OWIyOWRhMzlmNzlmMTI2MjZmY2Y1OWVjMmVmNjJiNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDJhMmNiMjVhMTIyYjQ0MjIxYTYyMzRlYzY2MGE3YjVmYjdmOWJkZTdiM2I5ZTJiM2M1NTlhMGQ5NmZhYzczOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODYyZmM0ODIwOTdiNjQ1ZjI5ODM0N2UwMTJhZDYwMjc2YmE0NGJmMTg3OGMxOGNjNzVjMzUwNGRkZWVlNTgyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2Q3ZTA4N2VkYmY2MmI5YzIwNmIxY2UwZGRiOTM1OTkyNzhmYjBjMzExNWNiYTMwY2EyYmY1NGZjY2NhYzJlMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_aa8dc41f382b42adb12866122ee7063c",
+      "statement": "PNG 파일명은 '<번호>_<이름>_INPUT|OUTPUT_<W>x<H>.png' 형식이다.",
+      "evidence": [
+        {
+          "resource": "repo://src/layout.ts#L157-L163",
+          "version": "repo-lines-v1:sha256:e4ffa02464b249149070cf03055b095b83d775aa6fd0ed266b34d3a972b5b0c3:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQwM2JhMTIzOTZiMzY5MDcxODJmNjQwY2RjNDVmYzY2ZjU5YThjNmE0YmNlM2JhZmFiYWM2MDgyNTlkNTgxYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjUzNGJmZTc3ZjQzZDA3NmZjZDIwZDE4Mjg0Y2UxNDA0MzY4MGExN2Q3ZDdmYjk3ZGY0MWY5OTgzYWE3ZDViNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTFjN2I3NDA4MTUxZDkwNTY4OTU2NTI0Y2Q2NGJjNTNhZjU3M2I3ZDM2MGI1NmRlM2VjZjNkYmFhNTZiMjkwOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0474450ee67b44d7b984b65bb4fe6d49",
+      "statement": "숫자 칸 수식은 eval 없이 재귀 하강 파서로 계산하며 ×÷x− 등을 정규화한 뒤 숫자·사칙연산·괄호만 허용하고, NumInput은 유효하고 min 이상인 값일 때만 onChange한다.",
+      "evidence": [
+        {
+          "resource": "repo://src/calc.ts#L1-L58",
+          "version": "repo-lines-v1:sha256:42711910150a559932a11ff7c2abf92ec82b080b3e517ed412e4361ba11f40d8:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwODBkODA1Yzc4ZDc2NmQ5NzA2Yjg1OGVjMGRjYmRmNGM3MjZkZTlhZmE1MWI0N2RjZTg2NGYxOTAwZmYxNjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmYzcwNDE3N2U2ODA3M2M3MWQxMjI4OWYwMWIyNDA1MGU3YWQ3NTYwY2JkMGQzYzQ5OGEzZGE5ZTVmN2E4MTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/ui/common.tsx#L113-L147",
+          "version": "repo-lines-v1:sha256:1487d44b286b55ecf285d4f49b1e7c50974722c305767f276eacc4a50710ef57:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZjM5ODAzNGI2NzE2NWFkOWZkZWRkMTliMGIzOTc1NjQzMjY1ZDE2ZTEwYjkzNGU5OWI2M2JiNTZlMjFmNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmMmMwZTU0ZDMyYTZkOGIxZjY1MWY1YzM0ODExNTAxYTI5NTc5YWZjZDBjMjdkYjZhZDRlZGI1MTM0Y2M2MmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwOTcwM2ZiNWM3NDFiODViYWEyNDE5ODA3ZjU3NjIwYWM0YzA4ZjdjOTk3YWZlMzUzZDY1OWU5ZGQ5NTFmZDAifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T10:26:15.605Z"
+  }
+}

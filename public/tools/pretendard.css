@@ -1,14 +1,14 @@
-/* 도구 화면 공통 글꼴: 글자·숫자 모두 Pretendard (앱과 같게) */
-@font-face { font-family: 'Pretendard'; font-weight: 400; font-display: swap; src: url('/fonts/Pretendard-Regular.woff2') format('woff2'); }
-@font-face { font-family: 'Pretendard'; font-weight: 500; font-display: swap; src: url('/fonts/Pretendard-Medium.woff2') format('woff2'); }
-@font-face { font-family: 'Pretendard'; font-weight: 600; font-display: swap; src: url('/fonts/Pretendard-SemiBold.woff2') format('woff2'); }
-@font-face { font-family: 'Pretendard'; font-weight: 700; font-display: swap; src: url('/fonts/Pretendard-Bold.woff2') format('woff2'); }
-@font-face { font-family: 'Pretendard'; font-weight: 800; font-display: swap; src: url('/fonts/Pretendard-ExtraBold.woff2') format('woff2'); }
+/* 도구 화면 공통 글꼴: 글자·숫자 모두 SUIT (앱과 같게) */
+@font-face { font-family: 'SUIT'; font-weight: 400; font-display: swap; src: url('/fonts/SUIT-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'SUIT'; font-weight: 500; font-display: swap; src: url('/fonts/SUIT-Medium.woff2') format('woff2'); }
+@font-face { font-family: 'SUIT'; font-weight: 600; font-display: swap; src: url('/fonts/SUIT-SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'SUIT'; font-weight: 700; font-display: swap; src: url('/fonts/SUIT-Bold.woff2') format('woff2'); }
+@font-face { font-family: 'SUIT'; font-weight: 800; font-display: swap; src: url('/fonts/SUIT-ExtraBold.woff2') format('woff2'); }
 :root {
-  --font-ui: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif !important;
-  --font-num: 'Pretendard', -apple-system, sans-serif !important;
-  --f-body: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif !important;
-  --f-mono: 'Pretendard', -apple-system, sans-serif !important;
+  --font-ui: 'SUIT', -apple-system, 'Apple SD Gothic Neo', sans-serif !important;
+  --font-num: 'SUIT', -apple-system, sans-serif !important;
+  --f-body: 'SUIT', -apple-system, 'Apple SD Gothic Neo', sans-serif !important;
+  --f-mono: 'SUIT', -apple-system, sans-serif !important;
 }
-body, button, input, select, textarea, kbd, code { font-family: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif; }
-textarea, input[type=text], .mono, .roomcode, #aliases { font-family: 'Pretendard', -apple-system, sans-serif !important; }
+body, button, input, select, textarea, kbd, code { font-family: 'SUIT', -apple-system, 'Apple SD Gothic Neo', sans-serif; }
+textarea, input[type=text], .mono, .roomcode, #aliases { font-family: 'SUIT', -apple-system, sans-serif !important; }

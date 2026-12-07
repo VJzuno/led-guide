@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "runId": "499c69e2-0d8d-4487-9561-eb46ffad5783",
+  "mode": "init",
+  "phase": "generating",
+  "startedAt": "2026-12-07T10:26:15.605Z",
+  "language": "ko",
+  "languageChanged": true,
+  "requiredRewritePages": [],
+  "initialPages": [],
+  "sourceFingerprint": "sha256:f469b913a14f29a89b20ecb770d2915c48930fe31fcc9b0d414899c2065d4ce2",
+  "targetGitHead": "fd6a32d6ab446054bb7f2f1c8514ed16befd4359",
+  "actor": {
+    "producerActor": "claude-code",
+    "metadataModel": "host-agent/claude"
+  },
+  "previousLastUpdate": null,
+  "beforeContentSnapshot": "ffa63583dfa6706b87d284b86b0d693a161e4840aad2c5cf6b5d27c3b9621f7d",
+  "preparedWiki": {
+    "generatedProvenance": []
+  },
+  "plan": {
+    "pages": [
+      {
+        "id": "8431fb73-5b32-44d8-8ca9-ff987ce30f78",
+        "path": "/openwiki/architecture/app-shell.md",
+        "title": "앱 셸 · 부팅 · 라우팅 · PWA",
+        "purpose": "main.tsx 부팅 순서, 해시 라우팅과 하단 탭, 서비스 워커 업데이트 배너, fitLock, Vite/PWA 설정과 멀티 페이지 빌드",
+        "seedPaths": [
+          "index.html",
+          "src/click.ts",
+          "src/main.tsx",
+          "vite.config.ts"
+        ],
+        "relatedPages": [
+          "/openwiki/data/model-and-persistence.md",
+          "/openwiki/sync/backup-and-sync.md",
+          "/openwiki/tools/embedded-tools.md",
+          "/openwiki/ui/screens.md"
+        ],
+        "instructions": [],
+        "status": "complete",
+        "completedBy": "claude-code"
+      },
+      {
+        "id": "f03b6a53-5743-484c-9ce6-17e563816678",
+        "path": "/openwiki/borders/border-editor.md",
+        "title": "보더 (마스크) 편집기",
+        "purpose": "BorderSet/레이어/창 모델, 마스크 엔진(SDF + 박스블러 페더, edgeOpen), 공연 해상도 따라가기, 편집기 UI와 PNG 출력, 옛 Border Maker 이전",
+        "seedPaths": [
+          "src/border.ts",
+          "src/main.tsx",
+          "src/store.ts",
+          "src/ui/BorderEditor.tsx"
+        ],
+        "relatedPages": [
+          "/openwiki/data/model-and-persistence.md",
+          "/openwiki/tools/embedded-tools.md"
+        ],
+        "instructions": [],
+        "status": "complete",
+        "completedBy": "claude-code"
+      },
+      {
+        "id": "ed4c6e15-9a9c-417a-b240-4e14ad43cca4",
+        "path": "/openwiki/data/model-and-persistence.md",
+        "title": "데이터 모델 · IndexedDB · 스토어",
+        "purpose": "Project/Show/Led/Face/BorderSet/ExportRecord 스키마, SCHEMA_VERSION 마이그레이션, IndexedDB 저장소, 메모리 스토어와 디바운스 자동 저장, 소프트 삭제·공연(Show) 규칙",
+        "seedPaths": [
+          "src/db.ts",
+          "src/sample.ts",
+          "src/store.ts",
+          "src/types.ts"
+        ],
+        "relatedPages": [
+          "/openwiki/borders/border-editor.md",
+          "/openwiki/guides/layout-engine.md",
+          "/openwiki/sync/backup-and-sync.md"
+        ],
+        "instructions": [],
+        "status": "complete",
+        "completedBy": "claude-code"
+      },
+      {
+        "id": "befa2c53-0c6c-4384-9c11-227af0438a74",
+        "path": "/openwiki/guides/inputmap-import.md",
+        "title": "인풋맵 불러오기 (이미지 감지 · Resolume XML)",
+        "purpose": "이미지 픽셀 분석으로 면 감지와 캐비닛 추정, Resolume Advanced Output XML 파싱, LED에 적용하는 규칙",
+        "seedPaths": [
+          "src/importmap.ts",
+          "src/ui/ImportMap.tsx"
+        ],
+        "relatedPages": [
+          "/openwiki/guides/layout-engine.md",
+          "/openwiki/guides/rendering-and-export.md"
+        ],
+        "instructions": [],
+        "status": "complete",
+        "completedBy": "claude-code"
+      },
+      {
+        "id": "01b8bb9f-69c9-4c01-88f8-9b0057a5df3e",
+        "path": "/openwiki/guides/layout-engine.md",
+        "title": "LED 가이드 레이아웃 계산",
+        "purpose": "인풋/아웃풋 레이아웃(면 배치, 갭, 수동 위치, 래핑·정렬, 늘이기), 캐비닛 계산, 파일명·좌표 텍스트, 수식 입력 파서",
+        "seedPaths": [
+          "src/calc.ts",
+          "src/layout.ts",
+          "src/ui/InputGuide.tsx",
+          "src/ui/OutputGuide.tsx"
+        ],
+        "relatedPages": [
+          "/openwiki/data/model-and-persistence.md",
+          "/openwiki/guides/inputmap-import.md",
+          "/openwiki/guides/rendering-and-export.md"
+        ],
+        "instructions": [],
+        "status": "complete",
+        "completedBy": "claude-code"
+      },
+      {
+        "id": "4c277c3c-6c89-486d-93bb-0e8913fbda78",
+        "path": "/openwiki/guides/rendering-and-export.md",
+        "title": "가이드 렌더링 · PNG/영상 내보내기",
+        "purpose": "Canvas 렌더러(레이어, 색, 모션 타임라인), PNG 내보내기와 iOS 저장 폴백, WebCodecs MP4·ProRes(ffmpeg.wasm)·FrameSun, ZIP 일괄 저장, 최근 내보내기 기록",
+        "seedPaths": [
+          "src/export.ts",
+          "src/framesun.ts",
+          "src/prores.ts",
+          "src/render.ts",
+          "src/ui/Recent.tsx",
+          "src/video.ts",
+          "src/zip.ts"
+        ],
+        "relatedPages": [
+          "/openwiki/data/model-and-persistence.md",
+          "/openwiki/guides/layout-engine.md",
+          "/openwiki/tools/embedded-tools.md"
+        ],
+        "instructions": [],
+        "status": "complete",
+        "completedBy": "claude-code"
+      },
+      {
+        "id": "f2d88436-7593-4761-9bbf-6c676035523a",
+        "path": "/openwiki/operations/deploy-and-access.md",
+        "title": "배포 · 접근 잠금 · 보안 규칙",
+        "purpose": "Firebase Hosting 배포(deploy:web)와 예전 GitHub Pages 워크플로, 환경 변수, 비밀번호 해시 잠금과 기기 PIN, Firestore 규칙, 보조 스크립트",
+        "seedPaths": [
+          ".env.example",
+          ".github/workflows/deploy.yml",
+          "firebase.json",
+          "firestore.rules",
+          "package.json",
+          "scripts/hash.mjs",
+          "scripts/set-password.sh",
+          "src/firebase-config.ts",
+          "src/lock.ts"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/app-shell.md",
+          "/openwiki/sync/backup-and-sync.md"
+        ],
+        "instructions": [],
+        "status": "complete",
+        "completedBy": "claude-code"
+      },
+      {
+        "id": "621b8e30-9685-4965-8cd9-ad06f1531538",
+        "path": "/openwiki/sync/backup-and-sync.md",
+        "title": "백업 · 동기화 (iCloud 파일, 구글 드라이브, Firebase)",
+        "purpose": "세 가지 동기화 경로와 항목별 updatedAt 최신 우선 병합, 호스트에 따른 선택, 도구 데이터(localStorage) 포함 방식",
+        "seedPaths": [
+          "firestore.rules",
+          "public/tools/hub.js",
+          "src/cloud.ts",
+          "src/db.ts",
+          "src/gdrive.ts",
+          "src/sync.ts",
+          "src/tools.ts"
+        ],
+        "relatedPages": [
+          "/openwiki/data/model-and-persistence.md",
+          "/openwiki/operations/deploy-and-access.md",
+          "/openwiki/tools/embedded-tools.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      },
+      {
+        "id": "32caf397-36f2-4858-8916-cfaa3a3ac5be",
+        "path": "/openwiki/tools/autotext.md",
+        "title": "AutoText (OBS 자막·사진 송출)",
+        "purpose": "조작판·OBS 출력 페이지 구조, Firestore autotext/{room} 문서 흐름, 방 코드와 보안 규칙, 사진·상태 보고",
+        "seedPaths": [
+          "firestore.rules",
+          "public/tools/autotext/render.js",
+          "src/autotext/cloud.ts",
+          "tools/autotext/output.html",
+          "tools/autotext/panel.html",
+          "tools/autotext/photo.html"
+        ],
+        "relatedPages": [
+          "/openwiki/operations/deploy-and-access.md",
+          "/openwiki/sync/backup-and-sync.md",
+          "/openwiki/tools/embedded-tools.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      },
+      {
+        "id": "cbb9de58-8345-4e6c-97d1-f452fa2bafed",
+        "path": "/openwiki/tools/embedded-tools.md",
+        "title": "앱 안 VJ 도구 (public/tools)",
+        "purpose": "정적 HTML 도구들(큐시트, 근무일지/SPVS 보고서, 3D 로고, DJ 인스타/로고, 프레임 딜레이, Border Maker)을 ToolFrame으로 여는 방식, hub.js 저장 스탬프, 서비스 워커 예외",
+        "seedPaths": [
+          "public/tools/framesun.js",
+          "public/tools/hub.js",
+          "src/tools.ts",
+          "src/ui/Club.tsx",
+          "src/ui/ToolFrame.tsx"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/app-shell.md",
+          "/openwiki/sync/backup-and-sync.md",
+          "/openwiki/tools/autotext.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      },
+      {
+        "id": "74682ad2-ded2-4bd2-bd02-1010f126725e",
+        "path": "/openwiki/ui/screens.md",
+        "title": "화면 구성 · 공통 UI",
+        "purpose": "홈/행사/ACE/더보기 화면과 하위 화면, common.tsx 공통 컴포넌트(TopBar, 숫자 입력, CalcBar 등), 테마 CSS, 메뉴(설정·동기화·잠금)",
+        "seedPaths": [
+          "src/theme.css",
+          "src/ui/Home.tsx",
+          "src/ui/Menu.tsx",
+          "src/ui/Projects.tsx",
+          "src/ui/common.tsx"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/app-shell.md",
+          "/openwiki/guides/layout-engine.md",
+          "/openwiki/sync/backup-and-sync.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      },
+      {
+        "id": "e17bbb82-f5d0-4e1e-9215-d6fd2f3b0107",
+        "path": "/openwiki/quickstart.md",
+        "title": "빠른 시작",
+        "purpose": "저장소가 무엇인지, 개발 명령, 작업 종류별로 어느 위키 페이지·소스로 가야 하는지 안내하는 라우팅 맵",
+        "seedPaths": [
+          "README.md",
+          "package.json",
+          "src/main.tsx"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/app-shell.md",
+          "/openwiki/data/model-and-persistence.md",
+          "/openwiki/operations/deploy-and-access.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      }
+    ],
+    "deletePages": [],
+    "deferredClaimPages": []
+  }
+}

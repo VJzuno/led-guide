@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:e3dea4d681cc9168e50e6bf4bdeb6a9872e8a12d3ed06f67b75e8e46fb76bc93",
+  "claims": [
+    {
+      "id": "claim_63ac2242972c4d82b44f79d49a5f3b3c",
+      "statement": "npm run deploy:web은 타입 검사와 Vite 빌드 후 Firebase 프로젝트 zuno-workspace에 호스팅과 Firestore 규칙을 함께 배포한다.",
+      "evidence": [
+        {
+          "resource": "repo://.firebaserc",
+          "version": "repo-file-v1:sha256:341fc454c6d9394f116bc5412ebffc4c449b41e8c3e6e0a73495a3fc339424dd"
+        },
+        {
+          "resource": "repo://package.json#L6-L11",
+          "version": "repo-lines-v1:sha256:67a6e1a17fc4b4976f2ec5dbba056b4e0d97950dec2c5ba48617ce04067fdba5:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ4MzNkNTk0OWMwM2E0MGNhOTUyNDkxNjEwYTY2NTk2NDRiM2FhNDY2MzYyZjc5OTAyMGRiZjE5ODE1NDdkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTExYmQ1MGE2MjAxNWM3MjYxYTY5ZTkyN2QzZjFmOWI4NDFiNjA1NDQ1MTUwN2Q0Yjk0YWFlYjMyY2VjMjBmOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWRkNTQwN2FiNTk4NDFjZDliNTUzYTliZjUxYTEzMmQ5ZjI4MGQyZjZkZDNmMzg5NTlmMjFiM2I0YTNlOTIwNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmFkODVkMzdiMjRkZTY0NjA5YTc2YmY3M2ZlMDNiMThkMDRmNTczNDJhNGRlNTAwOTI5YjIwOTAxZTZmMGFmMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_710ccbbea868421eb8f2aa3017fc1355",
+      "statement": "Firebase Hosting은 dist를 제공하며 sw.js, index.html, manifest.webmanifest에 no-cache 헤더를 붙인다.",
+      "evidence": [
+        {
+          "resource": "repo://firebase.json#L1-L12",
+          "version": "repo-lines-v1:sha256:4b19105dd4156c197a072e686076e37e07b93cf0df0e89620032c7955c3bc978:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d1fffb49cbe649169960970b009407fa",
+      "statement": "GitHub Actions 워크플로는 main push 시 VITE_PASS_HASH(Secret), VITE_GOOGLE_CLIENT_ID(Variable), BASE_PATH(저장소 이름)로 빌드해 GitHub Pages에만 배포한다.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/deploy.yml#L1-L45",
+          "version": "repo-lines-v1:sha256:0c046dc31544531dd3d10862d19358fc46ca6d2ee198d0028150fef34506c8ac:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5OGI4YWRjMjU4MjA0MTAxYmUxM2M4OGYxNjM5MDc5ZTY0NTNiNzM1MTBhNDYxM2MwOTM4MjdkYjYwOWUwMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2MzQxMzJhMWI5YWUwNmQ4YjQ5YjY1ZTY0YmVhNTExZGQ2MGI5N2NkYjJhNDM1ZTQ2ZDAwYjIwYjUwODJjZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a2a4ea16a1d54934a2dd68c65798a5c8",
+      "statement": "잠금은 VITE_PASS_HASH가 64자 SHA-256일 때만 켜지고, 통과 기록을 localStorage와 IndexedDB meta.unlock 두 곳에 남겨 업데이트 후에도 다시 묻지 않는다.",
+      "evidence": [
+        {
+          "resource": "repo://src/lock.ts#L47-L52",
+          "version": "repo-lines-v1:sha256:4f78a413daa214d3a4057f88db748d92e157256ae4f471bbbb276dce7b2f150b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2NlODQ1ZTlkNTBjNGI5NjNiZjlhMWFhOGUwZWViODgwYjY2NDlmYTJlMTMwNzEwMmM3MTQ5NDkyZDNhMDYwZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDliMWMzNzY4Y2FmNmIyZGIwMzQwZWZkYThhOGNiN2JhY2NmYTc5YmNiMjUyMzY4MDc0ZjFmYmYwMGZiMTEzZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjhjMGZiYTc2MGM4MzJhNjY5NGM1NjhjYThhZWFiODU1MzYyZTgyNjcwYWJiMzI2NTZkOGUzMmIyNDI3ODY2OCJ9"
+        },
+        {
+          "resource": "repo://src/lock.ts#L5-L28",
+          "version": "repo-lines-v1:sha256:129f227e8d25b2d967a8d5b7a50935f55ebe2efd34f6b3ea5cef74133d52ad24:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNzA1NGFjMzEzMWEzMDE0MTgxZDYwZGRkMWZkZjNmZDM4MmYyZGU0YWY1MjFiMDhkZGU4NDIwNGEwYjFkMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjYzIzYzRjZmVjYThiNmNmY2JlZDZhMjM3Y2UzYmJkMDQ5NjZhNWZlMzA1NGM1Yjk3NWEyODA4MzdjNzdlZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5ZmIzZWQxZGQzZTIxZmQ2MDI4YzcyOWFmZTRhN2YxYjEwYzM2MzA5MGVjMmE4YTE4YzRjOTAwZjZhNzU3MWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e68612c947aa477b8c557074e18b117c",
+      "statement": "비밀번호를 5회 연속 틀리면 30초 동안 입력이 막힌다.",
+      "evidence": [
+        {
+          "resource": "repo://src/lock.ts#L53-L60",
+          "version": "repo-lines-v1:sha256:c1dabbb7b86e086218ae14a5a21003a63515c6f76d4b3a0f7f41e2b772c002ca:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDQ0Zjg4M2MwMTAzNTkyMTY3MDYzOGJhNTMzZjZjMjQyYzc1MTExODQxOTVjYTYwMDRiMTY5MjEzYjY4NWRlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFmOWE2YTNmMGZiZTJkMTFhZmUxNWFmOWQ3NTc2YjExN2Y0NzAxMDgwYmE3OTNmOTMzZDIxM2Q3NGE4Mjc1ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGFkMDFiNzlhNWE0Y2I0MTJhYmUwYzMwZWIyYjRmM2EyMTEzNzk1ZmNhMWJjZWFlZDBhMTZkODM3Yjk0NmNlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzJiNjkwNGY0MDcxYjg5OTQ3OGYyMjdiZGRkZjgxMjlmMDVmMjUwZmM0MjMyYTkyNjRlYTQ4ZWIxODk4ZWY4MyJ9"
+        },
+        {
+          "resource": "repo://src/lock.ts#L9-L10",
+          "version": "repo-lines-v1:sha256:7af2aa1d39163af4fb570817e2f0fe4d9eef9284eaae3b3f150f1b617b93dce0:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjJmODQ4YzBiYjgwNDViNmY2NGUzNjljNDhmNWY0YzE2ZjYzZTA3ZjdmODkwMzkyMWFlZTY5YTI4ODNlZjFjMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M4NGVmNjQyOWYzZWRkYjI2NTU0YWE5YmY2OWRlZGRmNTU5NzBiMmQ4MTdjNjRkZjE3YWM2YzZjZmRhMWRlMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGQ0OTlmMGJlMDg4NDYxMjc2OTFjNWU1ODNhYjcyZDcyYmY5ZjRhNTY2ZTQyNGY2MjFiNTJmZDRiYWYxZDcxNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWFjYjhhNzcyMmE2MWZkY2Y3NDZhZTU2NjMyZDNmNDcxNTEzZDUyZTRhNDBhMDYyZmYwN2ZhYzZmMDM3NjBjNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e77cd288642c4b9daac52973bea1f4aa",
+      "statement": "기기별 비밀번호는 salt를 붙인 SHA-256을 localStorage에 저장하고(동기화 안 됨), 설정 시 sessionStorage 기준으로 앱을 열 때마다 묻으며 마스터 비밀번호로도 열린다.",
+      "evidence": [
+        {
+          "resource": "repo://src/lock.ts#L18-L20",
+          "version": "repo-lines-v1:sha256:8bd17b940fdf2f0d8aa2e81c90ad63c44494a920655917f07daa96efa24239fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVkMGE2NGUxZTczMjVkOTA0YTJiN2IzNGI5N2JiNGYzYmJiZjE2NDQzMGE1MmU0MzgwYWFmMWFhMWQwMTVlYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWRmMjM2ZDFhOTE5MzM4MTJmNWY4NDEyYzhiODdiMTNjYWFjMmQwN2ZlZWFiNTBlN2NjZjRjNTIzMTljOWU1YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzJiNTZkNzY1YTc0ZmExMzAzYWIyZjE4Nzg0YjcwZjk2YWNiYTJlNDA4MmVhYTIyMjIyZjMzNDk3YTc1OTM5MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjFlZjk0ZmYyNDE5Y2I5NDA2ZDliMTkxNGE0ZjI5ZTViMDZhYzg4MmQ5NTllMGY2NGNiNDRkMjcxMmU3MDQ4NSJ9"
+        },
+        {
+          "resource": "repo://src/lock.ts#L40-L46",
+          "version": "repo-lines-v1:sha256:348dfebab6659e53ca2ffcedb25201d62614d4b18b4eb5a05bff509fe13a63dd:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTBmY2QzZjU2MjRjYzYyYjZhNTdjNTc5MDUxNzZjNDQyOWZiMjk3ZmQ2OWFmMjZjZDg3ZjE4OWJmMmU1OTY2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjcxM2Y1YzBjNDRlMTZlMDA3NmNiZGY1YjI3ZjcwNjkzZTkwYjc2YmQ1YzU5MDk3YzZhZmUxNjg4YzBlMWJmZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWQ1NmJiNWQwZGQyNWE4MmI3NWU3ZThiMTZkNWZiZmIwMjZhNjBiM2Q3NDQ4MzljODFiYWI3NmRiYmRhMDQ5YyJ9"
+        },
+        {
+          "resource": "repo://src/lock.ts#L65-L96",
+          "version": "repo-lines-v1:sha256:34cec4e66aea81aa0ba58d4e33da282428183c20626c541d35c2e40de80a51a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5NWNkMGQyNTBlZTIzYjI5MzBkNzVhNDA2MDg5NGU1MmMyNTU3NjZkOTlkOWFlYzE5Mjc0NGUzNGJhMGYwM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiY2U3OWY2NjEwZmY2ZjZjNDY3MGE0YTZiYTRiODYzZDY3ZTJmMGQ5NTRhNTIzZDM4NDc2YmZlOTIxYTg5MDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_18f64383ad23404592509d6bdbdf3db4",
+      "statement": "Firestore 규칙은 users/{uid} 아래를 본인 uid로만 제한하고, autotext/{room}은 누구나 읽되 쓰기는 owner인 로그인 사용자만, reports는 비로그인으로도 작은 문서를 쓸 수 있게 한다.",
+      "evidence": [
+        {
+          "resource": "repo://firestore.rules#L1-L27",
+          "version": "repo-lines-v1:sha256:72730dbad02547d6b6443cde5feceb1bb1477f3bc98cc95c8deb9f64095b16fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxYzc0Njk2OTI1MWFkYTVmYjVkY2VmODk5ZTlkMzUxYmI3ZWMwODRhYmY5NzMyZmU2NTdhNzY2ZmZlM2U5MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_704263cc10d54b02809d08eb8e69e50a",
+      "statement": "set-password.sh는 비밀번호를 두 번 입력받아 SHA-256 해시만 gh CLI로 GitHub Secret VITE_PASS_HASH에 저장한다.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/set-password.sh#L1-L18",
+          "version": "repo-lines-v1:sha256:03797d774bd6278437524695bab9c8f1540b542719904b16f82011ace0cd9956:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MDc2ZDNkMjhkMjFlMDIwMTJiMjBlYWY3ZGJmNzU0MDlhNjI3NzEzNDQzOTAyNWYyODJlMzY4ZTMzMDVhYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlMTZlNzA2MDNiN2Y4YTA0ZWYwYTdhMWEyMWY4OTk2NGZlM2U3ZjU1OWFmMWFmNTI1ZWRkOTYwMzc0YTUwZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T10:26:15.605Z"
+  }
+}
