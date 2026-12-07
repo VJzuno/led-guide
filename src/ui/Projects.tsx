@@ -205,7 +205,7 @@ function ShowBlock({ pid, show, S, canDelete }: { pid: string; show: Show; S: Re
       {menu && !S.mode && (
         <div class="stack show-menu">
           <input class="input" value={show.name} aria-label="공연 이름" onInput={(e) => updateShow(pid, show.id, { name: (e.target as HTMLInputElement).value })} />
-          <div class="row wrap" style="gap:6px">
+          <div class="row wrap" style="gap:8px">
             <button class="btn" aria-label="공연 위로" onClick={() => moveShow(pid, show.id, -1)}>▲ 위로</button>
             <button class="btn" aria-label="공연 아래로" onClick={() => moveShow(pid, show.id, 1)}>▼ 아래로</button>
             <button class="btn" onClick={() => { duplicateShow(pid, show.id); setMenu(false); toast('공연 복제됨'); }}>복제</button>
