@@ -119,7 +119,7 @@
 
         .calendar-grid {
             display: grid;
-            grid-template-columns: repeat(7, 1fr);
+            grid-template-columns: repeat(7, minmax(0, 1fr)); /* 칸이 글자 폭 때문에 넓어지지 않게 (폰 좌우 흔들림 방지) */
             gap: 2px;
             background: #000000;
             padding: 2px;
@@ -771,6 +771,14 @@
             line-height: 1.5;
         }
 
+        /* 폰: 7칸이 화면 폭 안에 들어가게 */
+        @media (max-width: 600px) {
+            .calendar-day { padding: 2px; min-height: 64px; min-width: 0; overflow: hidden; }
+            .day-header { padding: 6px 0; font-size: 12px; }
+            .day-number { font-size: 11px; margin-bottom: 2px; }
+            .entry-badge { font-size: 8.5px; line-height: 1.25; letter-spacing: -.02em; word-break: keep-all; white-space: normal; }
+        }
+
         @media print {
             body {
                 background: white;
@@ -1048,7 +1056,7 @@
                 dayEntries.forEach(entry => {
                     const badge = document.createElement('div');
                     badge.className = 'entry-badge';
-                    badge.innerHTML = `${entry.name}<br/>${entry.time}`;
+                    badge.innerHTML = `${entry.name}<br/>${String(entry.time).replace("-", "-<wbr>")}`;
                     entries_container.appendChild(badge);
                 });
 

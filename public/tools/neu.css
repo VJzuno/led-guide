@@ -1,3 +1,6 @@
+/* 폰에서 화면이 좌우로 밀리지 않게: 가로로 넘치는 건 잘라냄 (모든 도구 공통) */
+html, body { max-width: 100%; overflow-x: hidden; overflow-x: clip; }
+
 /* 폰트: SUIT (앱과 같은 파일) */
 @font-face { font-family: 'SUIT'; font-weight: 400; font-style: normal; font-display: swap; src: url('../fonts/SUIT-Regular.woff2') format('woff2'); }
 @font-face { font-family: 'SUIT'; font-weight: 500; font-style: normal; font-display: swap; src: url('../fonts/SUIT-Medium.woff2') format('woff2'); }
@@ -54,6 +57,7 @@
   .calendar-day { position: relative; justify-content: center; }
   .calendar-day .day-number { position: absolute; top: 10px; left: 10px; margin: 0; }
   .calendar-day .day-entries { flex: 0 0 auto; justify-content: center; align-items: center; text-align: center; }
+  @media (max-width: 600px) { .calendar-day .day-number { top: 5px; left: 6px; } .calendar-day { padding-top: 18px !important; } }
 
   /* 버튼: 유리 */
   button, .btn, .chip {

@@ -1166,3 +1166,7 @@ img.tint { filter: url(#zuno-tint); opacity: .9 !important; }
 .tool-frame { background: #1A1816; color-scheme: dark; opacity: 0; transition: opacity .12s; }
 .tool-frame.ready { opacity: 1; }
 .tool-screen { background: #1A1816; }
+
+/* 폰에서 화면이 좌우로 밀리지 않게 (가로 넘침은 잘라냄) · 아이폰 iframe 이 내용 폭만큼 늘어나는 문제 방지 */
+html, body { overflow-x: clip; }
+.tool-frame { width: 1px; min-width: 100%; }
