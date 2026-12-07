@@ -84,7 +84,7 @@ export function BorderEditor({ id }: { id: string }) {
             <NumInput value={B.H} min={16} aria="캔버스 세로" onChange={(v) => up((b) => { b.H = clamp(v, 16, LIM); })} />
           </div>
         </div>
-        <div class="row wrap" style="gap:6px;margin:-2px 0 10px">
+        <div class="row wrap" style="gap:8px;margin:-4px 0 12px">
           {sz && <button class="chip accent-chip" onClick={() => up((b) => { b.follow = true; b.W = sz.w; b.H = sz.h; })}>공연 해상도 {sz.w}×{sz.h} 따라가기</button>}
           {PRESETS.map(([w, h]) => (
             <button key={w + 'x' + h} class={'chip' + (B.W === w && B.H === h ? ' on' : '')} onClick={() => up((b) => { b.W = w; b.H = h; })}>{w}×{h}</button>
@@ -162,14 +162,14 @@ export function BorderEditor({ id }: { id: string }) {
       {/* 선택 레이어 */}
       <Section title={`레이어 설정 · ${L.name}`} sub="창 · 페더 · 출력" open>
         <div class="lbl" style="margin-bottom:6px">창</div>
-        <div class="row wrap" style="gap:6px">
+        <div class="row wrap" style="gap:8px">
           {L.wins.map((w, i) => (
             <button key={i} class={'chip' + (i === wi ? ' on' : '') + (w.t === 'block' ? ' block-chip' : '')} onClick={() => setWinIdx(i)}>
               {i + 1}{w.t === 'block' ? ' 가리기' : ''} · {w.w}×{w.h}
             </button>
           ))}
         </div>
-        <div class="row wrap" style="gap:6px;margin-top:8px">
+        <div class="row wrap" style="gap:8px;margin-top:8px">
           <button class="btn sm-btn" onClick={() => { upL((l) => { const w = Math.round(B.W / 3), h = Math.round(B.H / 3); l.wins.push({ t: 'hole', x: Math.round((B.W - w) / 2), y: Math.round((B.H - h) / 2), w, h, b: W0?.b ?? 0, f: W0?.f ?? 120, r: W0?.r ?? 0 }); }); setWinIdx(L.wins.length); }}>+ 창</button>
           <button class="btn sm-btn" onClick={() => { upL((l) => { const w = Math.round(B.W * 0.8), h = Math.round(B.H * 0.8); l.wins.push({ t: 'hole', x: Math.round((B.W - w) / 2), y: Math.round((B.H - h) / 2), w, h, b: 0, f: W0?.f ?? 120, r: Math.round(h * 0.03), cv: Math.round(w * 0.09) }); }); setWinIdx(L.wins.length); }}>+ 볼록 옆면 창</button>
           <button class="btn sm-btn" onClick={() => { upL((l) => { const w = Math.round(B.W / 5); l.wins.push({ t: 'block', x: Math.round((B.W - w) / 2), y: 0, w, h: B.H, b: 0, f: Math.round(w / 2), r: 0 }); l.edgeOpen = true; }); setWinIdx(L.wins.length); }}>+ 세로 띠 (가리기)</button>
@@ -188,7 +188,7 @@ export function BorderEditor({ id }: { id: string }) {
               </div>
             ))}
           </div>
-          <div class="row wrap" style="gap:6px">
+          <div class="row wrap" style="gap:8px">
             {([['왼쪽', (w: BorderWin) => { w.x = 0; }], ['가로 중앙', (w: BorderWin) => { w.x = Math.round((B.W - w.w) / 2); }], ['오른쪽', (w: BorderWin) => { w.x = B.W - w.w; }],
               ['위', (w: BorderWin) => { w.y = 0; }], ['세로 중앙', (w: BorderWin) => { w.y = Math.round((B.H - w.h) / 2); }], ['아래', (w: BorderWin) => { w.y = B.H - w.h; }],
               ['꽉 채우기', (w: BorderWin) => { w.x = 0; w.y = 0; w.w = B.W; w.h = B.H; }]] as [string, (w: BorderWin) => void][]).map(([t, f]) => (
@@ -213,7 +213,7 @@ export function BorderEditor({ id }: { id: string }) {
         <div class="stack">
           <Seg<BorderLayer['mode']> value={L.mode} onChange={(v) => upL((l) => { l.mode = v; })} options={[['overlay', '투명 오버레이'], ['matte', '흑백 매트']]} />
           {L.mode === 'overlay' ? (
-            <div class="row" style="gap:10px">
+            <div class="row" style="gap:12px">
               <label class="field" style="flex:none"><span class="lbl">마스크 색</span>
                 <input type="color" class="color-in" value={L.color} onInput={(e) => upL((l) => { l.color = (e.target as HTMLInputElement).value; })} /></label>
               <div class="grow"><Slider label="불투명도" value={L.opacity} min={0} max={100} step={1} def={100} fmt={(v) => v + '%'} unit="%" onChange={(v) => upL((l) => { l.opacity = v; })} /></div>

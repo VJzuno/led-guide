@@ -12,3 +12,6 @@
 }
 body, button, input, select, textarea, kbd, code { font-family: 'SUIT', -apple-system, 'Apple SD Gothic Neo', sans-serif; }
 textarea, input[type=text], .mono, .roomcode, #aliases { font-family: 'SUIT', -apple-system, sans-serif !important; }
+/* 타이포 (2026-12-07, 앱 본체 theme.css 와 같은 기준): 본문 자간 살짝 좁게 · 한글 단어 단위 줄바꿈 · 숫자 고정폭 */
+body { letter-spacing: -0.012em; word-break: keep-all; overflow-wrap: break-word; text-rendering: optimizeLegibility; }
+input, textarea, select, .num, .mono, td, th { font-variant-numeric: tabular-nums; }
