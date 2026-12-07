@@ -1272,3 +1272,7 @@ details.sec > summary { padding: 0 var(--sp-4); gap: var(--sp-2); }
   .proj-grid .proj-card { padding: var(--sp-5); }
 }
 @media (max-width: 360px) { .ah-title { font-size: var(--fs-md); } }
+
+/* Vercel Web Interface Guidelines 검사 반영: 제목은 줄 길이 균형, 설명문은 마지막 줄 한 글자 방지 */
+.topbar h1, .ah-title, .section-title, .card h3, .club-title, .show-name, .proj-name, .home-title, .hero-title { text-wrap: balance; }
+.home-desc, .small, .muted, .club-sub { text-wrap: pretty; }
