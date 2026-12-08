@@ -338,8 +338,8 @@ function hexA(hex: string, a: number) {
 }
 
 /* ---------- 단일 이미지 (PNG / 프리뷰 정지) ---------- */
-export function drawGuide(canvas: HTMLCanvasElement, l: Led, lay: Layout, opt: GuideOptions, st: RenderStyle) {
-  const L = buildLayers(l, lay, opt, st, 1);
+export function drawGuide(canvas: HTMLCanvasElement, l: Led, lay: Layout, opt: GuideOptions, st: RenderStyle, scale = 1) {
+  const L = buildLayers(l, lay, opt, st, scale);
   canvas.width = L.W; canvas.height = L.H;
   drawFrame(canvas.getContext('2d')!, L, MOTION.pngTime, 'static');
   return L;

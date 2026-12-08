@@ -28,23 +28,42 @@ export async function renderStyle(l?: Led): Promise<RenderStyle> {
   return { accent: state.settings.accent, logoTint: state.settings.logoTint, logo: await loadLogo(l?.logo) };
 }
 
-function checkSize(lay: Layout) {
-  if (lay.W * lay.H > MAX_CANVAS_PX) throw new Error(`이미지가 너무 큽니다 (${lay.W}×${lay.H}). iOS 한도 약 16.7MP`);
+/** 이 브라우저가 w×h 캔버스를 실제로 그릴 수 있는지 (아이폰 약 16.7MP 등 한도 확인) */
+function canvasFits(w: number, h: number) {
+  const c = document.createElement('canvas');
+  try {
+    c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    if (!x) return false;
+    x.fillStyle = '#fff'; x.fillRect(w - 1, h - 1, 1, 1);
+    return x.getImageData(w - 1, h - 1, 1, 1).data[3] !== 0;
+  } catch { return false; } finally { c.width = c.height = 0; }
 }
 
-/** 원본 해상도 정지 이미지 */
+/** 원본 크기가 이 기기 한도를 넘으면 비율 유지해서 들어가는 배율 (넘지 않으면 1) */
+export function fitScale(W: number, H: number) {
+  if (W * H <= MAX_CANVAS_PX || canvasFits(W, H)) return 1;
+  let s = Math.sqrt(MAX_CANVAS_PX / (W * H)) * 0.999;
+  while (s > 0.05 && !canvasFits(Math.round(W * s), Math.round(H * s))) s *= 0.9;
+  return s;
+}
+
+const shrinkNote = (lay: Layout, s: number) =>
+  toast(`원본 ${lay.W}×${lay.H}이 이 기기 한도를 넘어서 ${Math.round(lay.W * s)}×${Math.round(lay.H * s)}로 줄여 저장했어요 (원본 크기는 PC에서)`);
+
+/** 정지 이미지: 원본 해상도 (기기 한도를 넘으면 비율 유지해서 줄임) */
 export async function renderToCanvas(l: Led, kind: GuideKind, canvas = document.createElement('canvas')) {
   const lay = layoutFor(l, kind);
-  checkSize(lay);
+  const scale = fitScale(lay.W, lay.H);
   await ensureFontsFor(l);
-  drawGuide(canvas, l, lay, optionsFor(l, kind), await renderStyle(l));
-  return { canvas, lay };
+  drawGuide(canvas, l, lay, optionsFor(l, kind), await renderStyle(l), scale);
+  return { canvas, lay, scale };
 }
 
 /** 애니메이션용 레이어 (scale < 1 이면 프리뷰용 축소본) */
 export async function layersFor(l: Led, kind: GuideKind, scale = 1): Promise<Layers> {
   const lay = layoutFor(l, kind);
-  if (scale === 1) checkSize(lay);
+  if (scale === 1) scale = fitScale(lay.W, lay.H);
   await ensureFontsFor(l);
   return buildLayers(l, lay, optionsFor(l, kind), await renderStyle(l), scale);
 }
@@ -70,10 +89,11 @@ async function record(l: Led, kind: GuideKind, blob: Blob, name: string, w: numb
 
 /** PNG 추출: 렌더 → IndexedDB 기록 → 저장(공유시트 / 다운로드 / 길게 눌러 저장 폴백) */
 export async function exportPng(l: Led, kind: GuideKind) {
-  const { canvas, lay } = await renderToCanvas(l, kind);
+  const { canvas, lay, scale } = await renderToCanvas(l, kind);
   const blob = await toBlob(canvas);
-  const name = fileName(l, kind, lay.W, lay.H);
-  await record(l, kind, blob, name, lay.W, lay.H, 'png');
+  const name = fileName(l, kind, canvas.width, canvas.height);
+  await record(l, kind, blob, name, canvas.width, canvas.height, 'png');
+  if (scale < 1) shrinkNote(lay, scale);
   await deliver(blob, name);
 }
 
@@ -82,10 +102,11 @@ export async function exportPngMany(leds: Led[], kinds: GuideKind[], onProgress?
   const files: { name: string; blob: Blob }[] = [];
   const total = leds.length * kinds.length;
   for (const l of leds) for (const kind of kinds) {
-    const { canvas, lay } = await renderToCanvas(l, kind);
+    const { canvas, lay, scale } = await renderToCanvas(l, kind);
     const blob = await toBlob(canvas);
-    const name = fileName(l, kind, lay.W, lay.H);
-    await record(l, kind, blob, name, lay.W, lay.H, 'png');
+    const name = fileName(l, kind, canvas.width, canvas.height);
+    await record(l, kind, blob, name, canvas.width, canvas.height, 'png');
+    if (scale < 1) shrinkNote(lay, scale);
     files.push({ name, blob });
     onProgress?.(files.length, total);
     await new Promise((r) => setTimeout(r, 0));
@@ -114,9 +135,11 @@ export async function exportVideo(l: Led, kind: GuideKind, variant: VideoVariant
   const st = await renderStyle(l);
   let blob: Blob | null = null, L: Layers | null = null;
   if (format === 'prores') {
-    L = buildLayers(l, lay, optionsFor(l, kind), st, 1);
+    const sc = fitScale(lay.W, lay.H);
+    L = buildLayers(l, lay, optionsFor(l, kind), st, sc);
     onProgress(0);
     blob = await encodeVideoProRes(L, variant, onProgress);
+    if (sc < 1) shrinkNote(lay, sc);
   } else {
     let lastErr: unknown = null;
     for (const c of await encodeCandidates(lay.W, lay.H)) {
