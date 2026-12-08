@@ -124,7 +124,7 @@ function ImportDialog({ led, draft: d, setDraft, onClose }: { led: Led; draft: D
       const x = c.getContext('2d')!;
       x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
       if (img.current?.complete) { x.globalAlpha = 0.55; x.drawImage(img.current, 0, 0, c.width, c.height); x.globalAlpha = 1; }
-      x.font = `600 ${Math.max(10, Math.min(18, c.width / 50))}px Pretendard, sans-serif`;
+      x.font = `600 ${Math.max(10, Math.min(18, c.width / 50))}px Paperlogy, sans-serif`;
       x.textBaseline = 'top';
       d.rows.forEach((r, i) => {
         const on = r.on;

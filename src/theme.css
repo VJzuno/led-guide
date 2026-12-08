@@ -1,11 +1,12 @@
-/* 폰트: Pretendard (public/fonts, 사용자 제공 OTF → woff2) */
-@font-face { font-family: 'Pretendard'; font-weight: 400; font-style: normal; font-display: swap; src: url('/fonts/Pretendard-Regular.woff2') format('woff2'); }
-@font-face { font-family: 'Pretendard'; font-weight: 500; font-style: normal; font-display: swap; src: url('/fonts/Pretendard-Medium.woff2') format('woff2'); }
-@font-face { font-family: 'Pretendard'; font-weight: 600; font-style: normal; font-display: swap; src: url('/fonts/Pretendard-SemiBold.woff2') format('woff2'); }
-@font-face { font-family: 'Pretendard'; font-weight: 700; font-style: normal; font-display: swap; src: url('/fonts/Pretendard-Bold.woff2') format('woff2'); }
-@font-face { font-family: 'Pretendard'; font-weight: 800; font-style: normal; font-display: swap; src: url('/fonts/Pretendard-ExtraBold.woff2') format('woff2'); }
+/* 폰트: Paperlogy (public/fonts, 사용자 제공 OTF → woff2) */
+@font-face { font-family: 'Paperlogy'; font-weight: 400; font-style: normal; font-display: swap; src: url('/fonts/Paperlogy-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 500; font-style: normal; font-display: swap; src: url('/fonts/Paperlogy-Medium.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 600; font-style: normal; font-display: swap; src: url('/fonts/Paperlogy-SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 700; font-style: normal; font-display: swap; src: url('/fonts/Paperlogy-Bold.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 800; font-style: normal; font-display: swap; src: url('/fonts/Paperlogy-ExtraBold.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 900; font-style: normal; font-display: swap; src: url('/fonts/Paperlogy-Black.woff2') format('woff2'); }
 /* 제목용: 어떤 굵기로 불러도 ExtraBold (예전 Anton 자리) */
-@font-face { font-family: 'ZunoTitle'; font-weight: 100 900; font-style: normal; font-display: swap; src: url('/fonts/Pretendard-ExtraBold.woff2') format('woff2'); }
+@font-face { font-family: 'ZunoTitle'; font-weight: 100 900; font-style: normal; font-display: swap; src: url('/fonts/Paperlogy-ExtraBold.woff2') format('woff2'); }
 
 /* ============ 앱 UI 컬러 (여기만 바꾸면 화면 색이 바뀜) ============ */
 :root {
@@ -886,11 +887,11 @@ details.sec:not([open]) > summary { border-radius: 6px; }
   .ed-main .preview { position: sticky; top: calc(var(--tb-h, 0px) + 4px); z-index: 25; box-shadow: 0 8px 18px rgba(0,0,0,.55) !important; }
 }
 
-/* 폰트 전부 Pretendard (2026-12-02) */
+/* 폰트 전부 Paperlogy (2026-12-02) */
 :root {
-  --f-title: 'ZunoTitle', 'Pretendard', -apple-system, sans-serif;
-  --f-body: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif;
-  --f-mono: 'Pretendard', -apple-system, sans-serif;
+  --f-title: 'ZunoTitle', 'Paperlogy', -apple-system, sans-serif;
+  --f-body: 'Paperlogy', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  --f-mono: 'Paperlogy', -apple-system, sans-serif;
 }
 body, button, input, select, textarea { font-family: var(--f-body); }
 .num, .mono, .tag, .stat, table.coords { font-variant-numeric: tabular-nums; }
@@ -932,7 +933,7 @@ body, button, input, select, textarea { font-family: var(--f-body); }
 .club-title { font-size: 24px; font-weight: 600; letter-spacing: -.01em; }
 .club-sub { font-size: 13.5px; color: var(--muted, #8E8E8E); margin-top: 2px; }
 
-.club-word { font: 800 clamp(40px, 7vw, 84px)/1 'Pretendard', sans-serif; color: var(--accent); letter-spacing: -.03em; }
+.club-word { font: 800 clamp(40px, 7vw, 84px)/1 'Paperlogy', sans-serif; color: var(--accent); letter-spacing: -.03em; }
 
 /* CLUB ACE 로고: 탭 아이콘은 로고의 A 부분만 잘라 글자색으로 (1080 원본에서 208,151 기준 663 정사각) */
 .ace-mark { display: block; width: 25px; height: 25px; background: currentColor;
@@ -1170,3 +1171,12 @@ img.tint { filter: url(#zuno-tint); opacity: .9 !important; }
 /* 폰에서 화면이 좌우로 밀리지 않게 (가로 넘침은 잘라냄) · 아이폰 iframe 이 내용 폭만큼 늘어나는 문제 방지 */
 html, body { overflow-x: clip; }
 .tool-frame { width: 1px; min-width: 100%; }
+
+/* Paperlogy 굵기 체계 (2026-12-09): 큰 제목 800 · 화면 제목 800 · 카드/항목 이름 700 · 버튼 600(주 버튼 700) · 본문 400~500 */
+.home-title, .home-hero h1, .club-title { font-weight: 800; letter-spacing: -.02em; }
+.ah-title { font-weight: 800; }
+.tool-name, .tool-title, .layer-row .lname-text, .show-res, .stat b, .card h3 { font-weight: 700; }
+.btn { font-weight: 600 !important; }
+.btn.primary, .home-go { font-weight: 700 !important; }
+.seg button, .chip { font-weight: 600 !important; }
+.seg button.on, .seg button[aria-pressed="true"], .chip.on { font-weight: 700 !important; }

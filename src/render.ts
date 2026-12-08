@@ -29,8 +29,8 @@ export const MOTION = {
   pngTime: 0.9,       // PNG 정지 프레임 시점
 };
 
-const F_TITLE = '"ZunoTitle", Pretendard, sans-serif';
-const F_MONO = 'Pretendard, sans-serif';
+const F_TITLE = '"ZunoTitle", Paperlogy, sans-serif';
+const F_MONO = 'Paperlogy, sans-serif';
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const fmt = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
@@ -581,9 +581,9 @@ export async function loadGuideFonts() {
   try {
     await Promise.all([
       document.fonts.load('40px ZunoTitle', 'ABC가'),
-      document.fonts.load('500 20px Pretendard', '0123가A'),
-      document.fonts.load('400 20px Pretendard', '가A'),
-      document.fonts.load('600 20px Pretendard', '가A'),
+      document.fonts.load('500 20px Paperlogy', '0123가A'),
+      document.fonts.load('400 20px Paperlogy', '가A'),
+      document.fonts.load('600 20px Paperlogy', '가A'),
       loadLogo(),
     ]);
   } catch { /* ignore */ }

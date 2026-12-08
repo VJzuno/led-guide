@@ -1,14 +1,15 @@
-/* 도구 화면 공통 글꼴: 글자·숫자 모두 Pretendard (앱과 같게) */
-@font-face { font-family: 'Pretendard'; font-weight: 400; font-display: swap; src: url('/fonts/Pretendard-Regular.woff2') format('woff2'); }
-@font-face { font-family: 'Pretendard'; font-weight: 500; font-display: swap; src: url('/fonts/Pretendard-Medium.woff2') format('woff2'); }
-@font-face { font-family: 'Pretendard'; font-weight: 600; font-display: swap; src: url('/fonts/Pretendard-SemiBold.woff2') format('woff2'); }
-@font-face { font-family: 'Pretendard'; font-weight: 700; font-display: swap; src: url('/fonts/Pretendard-Bold.woff2') format('woff2'); }
-@font-face { font-family: 'Pretendard'; font-weight: 800; font-display: swap; src: url('/fonts/Pretendard-ExtraBold.woff2') format('woff2'); }
+/* 도구 화면 공통 글꼴: 글자·숫자 모두 Paperlogy (앱과 같게) */
+@font-face { font-family: 'Paperlogy'; font-weight: 400; font-display: swap; src: url('/fonts/Paperlogy-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 500; font-display: swap; src: url('/fonts/Paperlogy-Medium.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 600; font-display: swap; src: url('/fonts/Paperlogy-SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 700; font-display: swap; src: url('/fonts/Paperlogy-Bold.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 800; font-display: swap; src: url('/fonts/Paperlogy-ExtraBold.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 900; font-display: swap; src: url('/fonts/Paperlogy-Black.woff2') format('woff2'); }
 :root {
-  --font-ui: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif !important;
-  --font-num: 'Pretendard', -apple-system, sans-serif !important;
-  --f-body: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif !important;
-  --f-mono: 'Pretendard', -apple-system, sans-serif !important;
+  --font-ui: 'Paperlogy', -apple-system, 'Apple SD Gothic Neo', sans-serif !important;
+  --font-num: 'Paperlogy', -apple-system, sans-serif !important;
+  --f-body: 'Paperlogy', -apple-system, 'Apple SD Gothic Neo', sans-serif !important;
+  --f-mono: 'Paperlogy', -apple-system, sans-serif !important;
 }
-body, button, input, select, textarea, kbd, code { font-family: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif; }
-textarea, input[type=text], .mono, .roomcode, #aliases { font-family: 'Pretendard', -apple-system, sans-serif !important; }
+body, button, input, select, textarea, kbd, code { font-family: 'Paperlogy', -apple-system, 'Apple SD Gothic Neo', sans-serif; }
+textarea, input[type=text], .mono, .roomcode, #aliases { font-family: 'Paperlogy', -apple-system, sans-serif !important; }
