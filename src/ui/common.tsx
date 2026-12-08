@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { DEFAULT_TYPO, DEFAULT_MOTION, type Led, type GuideKind, type GuideOptions, type Typography, type MotionCfg } from '../types';
-import { renderToCanvas, layersFor, layoutFor, exportPng, exportVideo } from '../export';
+import { renderToCanvas, layersFor, layoutFor, exportPng, exportGapMask, exportVideo } from '../export';
 import { useStore, toast, updateLed } from '../store';
 import { drawFrame, buildTimeline, buildDuration, motionOf, MOTION, DEFAULT_LOGO_URL, type Layers } from '../render';
 import { snapPos } from '../layout';
@@ -551,29 +551,32 @@ export function ExportButtons({ led, kind, onCopy, video = true }: { led: Led; k
   const [prog, setProg] = useState(0);
   const [fmt, setFmtS] = useState<'prores' | 'mp4'>(() => { try { return localStorage.getItem('zuno.videoFmt') === 'mp4' ? 'mp4' : 'prores'; } catch { return 'prores'; } });
   const setFmt = (v: 'prores' | 'mp4') => { setFmtS(v); try { localStorage.setItem('zuno.videoFmt', v); } catch { /* ignore */ } };
-  const run = async (what: 'PNG' | VideoVariant) => {
+  const hasGap = layoutFor(led, kind).gaps.length > 0;
+  const run = async (what: 'PNG' | 'MASK' | VideoVariant) => {
     if (busy) return;
     setBusy(what); setProg(0);
     try {
       if (what === 'PNG') await exportPng(led, kind);
+      else if (what === 'MASK') await exportGapMask(led, kind);
       else await exportVideo(led, kind, what, setProg, fmt);
     } catch (e: any) { toast(e?.message || '실패'); console.error(e); }
     setBusy(null);
   };
-  const label = (what: 'PNG' | VideoVariant, text: string) =>
-    busy === what ? (what === 'PNG' ? '렌더링…' : `인코딩 ${Math.round(prog * 100)}%`) : text;
+  const label = (what: 'PNG' | 'MASK' | VideoVariant, text: string) =>
+    busy === what ? (what === 'PNG' || what === 'MASK' ? '렌더링…' : `인코딩 ${Math.round(prog * 100)}%`) : text;
   return (
     <div class="stack" style="margin-top:10px">
       <div class="row">
         <button class="btn primary big grow" disabled={!!busy} onClick={() => run('PNG')}>{label('PNG', 'PNG 추출')}</button>
         <button class="btn big grow" onClick={onCopy}>좌표 복사</button>
       </div>
+      {hasGap && <button class="btn big" disabled={!!busy} onClick={() => run('MASK')}>{label('MASK', 'GAP MASK 추출')}</button>}
       {video && <Seg<'prores' | 'mp4'> value={fmt} onChange={setFmt} options={[['prores', 'ProRes (MOV)'], ['mp4', 'MP4']]} />}
       {video && <div class="row">
         <button class="btn big grow" disabled={!!busy} onClick={() => run('LOOP')}>{label('LOOP', '영상 · 루프')}</button>
         <button class="btn big grow" disabled={!!busy} onClick={() => run('BUILD')}>{label('BUILD', '영상 · 빌드업')}</button>
       </div>}
-      {busy && busy !== 'PNG' && <div class="meter"><i style={{ width: prog * 100 + '%' }} /></div>}
+      {busy && busy !== 'PNG' && busy !== 'MASK' && <div class="meter"><i style={{ width: prog * 100 + '%' }} /></div>}
       {video && <div class="small muted">{fmt === 'mp4' ? 'MP4 (H.264, 큰 화면은 줄여짐)' : 'ProRes 422 HQ (MOV) · 원본 해상도'} · {MOTION.fps}fps · 루프 {motionOf(led).loop}초 · 빌드업 {buildDuration(led).toFixed(1)}초</div>}
     </div>
   );

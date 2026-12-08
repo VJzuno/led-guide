@@ -1,11 +1,11 @@
-/* 폰트: SUIT (public/fonts, 사용자 제공 OTF → woff2) */
-@font-face { font-family: 'SUIT'; font-weight: 400; font-style: normal; font-display: swap; src: url('/fonts/SUIT-Regular.woff2') format('woff2'); }
-@font-face { font-family: 'SUIT'; font-weight: 500; font-style: normal; font-display: swap; src: url('/fonts/SUIT-Medium.woff2') format('woff2'); }
-@font-face { font-family: 'SUIT'; font-weight: 600; font-style: normal; font-display: swap; src: url('/fonts/SUIT-SemiBold.woff2') format('woff2'); }
-@font-face { font-family: 'SUIT'; font-weight: 700; font-style: normal; font-display: swap; src: url('/fonts/SUIT-Bold.woff2') format('woff2'); }
-@font-face { font-family: 'SUIT'; font-weight: 800; font-style: normal; font-display: swap; src: url('/fonts/SUIT-ExtraBold.woff2') format('woff2'); }
+/* 폰트: Pretendard (public/fonts, 사용자 제공 OTF → woff2) */
+@font-face { font-family: 'Pretendard'; font-weight: 400; font-style: normal; font-display: swap; src: url('/fonts/Pretendard-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Pretendard'; font-weight: 500; font-style: normal; font-display: swap; src: url('/fonts/Pretendard-Medium.woff2') format('woff2'); }
+@font-face { font-family: 'Pretendard'; font-weight: 600; font-style: normal; font-display: swap; src: url('/fonts/Pretendard-SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'Pretendard'; font-weight: 700; font-style: normal; font-display: swap; src: url('/fonts/Pretendard-Bold.woff2') format('woff2'); }
+@font-face { font-family: 'Pretendard'; font-weight: 800; font-style: normal; font-display: swap; src: url('/fonts/Pretendard-ExtraBold.woff2') format('woff2'); }
 /* 제목용: 어떤 굵기로 불러도 ExtraBold (예전 Anton 자리) */
-@font-face { font-family: 'ZunoTitle'; font-weight: 100 900; font-style: normal; font-display: swap; src: url('/fonts/SUIT-ExtraBold.woff2') format('woff2'); }
+@font-face { font-family: 'ZunoTitle'; font-weight: 100 900; font-style: normal; font-display: swap; src: url('/fonts/Pretendard-ExtraBold.woff2') format('woff2'); }
 
 /* ============ 앱 UI 컬러 (여기만 바꾸면 화면 색이 바뀜) ============ */
 :root {
@@ -886,11 +886,11 @@ details.sec:not([open]) > summary { border-radius: 6px; }
   .ed-main .preview { position: sticky; top: calc(var(--tb-h, 0px) + 4px); z-index: 25; box-shadow: 0 8px 18px rgba(0,0,0,.55) !important; }
 }
 
-/* 폰트 전부 SUIT (2026-12-02) */
+/* 폰트 전부 Pretendard (2026-12-02) */
 :root {
-  --f-title: 'ZunoTitle', 'SUIT', -apple-system, sans-serif;
-  --f-body: 'SUIT', -apple-system, 'Apple SD Gothic Neo', sans-serif;
-  --f-mono: 'SUIT', -apple-system, sans-serif;
+  --f-title: 'ZunoTitle', 'Pretendard', -apple-system, sans-serif;
+  --f-body: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  --f-mono: 'Pretendard', -apple-system, sans-serif;
 }
 body, button, input, select, textarea { font-family: var(--f-body); }
 .num, .mono, .tag, .stat, table.coords { font-variant-numeric: tabular-nums; }
@@ -932,7 +932,7 @@ body, button, input, select, textarea { font-family: var(--f-body); }
 .club-title { font-size: 24px; font-weight: 600; letter-spacing: -.01em; }
 .club-sub { font-size: 13.5px; color: var(--muted, #8E8E8E); margin-top: 2px; }
 
-.club-word { font: 800 clamp(40px, 7vw, 84px)/1 'SUIT', sans-serif; color: var(--accent); letter-spacing: -.03em; }
+.club-word { font: 800 clamp(40px, 7vw, 84px)/1 'Pretendard', sans-serif; color: var(--accent); letter-spacing: -.03em; }
 
 /* CLUB ACE 로고: 탭 아이콘은 로고의 A 부분만 잘라 글자색으로 (1080 원본에서 208,151 기준 663 정사각) */
 .ace-mark { display: block; width: 25px; height: 25px; background: currentColor;

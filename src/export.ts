@@ -16,9 +16,9 @@ export async function ensureFontsFor(l: Led) {
   const text = [l.name, l.header, l.number, l.pitchModel, ...l.faces.map((f) => f.name)].join('') || 'A';
   try {
     await Promise.all([
-      document.fonts.load('400 20px SUIT', text),
-      document.fonts.load('500 20px SUIT', text),
-      document.fonts.load('600 20px SUIT', text),
+      document.fonts.load('400 20px Pretendard', text),
+      document.fonts.load('500 20px Pretendard', text),
+      document.fonts.load('600 20px Pretendard', text),
       document.fonts.load('40px ZunoTitle', text),
     ]);
   } catch { /* ignore */ }
@@ -94,6 +94,25 @@ export async function exportPng(l: Led, kind: GuideKind) {
   const name = fileName(l, kind, canvas.width, canvas.height);
   await record(l, kind, blob, name, canvas.width, canvas.height, 'png');
   if (scale < 1) shrinkNote(lay, scale);
+  await deliver(blob, name);
+}
+
+/** GAP MASK: 가이드와 같은 크기, 갭 자리만 검정 · 나머지는 투명 (맨 위 레이어에 올리면 갭에 걸친 소스가 가려짐) */
+export async function exportGapMask(l: Led, kind: GuideKind) {
+  const lay = layoutFor(l, kind);
+  if (!lay.gaps.length) throw new Error('갭이 없습니다');
+  const s = fitScale(lay.W, lay.H);
+  const c = document.createElement('canvas');
+  c.width = Math.round(lay.W * s); c.height = Math.round(lay.H * s);
+  const x = c.getContext('2d')!;
+  x.fillStyle = '#000';
+  for (const g of lay.gaps) {
+    const x0 = Math.round(g.x * s), y0 = Math.round(g.y * s);
+    x.fillRect(x0, y0, Math.round((g.x + g.w) * s) - x0, Math.round((g.y + g.h) * s) - y0);
+  }
+  const blob = await toBlob(c);
+  const name = fileName(l, kind, c.width, c.height).replace(/\.png$/, '_GAPMASK.png');
+  if (s < 1) shrinkNote(lay, s);
   await deliver(blob, name);
 }
 
