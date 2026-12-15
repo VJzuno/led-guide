@@ -13,6 +13,7 @@ import type { GuideKind, Led } from '../types';
 import { TopBar, AppHeader, go, useSelection, timeAgo } from './common';
 import { onFirebaseHost } from '../cloud';
 import { cueShowsFor, selectCue, createCue } from '../tools';
+import { KakaoSection } from './Kakao';
 
 export function Projects() {
   useStore();
@@ -105,6 +106,8 @@ export function ProjectView({ id }: { id: string }) {
       {S.mode && <div class="small muted" style="margin:-4px 0 8px">탭해서 선택 · PC에서는 <b>Shift+클릭</b>으로 범위, <b>⌘/Ctrl+클릭</b>으로 하나씩</div>}
       {shows.map((s) => <ShowBlock key={s.id} pid={id} show={s} S={S} canDelete={shows.length > 1} />)}
       {!S.mode && <button class="btn block ghost add-show" onClick={() => { addShow(id); toast('공연 추가됨'); }}>+ 공연 추가</button>}
+
+      {!S.mode && <KakaoSection pid={id} />}
 
       {S.mode && (
         <div class="sel-bar">

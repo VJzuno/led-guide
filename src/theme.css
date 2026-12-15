@@ -1180,3 +1180,27 @@ html, body { overflow-x: clip; }
 .btn.primary, .home-go { font-weight: 700 !important; }
 .seg button, .chip { font-weight: 600 !important; }
 .seg button.on, .seg button[aria-pressed="true"], .chip.on { font-weight: 700 !important; }
+
+/* ---------- 카톡방 배경 · 프로필 (행사 화면) ---------- */
+.kk-card { margin-bottom: 12px; }
+.kk-card .show-head { flex-wrap: wrap; }
+.kk-logo { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--g-line, var(--line)); }
+.kk-logo-head { display: flex; align-items: center; gap: 8px; }
+.kk-logo-head .kk-name { flex: 1; min-width: 0; }
+.kk-thumb { flex: none; width: 56px; height: 44px; border-radius: 10px; border: 1px solid var(--line); padding: 4px; display: grid; place-items: center;
+  background: repeating-conic-gradient(#2a2a2a 0 25%, #1a1a1a 0 50%) 0 0 / 12px 12px; cursor: pointer; }
+.kk-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.kk-menu { margin-top: 10px; }
+.kk-styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin-top: 12px; }
+.kk-style { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 14px; border: 1px solid var(--line); background: rgba(0,0,0,.35); }
+.kk-previews { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 6px 0; }
+.kk-prev { display: block; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); }
+.kk-prev.bg { height: 190px; width: auto; aspect-ratio: 1290 / 2796; }
+.kk-prev.pf { height: 110px; width: 110px; }
+.kk-file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kk-colors { gap: 8px; align-items: center; }
+.kk-color { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+.kk-color .color-in { width: 40px; height: 34px; }
+.kk-add { width: 100%; margin-top: 14px; flex-direction: column; gap: 4px; }
+.kk-add.over { border-color: var(--accent); }
+.kk-add-style { min-height: 120px; }

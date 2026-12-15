@@ -19,10 +19,43 @@ export interface Project {
   logo?: string;
   /** 행사 로고 크기 (%) · 없으면 100. 목록 카드와 행사 화면 맨 위에 같이 적용 */
   logoSize?: number;
+  /** 카톡방 배경·프로필 세트 (로고별 색상 세트) */
+  kakao?: KakaoKit;
   createdAt: number;
   updatedAt: number;
   deletedAt?: number;
 }
+
+/* ---------- 카톡방 배경·프로필 (프로젝트 안) ----------
+ * 로고 하나에 색상 세트 여러 개. 색상 세트 하나 = 배경(BG) + 프로필(PF) PNG 한 쌍 */
+export interface KakaoStyle {
+  id: string;
+  name: string;
+  /** original = 로고 원래 색 · solid = 한 가지 색 · gradient = 두 색 그라데이션 */
+  mode: 'original' | 'solid' | 'gradient';
+  c1: string;
+  c2: string;
+  /** 그라데이션 방향: v = 위→아래, h = 왼쪽→오른쪽 */
+  dir: 'v' | 'h';
+  /** 바탕색 */
+  bg: string;
+}
+export interface KakaoLogo {
+  id: string;
+  name: string;
+  /** 투명 배경 로고 (data URL, 긴 변 최대 1200px) */
+  src: string;
+  /** 배경에서 로고 폭 (캔버스 폭 대비 %) */
+  bgSize: number;
+  /** 배경에서 로고 밝기 (%) · 낮을수록 어둡게 깔림 */
+  bgDim: number;
+  /** 배경에서 로고 위아래 위치 (캔버스 높이 대비 %, + = 아래) */
+  bgY: number;
+  /** 프로필에서 로고 폭 (%) */
+  pfSize: number;
+  styles: KakaoStyle[];
+}
+export interface KakaoKit { logos: KakaoLogo[] }
 
 export interface Face {
   id: string;

@@ -235,6 +235,7 @@ export function duplicateProject(id: string) {
   if (!src) return;
   const p = createProject(src.name + ' 복사본');
   if (src.shows) updateProject(p.id, { shows: structuredClone(src.shows) });
+  if (src.kakao) updateProject(p.id, { kakao: structuredClone(src.kakao) });
   for (const l of ledsOf(id)) duplicateLed(l.id, p.id, false);
   for (const b of bordersOf(id)) duplicateBorder(b.id, p.id, false);
 }
