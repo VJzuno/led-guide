@@ -1,6 +1,7 @@
-/* 카톡방 배경(BG) · 프로필(PF) 만들기
+/* 카톡방 배경(BG) · 프로필(PF) · 맥북 배경(MAC) 만들기
  * - 로고(투명 PNG)의 모양을 그대로 두고 색만 바꿈 (원래 색 / 단색 / 그라데이션)
- * - 배경: 세로 화면, 로고를 어둡게 깔아 둠 · 프로필: 정사각형, 로고를 또렷하게 */
+ * - 배경: 세로 화면, 로고를 어둡게 깔아 둠 · 프로필: 정사각형, 로고를 또렷하게
+ * - 맥북 배경: PC 카톡방 창(400×600), 배경과 같은 설정(크기·밝기·위치)으로 */
 import type { KakaoKit, KakaoLogo, KakaoStyle, Project } from './types';
 import { getProject, updateProject, uid } from './store';
 import { deliverMany } from './export';
@@ -8,7 +9,10 @@ import { deliverMany } from './export';
 /** 배경: 요즘 폰 화면 비율(9:19.5) · 프로필: 정사각형 */
 export const KAKAO_BG = { w: 1290, h: 2796 };
 export const KAKAO_PF = { w: 1080, h: 1080 };
-export type KakaoKind = 'BG' | 'PF';
+export const KAKAO_MAC = { w: 400, h: 600 };
+export type KakaoKind = 'BG' | 'PF' | 'MAC';
+export const KAKAO_KINDS: KakaoKind[] = ['BG', 'PF', 'MAC'];
+const SIZE: Record<KakaoKind, { w: number; h: number }> = { BG: KAKAO_BG, PF: KAKAO_PF, MAC: KAKAO_MAC };
 
 /** 새 색상 세트 (p 에서 값을 이어받아도 id 는 항상 새로) */
 export const newStyle = (p: Partial<KakaoStyle> = {}): KakaoStyle => ({
@@ -84,7 +88,8 @@ function tinted(img: HTMLImageElement, w: number, h: number, s: KakaoStyle) {
 
 /** 배경/프로필 한 장 그리기. scale < 1 이면 미리보기용으로 작게 */
 export async function drawKakao(canvas: HTMLCanvasElement, logo: KakaoLogo, s: KakaoStyle, kind: KakaoKind, scale = 1) {
-  const S = kind === 'BG' ? KAKAO_BG : KAKAO_PF;
+  const S = SIZE[kind];
+  const bgLike = kind !== 'PF'; // 배경 · 맥북 배경: 로고를 어둡게
   const W = Math.round(S.w * scale), H = Math.round(S.h * scale);
   canvas.width = W; canvas.height = H;
   const g = canvas.getContext('2d')!;
@@ -94,13 +99,13 @@ export async function drawKakao(canvas: HTMLCanvasElement, logo: KakaoLogo, s: K
   try { img = await loadImg(logo.src); } catch { return canvas; }
   const ar = img.naturalWidth / img.naturalHeight || 1;
   // 폭 기준 크기, 너무 세로로 긴 로고는 높이로 제한
-  const pct = (kind === 'BG' ? logo.bgSize : logo.pfSize) / 100;
+  const pct = (bgLike ? logo.bgSize : logo.pfSize) / 100;
   let w = W * pct, h = w / ar;
-  const maxH = (kind === 'BG' ? W : H) * pct;
+  const maxH = (bgLike ? W : H) * pct;
   if (h > maxH) { h = maxH; w = h * ar; }
   const x = (W - w) / 2;
-  const y = (H - h) / 2 + (kind === 'BG' ? (logo.bgY / 100) * H : 0);
-  g.globalAlpha = kind === 'BG' ? Math.max(0, Math.min(1, logo.bgDim / 100)) : 1;
+  const y = (H - h) / 2 + (bgLike ? (logo.bgY / 100) * H : 0);
+  g.globalAlpha = bgLike ? Math.max(0, Math.min(1, logo.bgDim / 100)) : 1;
   g.drawImage(tinted(img, w, h, s), x, y, w, h);
   g.globalAlpha = 1;
   return canvas;
@@ -108,14 +113,14 @@ export async function drawKakao(canvas: HTMLCanvasElement, logo: KakaoLogo, s: K
 
 /* ---------- 파일 ---------- */
 const safe = (s: string) => (s || '').trim().replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, '_');
-/** 예: TM_Seoul_BG.png · TM_Seoul_PF.png (색 이름이 비었으면 로고 이름만) */
+/** 예: TM_Seoul_BG.png · TM_Seoul_PF.png · TM_Seoul_MAC.png (색 이름이 비었으면 로고 이름만) */
 export const kakaoFileName = (logo: KakaoLogo, s: KakaoStyle, kind: KakaoKind) =>
   [safe(logo.name) || 'LOGO', safe(s.name)].filter(Boolean).join('_') + `_${kind}.png`;
 
 const toBlob = (c: HTMLCanvasElement) => new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('PNG 만들기 실패'))), 'image/png'));
 
-/** 로고·색상 세트 목록을 BG+PF PNG로 저장 (여러 장이면 PC는 ZIP, 아이폰은 공유 시트) */
-export async function exportKakao(items: { logo: KakaoLogo; style: KakaoStyle }[], kinds: KakaoKind[] = ['BG', 'PF'], onProgress?: (d: number, t: number) => void) {
+/** 로고·색상 세트 목록을 BG+PF+MAC PNG로 저장 (여러 장이면 PC는 ZIP, 아이폰은 공유 시트) */
+export async function exportKakao(items: { logo: KakaoLogo; style: KakaoStyle }[], kinds: KakaoKind[] = KAKAO_KINDS, onProgress?: (d: number, t: number) => void) {
   const files: { name: string; blob: Blob }[] = [];
   const total = items.length * kinds.length;
   for (const { logo, style } of items) for (const kind of kinds) {

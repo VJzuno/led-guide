@@ -3,11 +3,11 @@ import type { KakaoLogo, KakaoStyle } from '../types';
 import { getProject, toast, ask } from '../store';
 import {
   kitOf, editKit, editLogo, editStyle, newLogo, newStyle, kakaoLogoUrl, drawKakao, exportKakao, kakaoFileName,
-  KAKAO_BG, KAKAO_PF, type KakaoKind,
+  KAKAO_BG, KAKAO_PF, KAKAO_MAC, KAKAO_KINDS, type KakaoKind,
 } from '../kakao';
 import { Seg, Slider } from './common';
 
-/** 행사 화면: 카톡방 배경 · 프로필 세트 (로고별로 색상 세트를 만들어 BG+PF PNG로 뽑기) */
+/** 행사 화면: 카톡방 배경 · 프로필 · 맥북 배경 세트 (로고별로 색상 세트를 만들어 BG+PF+MAC PNG로 뽑기) */
 export function KakaoSection({ pid }: { pid: string }) {
   const p = getProject(pid);
   const [busy, setBusy] = useState('');
@@ -35,7 +35,7 @@ export function KakaoSection({ pid }: { pid: string }) {
   const saveAll = async () => {
     const items = kit.logos.flatMap((logo) => logo.styles.map((style) => ({ logo, style })));
     if (!items.length) return;
-    try { const n = await exportKakao(items, ['BG', 'PF'], (d, t) => setBusy(`${d}/${t}`)); toast(`${n}장 저장`); }
+    try { const n = await exportKakao(items, KAKAO_KINDS, (d, t) => setBusy(`${d}/${t}`)); toast(`${n}장 저장`); }
     catch (e: any) { toast(e?.message || '저장 실패'); }
     setBusy('');
   };
@@ -45,9 +45,9 @@ export function KakaoSection({ pid }: { pid: string }) {
       <div class="show-head">
         <div style="min-width:0">
           <div class="show-name">카톡방</div>
-          <div class="small muted">배경 {KAKAO_BG.w}×{KAKAO_BG.h} · 프로필 {KAKAO_PF.w}×{KAKAO_PF.h} · 로고 {kit.logos.length} · 세트 {sets}</div>
+          <div class="small muted">배경 {KAKAO_BG.w}×{KAKAO_BG.h} · 프로필 {KAKAO_PF.w}×{KAKAO_PF.h} · 맥북 {KAKAO_MAC.w}×{KAKAO_MAC.h} · 로고 {kit.logos.length} · 세트 {sets}</div>
         </div>
-        {sets > 0 && <button class="btn primary" disabled={!!busy} onClick={saveAll}>{busy ? `저장 중 ${busy}` : `전체 저장 (${sets * 2}장)`}</button>}
+        {sets > 0 && <button class="btn primary" disabled={!!busy} onClick={saveAll}>{busy ? `저장 중 ${busy}` : `전체 저장 (${sets * KAKAO_KINDS.length}장)`}</button>}
       </div>
 
       {kit.logos.map((l, i) => <LogoBlock key={l.id} pid={pid} logo={l} first={i === 0} last={i === kit.logos.length - 1} />)}
@@ -139,13 +139,14 @@ function StyleCard({ pid, logo, s }: { pid: string; logo: KakaoLogo; s: KakaoSty
       <div class="kk-previews">
         <Preview logo={logo} s={s} kind="BG" />
         <Preview logo={logo} s={s} kind="PF" />
+        <Preview logo={logo} s={s} kind="MAC" />
       </div>
       <div class="row" style="gap:6px">
         <input class="input" value={s.name} placeholder="색 이름 (예: Seoul)" aria-label="색 이름"
           onInput={(e) => up((x) => { x.name = (e.target as HTMLInputElement).value; })} />
         <button class="btn icon ghost" aria-label="색상 메뉴" onClick={() => setMenu(!menu)}>⋯</button>
       </div>
-      <div class="small muted mono kk-file">{kakaoFileName(logo, s, 'BG').replace(/\.png$/, '')} · {kakaoFileName(logo, s, 'PF').replace(/\.png$/, '')}</div>
+      <div class="small muted mono kk-file">{kakaoFileName(logo, s, 'BG').replace(/_BG\.png$/, '')} · _BG · _PF · _MAC</div>
       <Seg value={s.mode} options={[['original', '원래 색'], ['solid', '단색'], ['gradient', '그라데이션']]} onChange={(v) => up((x) => { x.mode = v; })} />
       <div class="row wrap kk-colors">
         {s.mode !== 'original' && color(s.mode === 'gradient' ? (s.dir === 'h' ? '왼쪽' : '위') : '로고', s.c1, (c) => up((x) => { x.c1 = c; }))}
@@ -170,7 +171,7 @@ function Preview({ logo, s, kind }: { logo: KakaoLogo; s: KakaoStyle; kind: Kaka
   const ref = useRef<HTMLCanvasElement>(null);
   const key = JSON.stringify([logo.src.length, logo.src.slice(-32), logo.bgSize, logo.bgDim, logo.bgY, logo.pfSize, s.mode, s.c1, s.c2, s.dir, s.bg]);
   useEffect(() => {
-    if (ref.current) drawKakao(ref.current, logo, s, kind, kind === 'BG' ? 0.16 : 0.3);
+    if (ref.current) drawKakao(ref.current, logo, s, kind, kind === 'BG' ? 0.16 : kind === 'PF' ? 0.3 : 0.5);
   }, [key, kind]);
-  return <canvas ref={ref} class={'kk-prev ' + kind.toLowerCase()} title={kind === 'BG' ? '배경' : '프로필'} />;
+  return <canvas ref={ref} class={'kk-prev ' + kind.toLowerCase()} title={kind === 'BG' ? '배경' : kind === 'PF' ? '프로필' : '맥북 배경 400×600'} />;
 }
