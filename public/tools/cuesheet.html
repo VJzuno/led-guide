@@ -311,6 +311,12 @@
           <input type="color" id="paletteNumber" value="#ffffff">
           <label class="auto-label"><input type="checkbox" id="paletteNumberAuto" checked> 테두리색 따라 자동</label>
         </div>
+        <div class="row"><label>아티스트명</label><input type="text" id="paletteArtist" placeholder="비우면 아래 아티스트명 그대로"></div>
+        <div class="row">
+          <label>아티스트색</label>
+          <input type="color" id="paletteArtistColor" value="#ff5a1f">
+          <label class="auto-label"><input type="checkbox" id="paletteArtistColorAuto" checked> 아래 기본 색 그대로</label>
+        </div>
         <div class="row" style="gap:8px;">
           <button id="addPaletteBtn" style="flex:1;">+ 새 팔레트</button>
           <button id="deletePaletteBtn" style="flex:1;">삭제</button>
@@ -356,7 +362,7 @@
       <details class="panel-section" id="sec-artist" open>
         <summary>아티스트명 (상단)</summary>
         <div class="row checkbox-row"><input type="checkbox" id="artistToggle" checked><label style="width:auto;">상단에 아티스트명 표시</label></div>
-        <div class="row"><label>이름</label><input type="text" id="artistText" placeholder="예: SOYEON" value=""></div>
+        <div class="row"><label>이름</label><input type="text" id="artistText" placeholder="예: SOYEON (팔레트마다 바꿀 수 있어요)" value=""></div>
         <div class="row"><label>폰트</label><select id="artistFontSelect"></select></div>
         <div class="row"><label></label><input type="text" id="artistFontCustom" placeholder="직접 입력 (설치된 폰트명)"></div>
         <div class="row"><label>색상</label><input type="color" id="artistColor" value="#ff5a1f"></div>
@@ -530,6 +536,9 @@
   const paletteTextInput = el("paletteText");
   const paletteNumberInput = el("paletteNumber");
   const paletteNumberAutoInput = el("paletteNumberAuto");
+  const paletteArtistInput = el("paletteArtist");
+  const paletteArtistColorInput = el("paletteArtistColor");
+  const paletteArtistColorAutoInput = el("paletteArtistColorAuto");
   const addPaletteBtn = el("addPaletteBtn");
   const deletePaletteBtn = el("deletePaletteBtn");
   const itemPaletteSelectEl = el("itemPaletteSelect");
@@ -601,7 +610,10 @@
   function settingsForItem(item) {
     const g = globalSettings();
     const p = paletteForItem(item);
-    return { ...g, bgColor: p.bgColor, borderColor: p.borderColor, textColor: p.textColor, numberColor: numberColorForPalette(p) };
+    // 팔레트마다 아티스트명·색을 따로 둘 수 있음 (비어 있거나 자동이면 아티스트명 섹션 값)
+    const artistText = (p.artistText || "").trim() ? p.artistText : g.artistText;
+    const artistColor = p.artistColorAuto === false && p.artistColor ? p.artistColor : g.artistColor;
+    return { ...g, bgColor: p.bgColor, borderColor: p.borderColor, textColor: p.textColor, numberColor: numberColorForPalette(p), artistText, artistColor };
   }
 
   function scaledSettingsForItem(item, thumbWidth) {
@@ -658,7 +670,14 @@
     paletteBorderInput.value = p.borderColor;
     paletteTextInput.value = p.textColor;
     syncNumberControls(p);
+    syncArtistControls(p);
     deletePaletteBtn.disabled = palettes.length <= 1;
+  }
+
+  function syncArtistControls(p) {
+    paletteArtistInput.value = p.artistText || "";
+    paletteArtistColorAutoInput.checked = p.artistColorAuto !== false;
+    paletteArtistColorInput.value = (p.artistColorAuto === false && p.artistColor) ? p.artistColor : artistColorInput.value;
   }
 
   function syncNumberControls(p) {
@@ -716,6 +735,35 @@
     syncNumberControls(p);
     renderList(); renderPreview(); persist();
   });
+
+  paletteArtistInput.addEventListener("input", () => {
+    const p = paletteById(selectedPaletteId);
+    if (!p) return;
+    p.artistText = paletteArtistInput.value;
+    renderList(); renderPreview(); persist();
+  });
+
+  // 아티스트색을 직접 고르면 기본 색 따라가기가 해제된다
+  paletteArtistColorInput.addEventListener("input", () => {
+    const p = paletteById(selectedPaletteId);
+    if (!p) return;
+    p.artistColor = paletteArtistColorInput.value;
+    p.artistColorAuto = false;
+    paletteArtistColorAutoInput.checked = false;
+    renderList(); renderPreview(); persist();
+  });
+
+  paletteArtistColorAutoInput.addEventListener("change", () => {
+    const p = paletteById(selectedPaletteId);
+    if (!p) return;
+    p.artistColorAuto = paletteArtistColorAutoInput.checked;
+    if (!p.artistColorAuto && !p.artistColor) p.artistColor = artistColorInput.value;
+    syncArtistControls(p);
+    renderList(); renderPreview(); persist();
+  });
+
+  // 아티스트명 섹션의 기본 색이 바뀌면, 자동인 팔레트의 색 표시도 맞춤
+  artistColorInput.addEventListener("input", () => { const p = paletteById(selectedPaletteId); if (p) syncArtistControls(p); });
 
   addPaletteBtn.addEventListener("click", () => {
     const p = { id: uid(), name: "새 팔레트 " + (palettes.length + 1), bgColor: "#000000", borderColor: "#ffffff", textColor: "#ffffff", numberAuto: true, numberColor: "#ffffff" };
