@@ -1226,9 +1226,11 @@
 
   // ---------- Filename helper ----------
   function suggestedFileName(item, index) {
-    const numberPart = (item.number || "").trim();
-    const titlePart = (item.title || "").split("\n")[0].trim();
-    const raw = [numberPart, titlePart].filter(Boolean).join(" ");
+    // 파일 이름: 아티스트명-곡제목 (팔레트별 아티스트명 반영, 아티스트명이 없으면 곡제목만)
+    const s = settingsForItem(item);
+    const artistPart = s.artistEnabled ? (s.artistText || "").trim() : "";
+    const titlePart = (item.title || "").split("\n").map(t => t.trim()).filter(Boolean).join(" ");
+    const raw = [artistPart, titlePart].filter(Boolean).join("-");
     let cleaned = raw.replace(/[\/\\:*?"<>|]/g, "_");
     if (!cleaned) cleaned = "thumbnail_" + (index + 1);
     if (cleaned.length > 60) cleaned = cleaned.slice(0, 60);
