@@ -197,6 +197,29 @@
     .list-actions { padding-bottom: 72px; }
     .style-body { padding-bottom: 80px; }
   }
+  /* 큐시트 폰트 프리셋 (그릴 때만 받음). PROS는 유료 폰트라 앱에 넣지 않고, 설치된 기기에서만 씀 */
+  @font-face { font-family: 'PROS'; font-style: normal; font-display: swap; src: local('PROS'), local('PROS Regular'), local('PROS-Regular'); }
+  @font-face { font-family: 'Gmarket Sans'; font-weight: 300; font-style: normal; font-display: swap; src: url('fonts/GmarketSans-Light.woff2') format('woff2'); }
+  @font-face { font-family: 'Gmarket Sans'; font-weight: 500; font-style: normal; font-display: swap; src: url('fonts/GmarketSans-Medium.woff2') format('woff2'); }
+  @font-face { font-family: 'Gmarket Sans'; font-weight: 700; font-style: normal; font-display: swap; src: url('fonts/GmarketSans-Bold.woff2') format('woff2'); }
+  @font-face { font-family: 'Paperlogy'; font-weight: 400; font-style: normal; font-display: swap; src: url('../fonts/Paperlogy-Regular.woff2') format('woff2'); }
+  @font-face { font-family: 'Paperlogy'; font-weight: 500; font-style: normal; font-display: swap; src: url('../fonts/Paperlogy-Medium.woff2') format('woff2'); }
+  @font-face { font-family: 'Paperlogy'; font-weight: 600; font-style: normal; font-display: swap; src: url('../fonts/Paperlogy-SemiBold.woff2') format('woff2'); }
+  @font-face { font-family: 'Paperlogy'; font-weight: 700; font-style: normal; font-display: swap; src: url('../fonts/Paperlogy-Bold.woff2') format('woff2'); }
+  @font-face { font-family: 'Paperlogy'; font-weight: 800; font-style: normal; font-display: swap; src: url('../fonts/Paperlogy-ExtraBold.woff2') format('woff2'); }
+  @font-face { font-family: 'Paperlogy'; font-weight: 900; font-style: normal; font-display: swap; src: url('../fonts/Paperlogy-Black.woff2') format('woff2'); }
+  @font-face { font-family: 'Pretendard'; font-weight: 400; font-style: normal; font-display: swap; src: url('fonts/Pretendard-Regular.woff2') format('woff2'); }
+  @font-face { font-family: 'Pretendard'; font-weight: 500; font-style: normal; font-display: swap; src: url('fonts/Pretendard-Medium.woff2') format('woff2'); }
+  @font-face { font-family: 'Pretendard'; font-weight: 600; font-style: normal; font-display: swap; src: url('fonts/Pretendard-SemiBold.woff2') format('woff2'); }
+  @font-face { font-family: 'Pretendard'; font-weight: 700; font-style: normal; font-display: swap; src: url('fonts/Pretendard-Bold.woff2') format('woff2'); }
+  @font-face { font-family: 'Pretendard'; font-weight: 800; font-style: normal; font-display: swap; src: url('fonts/Pretendard-ExtraBold.woff2') format('woff2'); }
+  @font-face { font-family: 'Pretendard'; font-weight: 900; font-style: normal; font-display: swap; src: url('fonts/Pretendard-Black.woff2') format('woff2'); }
+  @font-face { font-family: 'Freesentation'; font-weight: 400; font-style: normal; font-display: swap; src: url('fonts/Freesentation-Regular.woff2') format('woff2'); }
+  @font-face { font-family: 'Freesentation'; font-weight: 500; font-style: normal; font-display: swap; src: url('fonts/Freesentation-Medium.woff2') format('woff2'); }
+  @font-face { font-family: 'Freesentation'; font-weight: 600; font-style: normal; font-display: swap; src: url('fonts/Freesentation-SemiBold.woff2') format('woff2'); }
+  @font-face { font-family: 'Freesentation'; font-weight: 700; font-style: normal; font-display: swap; src: url('fonts/Freesentation-Bold.woff2') format('woff2'); }
+  @font-face { font-family: 'Freesentation'; font-weight: 800; font-style: normal; font-display: swap; src: url('fonts/Freesentation-ExtraBold.woff2') format('woff2'); }
+  @font-face { font-family: 'Freesentation'; font-weight: 900; font-style: normal; font-display: swap; src: url('fonts/Freesentation-Black.woff2') format('woff2'); }
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
@@ -438,6 +461,7 @@
   let store = loadStore();
   function saveStore() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} }
   function currentShow() { return store.shows.find(sh => sh.id === store.currentId) || null; }
+  const PRESET_FONTS = [["Gmarket Sans","G마켓 산스"],["PROS","PROS"],["Paperlogy","페이퍼로지"],["Pretendard","프리텐다드"],["Freesentation","프리젠테이션"]];
   const DEFAULT_FONTS = ["Futura","Arial","Helvetica","Georgia","Impact","Verdana","Tahoma","Trebuchet MS","Times New Roman","Courier New"];
 
   function uid() {
@@ -513,11 +537,18 @@
   function populateFontSelect(list, targetSelect) {
     const select = targetSelect || fontSelect;
     select.innerHTML = "";
-    list.forEach((f) => {
-      const opt = document.createElement("option");
-      opt.value = f; opt.textContent = f;
-      select.appendChild(opt);
-    });
+    const addGroup = (label, entries) => {
+      const g = document.createElement("optgroup");
+      g.label = label;
+      entries.forEach(([value, text]) => {
+        const opt = document.createElement("option");
+        opt.value = value; opt.textContent = text;
+        g.appendChild(opt);
+      });
+      select.appendChild(g);
+    };
+    addGroup("프리셋", PRESET_FONTS);
+    addGroup("기타", list.map(f => [f, f]));
     select.value = "Futura";
   }
   populateFontSelect(DEFAULT_FONTS);
@@ -781,7 +812,7 @@
 
     function layoutAt(fontSize) {
       const numberFontSize = numberText ? s.numberFontSize : 0;
-      ctx.font = `${s.fontWeight} ${fontSize}px "${s.fontFamily}"`;
+      ctx.font = `${s.fontWeight} ${fontSize}px "${s.fontFamily}", sans-serif`;
       const titleLines = wrapLines(ctx, rawTitleLines, maxWidth, s.letterSpacing, s.wrap);
       const titleLineHeight = fontSize * s.lineSpacing;
       const titleHeight = titleLineHeight * titleLines.length;
@@ -816,14 +847,14 @@
     const blockTop = s.height / 2 - layout.totalHeight / 2;
 
     if (numberText) {
-      ctx.font = `${s.numberFontWeight} ${layout.numberFontSize}px "${s.fontFamily}"`;
+      ctx.font = `${s.numberFontWeight} ${layout.numberFontSize}px "${s.fontFamily}", sans-serif`;
       ctx.fillStyle = s.numberColor;
       const numberCenterY = blockTop + layout.numberLineHeight / 2;
       drawSpacedText(ctx, numberText, s.width / 2, numberCenterY, s.letterSpacing);
     }
 
     ctx.fillStyle = s.textColor;
-    ctx.font = `${s.fontWeight} ${layout.fontSize}px "${s.fontFamily}"`;
+    ctx.font = `${s.fontWeight} ${layout.fontSize}px "${s.fontFamily}", sans-serif`;
     const titleBlockTop = blockTop + layout.numberLineHeight;
     layout.titleLines.forEach((line, i) => {
       const y = titleBlockTop + layout.titleLineHeight / 2 + i * layout.titleLineHeight;
@@ -831,7 +862,7 @@
     });
 
     if (s.artistEnabled && s.artistText) {
-      ctx.font = `bold ${s.artistFontSize}px "${s.artistFontFamily}"`;
+      ctx.font = `bold ${s.artistFontSize}px "${s.artistFontFamily}", sans-serif`;
       ctx.fillStyle = s.artistColor;
       ctx.textBaseline = "top";
       const y = s.borderWidth + s.artistOffset;
@@ -855,7 +886,27 @@
     renderToCanvas(previewCanvas, partsForItem(item), s);
     updatePreviewSizing(s);
     persist();
+    fontSpecs(s).forEach(sp => { try { if (!document.fonts.check(sp, "가A")) document.fonts.load(sp, "가A1").catch(() => {}); } catch (e) {} });
   }
+
+  // ---------- 폰트 불러오기 (프리셋 웹폰트는 처음 쓸 때 받음 → 받으면 다시 그림) ----------
+  function fontSpecs(s) {
+    return [`${s.fontWeight} 40px "${s.fontFamily}"`, `${s.numberFontWeight} 40px "${s.fontFamily}"`, `bold 40px "${s.artistFontFamily}"`];
+  }
+  function loadFontsFor(list) {
+    const specs = new Set();
+    list.forEach(it => fontSpecs(settingsForItem(it)).forEach(sp => specs.add(sp)));
+    if (!document.fonts) return Promise.resolve();
+    return Promise.all(Array.from(specs).map(sp => document.fonts.load(sp, "가A1").catch(() => null)));
+  }
+  let fontRedrawTimer = null;
+  if (document.fonts) document.fonts.addEventListener("loadingdone", () => {
+    clearTimeout(fontRedrawTimer);
+    fontRedrawTimer = setTimeout(() => {
+      renderList(); renderPreview();
+      if (el("galleryModal").classList.contains("open")) renderGallery();
+    }, 60);
+  });
 
   // ---------- List ----------
   const checkedIds = new Set();
@@ -1177,6 +1228,7 @@
   async function generateAllCommon(saveFn, list) {
     list = list || items;
     if (!list.length) { log("리스트가 비어있습니다."); return { success: 0, skipped: 0 }; }
+    await loadFontsFor(list);
     const used = new Set();
     let success = 0, skipped = 0;
     for (let n = 0; n < list.length; n++) {

@@ -47,7 +47,31 @@ export function Projects() {
           );
         })}
       </div>
+
+      {/* 행사 도구: 행사와 따로 쓰는 단독 페이지 */}
+      <div class="section-title"><span class="step">◇</span> 도구</div>
+      <div class="club-grid proj-tiles">
+        <a class="club-tile proj-tile" href="#/tool/previz">
+          <div class="club-art"><StageIcon /></div>
+          <div class="club-txt">
+            <div class="club-title">STAGE PREVIZ</div>
+            <div class="club-sub">무대 3D 프리뷰 · 영상 입혀서 스틸·녹화</div>
+          </div>
+        </a>
+      </div>
     </div>
+  );
+}
+
+/** STAGE PREVIZ 아이콘: 무대 바닥 + LED 스크린 (민트 라인) */
+function StageIcon() {
+  return (
+    <svg class="dj-icon" viewBox="0 0 92 80" aria-label="STAGE PREVIZ" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round">
+      <rect x="20" y="12" width="52" height="30" rx="2" />
+      <rect x="8" y="20" width="8" height="18" rx="1.5" />
+      <rect x="76" y="20" width="8" height="18" rx="1.5" />
+      <path d="M14 52 H78 L88 68 H4 Z" />
+    </svg>
   );
 }
 

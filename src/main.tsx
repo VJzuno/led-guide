@@ -134,6 +134,7 @@ function App() {
   else if (parts[0] === 'club' && parts[1] === 'report' || parts[0] === 'report') { page = <ToolFrame src="tools/worklog.html" title="SPVS 보고서" back="/club" />; tab = 'club'; }
   else if (parts[0] === 'club') { page = <Club />; tab = 'club'; }
   else if (parts[0] === 'tool' && parts[1] === 'cuesheet') { page = <ToolFrame src="tools/cuesheet.html" title="큐시트 메이커" back="/menu" />; tab = 'menu'; }
+  else if (parts[0] === 'tool' && parts[1] === 'previz') page = <ToolFrame src="tools/stage-previz.html" title="STAGE PREVIZ" back="/projects" />;
   else if (parts[0] === 'tool' && parts[1] === 'framedelay') { page = <ToolFrame src="tools/frame-delay.html" title="프레임 딜레이 테스트" back="/menu" />; tab = 'menu'; }
   else if (parts[0] === 'recent') { page = <Recent />; tab = 'menu'; }
   else if (parts[0] === 'menu') { page = <Menu sub={parts[1]} />; tab = 'menu'; }

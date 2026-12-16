@@ -36,7 +36,7 @@ export default defineConfig({
       workbox: {
         // 앱 셸 + 폰트(woff2) 전부 프리캐시 → 완전 오프라인
         globPatterns: ['**/*.{js,css,html,png,svg,woff2,webmanifest}'],
-        globIgnores: ['tools/vendor/ffmpeg/**'], // ProRes 인코더(ffmpeg.wasm)는 쓸 때만 받음
+        globIgnores: ['tools/vendor/ffmpeg/**', 'tools/fonts/**'], // ProRes 인코더(ffmpeg.wasm)·큐시트 한글 폰트는 쓸 때만 받음
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: 'index.html',
         // 도구 페이지(public/tools/*.html)는 각자 HTML로 열려야 함 → 앱 셸로 대체하지 않음
@@ -44,6 +44,12 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         // 도구가 쓰는 Google Fonts: 한 번 온라인으로 열면 오프라인에서도 같은 글꼴
         runtimeCaching: [
+          {
+            // 큐시트 폰트 프리셋(G마켓·프리텐다드·프리젠테이션): 한 번 쓰면 오프라인에서도
+            urlPattern: ({ url }) => url.pathname.includes('/tools/fonts/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'cue-fonts', expiration: { maxEntries: 40 } },
+          },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: 'StaleWhileRevalidate',
