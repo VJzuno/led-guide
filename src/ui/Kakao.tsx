@@ -172,7 +172,12 @@ function Preview({ logo, s, kind }: { logo: KakaoLogo; s: KakaoStyle; kind: Kaka
   const ref = useRef<HTMLCanvasElement>(null);
   const key = JSON.stringify([logo.src.length, logo.src.slice(-32), logo.bgSize, logo.bgDim, logo.bgY, logo.pfSize, s.mode, s.c1, s.c2, s.dir, s.bg]);
   useEffect(() => {
-    if (ref.current) drawKakao(ref.current, logo, s, kind, kind === 'BG' ? 0.16 : kind === 'PF' ? 0.3 : 0.5);
+    if (ref.current) {
+      // 화면 표시 크기 × 기기 배율로 그려서 레티나에서도 선명하게 (CSS 높이: BG 190 · PF 96 · MAC 96)
+      const dpr = Math.min(3, devicePixelRatio || 1);
+      const css = kind === 'BG' ? 190 / 2796 : kind === 'PF' ? 96 / 1080 : 96 / 600;
+      drawKakao(ref.current, logo, s, kind, Math.min(1, css * dpr));
+    }
   }, [key, kind]);
   return <canvas ref={ref} class={'kk-prev ' + kind.toLowerCase()} title={kind === 'BG' ? '배경' : kind === 'PF' ? '프로필' : '맥북 배경 400×600'} />;
 }

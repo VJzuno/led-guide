@@ -53,21 +53,67 @@ export function editStyle(pid: string, lid: string, sid: string, fn: (s: KakaoSt
   editLogo(pid, lid, (l) => { const s = l.styles.find((x) => x.id === sid); if (s) fn(s); });
 }
 
-/** 로고 파일 → data URL (투명 유지, 긴 변 최대 1200px, webp 우선) */
+/** 이미지를 w×h 로 줄임. 한 번에 많이 줄이면 (특히 사파리) 가장자리가 거칠어져서 반씩 여러 번 줄임 */
+export function resample(src: CanvasImageSource & { width?: number; height?: number; naturalWidth?: number; naturalHeight?: number }, w: number, h: number) {
+  w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h));
+  let cur: CanvasImageSource = src;
+  let cw = (src as any).naturalWidth || (src as any).width, ch = (src as any).naturalHeight || (src as any).height;
+  while (cw / 2 >= w && ch / 2 >= h) {
+    const nw = Math.round(cw / 2), nh = Math.round(ch / 2);
+    const t = document.createElement('canvas'); t.width = nw; t.height = nh;
+    const g = t.getContext('2d')!; g.imageSmoothingQuality = 'high'; g.drawImage(cur, 0, 0, nw, nh);
+    cur = t; cw = nw; ch = nh;
+  }
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d')!; g.imageSmoothingQuality = 'high'; g.drawImage(cur, 0, 0, w, h);
+  return c;
+}
+
+/** 저장하는 로고 긴 변 (배경 폭 1290px · 프로필 1080px 에 100% 로 써도 줄이기만 하도록) */
+const LOGO_MAX = 2000;
+/** 처음 읽을 때 한도 (아이폰 캔버스 메모리) */
+const READ_MAX = 4096;
+
+/** 로고 파일 → data URL
+ *  - 투명 여백은 잘라냄 (여백 때문에 로고가 작게·흐리게 나오지 않게)
+ *  - 긴 변 최대 2000px, 손실 없는 PNG. 너무 크면(사진 같은 로고) webp 고화질로 */
 export async function kakaoLogoUrl(file: File): Promise<string> {
   const url = URL.createObjectURL(file);
   try {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
-    const k = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
-    const c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(img.naturalWidth * k));
-    c.height = Math.max(1, Math.round(img.naturalHeight * k));
-    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
-    let out = c.toDataURL('image/webp', 0.92);
-    if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/png');
-    return out;
+    // decode() 는 큰 이미지에서 끝나지 않는 경우가 있어 onload 로 기다림
+    const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('이미지를 읽지 못했어요')); i.src = url; });
+    // 1) 원본 크기(한도 안)로 읽기
+    const k0 = Math.min(1, READ_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+    const full = k0 < 1 ? resample(img, img.naturalWidth * k0, img.naturalHeight * k0) : resample(img, img.naturalWidth, img.naturalHeight);
+    // 2) 투명 여백 자르기
+    const g = full.getContext('2d', { willReadFrequently: true })!;
+    const { data, width: W, height: H } = g.getImageData(0, 0, full.width, full.height);
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (data[(y * W + x) * 4 + 3] > 6) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    let src: HTMLCanvasElement = full;
+    if (x1 >= x0 && (x0 > 0 || y0 > 0 || x1 < W - 1 || y1 < H - 1)) {
+      const pad = 2; // 가장자리 안티에일리어싱 보존
+      x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W - 1, x1 + pad); y1 = Math.min(H - 1, y1 + pad);
+      src = document.createElement('canvas'); src.width = x1 - x0 + 1; src.height = y1 - y0 + 1;
+      src.getContext('2d')!.drawImage(full, x0, y0, src.width, src.height, 0, 0, src.width, src.height);
+    }
+    // 3) 긴 변 최대 2000px
+    const k = Math.min(1, LOGO_MAX / Math.max(src.width, src.height));
+    const out = k < 1 ? resample(src, src.width * k, src.height * k) : src;
+    // 4) PNG(손실 없음) · 300KB 넘으면 webp 고화질 (동기화 문서 한도 1MB)
+    let u = out.toDataURL('image/png');
+    if (u.length > 400_000) {
+      const w = out.toDataURL('image/webp', 0.95);
+      if (w.startsWith('data:image/webp') && w.length < u.length) u = w;
+    }
+    if (u.length > 400_000) {
+      const s2 = resample(out, out.width * 0.7, out.height * 0.7);
+      const w = s2.toDataURL('image/webp', 0.92);
+      u = w.startsWith('data:image/webp') ? w : s2.toDataURL('image/png');
+    }
+    return u;
   } finally { URL.revokeObjectURL(url); }
 }
 
@@ -85,11 +131,8 @@ export function loadImg(src: string) {
 
 /** 로고를 색 바꿔서 w×h 캔버스로 */
 function tinted(img: HTMLImageElement, w: number, h: number, s: KakaoStyle) {
-  const c = document.createElement('canvas');
-  c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+  const c = resample(img, w, h);
   const g = c.getContext('2d')!;
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(img, 0, 0, c.width, c.height);
   if (s.mode === 'original') return c;
   g.globalCompositeOperation = 'source-in';
   if (s.mode === 'gradient') {
