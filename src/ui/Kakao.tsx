@@ -45,7 +45,7 @@ export function KakaoSection({ pid }: { pid: string }) {
       <div class="show-head">
         <div style="min-width:0">
           <div class="show-name">카톡방</div>
-          <div class="small muted">배경 {KAKAO_BG.w}×{KAKAO_BG.h} · 프로필 {KAKAO_PF.w}×{KAKAO_PF.h} · 맥북 {KAKAO_MAC.w}×{KAKAO_MAC.h} · 로고 {kit.logos.length} · 세트 {sets}</div>
+          <div class="small muted">배경 {KAKAO_BG.w}×{KAKAO_BG.h} · 프로필 {KAKAO_PF.w}×{KAKAO_PF.h} · 맥북 {KAKAO_MAC.w}×{KAKAO_MAC.h} (바탕 #151515) · 로고 {kit.logos.length} · 세트 {sets}</div>
         </div>
         {sets > 0 && <button class="btn primary" disabled={!!busy} onClick={saveAll}>{busy ? `저장 중 ${busy}` : `전체 저장 (${sets * KAKAO_KINDS.length}장)`}</button>}
       </div>

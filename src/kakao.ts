@@ -10,6 +10,8 @@ import { deliverMany } from './export';
 export const KAKAO_BG = { w: 1290, h: 2796 };
 export const KAKAO_PF = { w: 1080, h: 1080 };
 export const KAKAO_MAC = { w: 400, h: 600 };
+/** 맥북 배경 바탕색 (맥 카톡 채팅창 색에 맞춤, 색상 세트의 바탕색과 상관없이 고정) */
+export const KAKAO_MAC_BG = '#151515';
 export type KakaoKind = 'BG' | 'PF' | 'MAC';
 export const KAKAO_KINDS: KakaoKind[] = ['BG', 'PF', 'MAC'];
 const SIZE: Record<KakaoKind, { w: number; h: number }> = { BG: KAKAO_BG, PF: KAKAO_PF, MAC: KAKAO_MAC };
@@ -93,7 +95,7 @@ export async function drawKakao(canvas: HTMLCanvasElement, logo: KakaoLogo, s: K
   const W = Math.round(S.w * scale), H = Math.round(S.h * scale);
   canvas.width = W; canvas.height = H;
   const g = canvas.getContext('2d')!;
-  g.fillStyle = s.bg || '#000000';
+  g.fillStyle = kind === 'MAC' ? KAKAO_MAC_BG : s.bg || '#000000';
   g.fillRect(0, 0, W, H);
   let img: HTMLImageElement;
   try { img = await loadImg(logo.src); } catch { return canvas; }
