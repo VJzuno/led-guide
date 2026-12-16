@@ -21,8 +21,21 @@ export const newStyle = (p: Partial<KakaoStyle> = {}): KakaoStyle => ({
   name: 'W', mode: 'solid', c1: '#ffffff', c2: '#2b4dff', dir: 'v', bg: '#000000', ...p, id: uid(),
 });
 export const newLogo = (src: string, name: string): KakaoLogo => ({
-  id: uid(), name, src, bgSize: 50, bgDim: 32, bgY: 0, pfSize: 80, styles: [newStyle()],
+  id: uid(), name, src, bgSize: 50, bgDim: 32, bgY: 0, pfSize: 80, styles: [newStyle()], v: 2,
 });
+
+/** 예전 기본 크기(76% · 70%) 그대로인 로고를 새 기본 50%로 (한 번만, 직접 바꾼 크기는 그대로) */
+export function migrateKit(pid: string) {
+  const k = kitOf(getProject(pid));
+  if (!k.logos.some((l) => (l.v || 1) < 2)) return;
+  editKit(pid, (kit) => {
+    for (const l of kit.logos) {
+      if ((l.v || 1) >= 2) continue;
+      if (l.bgSize === 76 || l.bgSize === 70) l.bgSize = 50;
+      l.v = 2;
+    }
+  });
+}
 
 /* ---------- 저장 ---------- */
 export const kitOf = (p?: Project): KakaoKit => p?.kakao || { logos: [] };

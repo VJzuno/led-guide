@@ -54,6 +54,8 @@ export interface KakaoLogo {
   /** 프로필에서 로고 폭 (%) */
   pfSize: number;
   styles: KakaoStyle[];
+  /** 설정 버전. 2 = 배경 로고 기본 크기 50% 적용 후 */
+  v?: number;
 }
 export interface KakaoKit { logos: KakaoLogo[] }
 

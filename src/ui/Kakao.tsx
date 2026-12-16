@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { KakaoLogo, KakaoStyle } from '../types';
 import { getProject, toast, ask } from '../store';
 import {
-  kitOf, editKit, editLogo, editStyle, newLogo, newStyle, kakaoLogoUrl, drawKakao, exportKakao, kakaoFileName,
+  kitOf, editKit, migrateKit, editLogo, editStyle, newLogo, newStyle, kakaoLogoUrl, drawKakao, exportKakao, kakaoFileName,
   KAKAO_BG, KAKAO_PF, KAKAO_MAC, KAKAO_KINDS, type KakaoKind,
 } from '../kakao';
 import { Seg, Slider } from './common';
@@ -12,6 +12,7 @@ export function KakaoSection({ pid }: { pid: string }) {
   const p = getProject(pid);
   const [busy, setBusy] = useState('');
   const [over, setOver] = useState(false);
+  useEffect(() => { migrateKit(pid); }, [pid, p?.kakao]);
   if (!p) return null;
   const kit = kitOf(p);
   const sets = kit.logos.reduce((n, l) => n + l.styles.length, 0);
