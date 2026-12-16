@@ -1292,7 +1292,8 @@
       const blob = await new Promise(res => offscreen.toBlob(res, "image/png"));
       const base = suggestedFileName(item, i);
       let final = base, counter = 2;
-      while (used.has(final) || await saveFn.exists(final)) { final = base + "_" + counter; counter++; }
+      // 같은 이름은 덮어씀 (폴더에 예전 파일이 있어도 _2를 붙이지 않음). 이번 저장 안에서 이름이 겹칠 때만 _2
+      while (used.has(final)) { final = base + "_" + counter; counter++; }
       used.add(final);
       await saveFn.save(final + ".png", blob);
       success++;
