@@ -98,7 +98,7 @@ function LogoBlock({ pid, logo, first, last }: { pid: string; logo: KakaoLogo; f
       </div>
       {menu && (
         <div class="stack kk-menu">
-          <Slider label="배경 · 로고 크기" value={logo.bgSize} min={20} max={100} step={1} def={70} fmt={(v) => v + '%'} onChange={(v) => up((l) => { l.bgSize = v; })} />
+          <Slider label="배경 · 로고 크기" value={logo.bgSize} min={20} max={100} step={1} def={50} fmt={(v) => v + '%'} onChange={(v) => up((l) => { l.bgSize = v; })} />
           <Slider label="배경 · 로고 밝기" value={logo.bgDim} min={5} max={100} step={1} def={32} fmt={(v) => v + '%'} onChange={(v) => up((l) => { l.bgDim = v; })} />
           <Slider label="배경 · 위아래 위치" value={logo.bgY} min={-35} max={35} step={1} def={0} fmt={(v) => (v > 0 ? '+' : '') + v + '%'} onChange={(v) => up((l) => { l.bgY = v; })} />
           <Slider label="프로필 · 로고 크기" value={logo.pfSize} min={20} max={100} step={1} def={80} fmt={(v) => v + '%'} onChange={(v) => up((l) => { l.pfSize = v; })} />

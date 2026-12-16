@@ -21,7 +21,7 @@ export const newStyle = (p: Partial<KakaoStyle> = {}): KakaoStyle => ({
   name: 'W', mode: 'solid', c1: '#ffffff', c2: '#2b4dff', dir: 'v', bg: '#000000', ...p, id: uid(),
 });
 export const newLogo = (src: string, name: string): KakaoLogo => ({
-  id: uid(), name, src, bgSize: 70, bgDim: 32, bgY: 0, pfSize: 80, styles: [newStyle()],
+  id: uid(), name, src, bgSize: 50, bgDim: 32, bgY: 0, pfSize: 80, styles: [newStyle()],
 });
 
 /* ---------- 저장 ---------- */
