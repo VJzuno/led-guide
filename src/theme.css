@@ -1157,6 +1157,10 @@ img.tint { filter: url(#zuno-tint); opacity: .9 !important; }
   .club-art img.proj-tile-logo { max-width: 82%; max-height: 70%; }
   .proj-tile-grid { width: 64%; }
 }
+/* 카드가 민트로 바뀔 때(마우스 올림·누름) 로고는 검정 실루엣으로 */
+.club-art img.proj-tile-logo { transition: filter .12s; }
+.club-tile:not(.soon):active img.proj-tile-logo, .club-tile:not(.soon):focus-visible img.proj-tile-logo { filter: brightness(0); }
+@media (hover: hover) { .club-tile:not(.soon):hover img.proj-tile-logo { filter: brightness(0); } }
 /* 상단바 높이 고정: 제목이 한글(행사·홈)이든 영문(ACE)이든, + 버튼이 있든 없든 같은 높이 */
 .app-header .ah-title { height: 35px; line-height: 35px; }
 .app-header .ah-right { height: 35px; }
