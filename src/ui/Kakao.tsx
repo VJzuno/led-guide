@@ -35,7 +35,7 @@ export function KakaoSection({ pid }: { pid: string }) {
   const saveAll = async () => {
     const items = kit.logos.flatMap((logo) => logo.styles.map((style) => ({ logo, style })));
     if (!items.length) return;
-    try { const n = await exportKakao(items, KAKAO_KINDS, (d, t) => setBusy(`${d}/${t}`)); toast(`${n}장 저장`); }
+    try { const n = await exportKakao(pid, items, KAKAO_KINDS, (d, t) => setBusy(`${d}/${t}`)); toast(`${n}장 저장`); }
     catch (e: any) { toast(e?.message || '저장 실패'); }
     setBusy('');
   };
@@ -83,7 +83,7 @@ function LogoBlock({ pid, logo, first, last }: { pid: string; logo: KakaoLogo; f
   };
   const save = async () => {
     setBusy(true);
-    try { await exportKakao(logo.styles.map((style) => ({ logo, style }))); } catch (e: any) { toast(e?.message || '저장 실패'); }
+    try { await exportKakao(pid, logo.styles.map((style) => ({ logo, style }))); } catch (e: any) { toast(e?.message || '저장 실패'); }
     setBusy(false);
   };
 
@@ -98,7 +98,7 @@ function LogoBlock({ pid, logo, first, last }: { pid: string; logo: KakaoLogo; f
       </div>
       {menu && (
         <div class="stack kk-menu">
-          <Slider label="배경 · 로고 크기" value={logo.bgSize} min={20} max={100} step={1} def={76} fmt={(v) => v + '%'} onChange={(v) => up((l) => { l.bgSize = v; })} />
+          <Slider label="배경 · 로고 크기" value={logo.bgSize} min={20} max={100} step={1} def={70} fmt={(v) => v + '%'} onChange={(v) => up((l) => { l.bgSize = v; })} />
           <Slider label="배경 · 로고 밝기" value={logo.bgDim} min={5} max={100} step={1} def={32} fmt={(v) => v + '%'} onChange={(v) => up((l) => { l.bgDim = v; })} />
           <Slider label="배경 · 위아래 위치" value={logo.bgY} min={-35} max={35} step={1} def={0} fmt={(v) => (v > 0 ? '+' : '') + v + '%'} onChange={(v) => up((l) => { l.bgY = v; })} />
           <Slider label="프로필 · 로고 크기" value={logo.pfSize} min={20} max={100} step={1} def={80} fmt={(v) => v + '%'} onChange={(v) => up((l) => { l.pfSize = v; })} />
@@ -156,7 +156,7 @@ function StyleCard({ pid, logo, s }: { pid: string; logo: KakaoLogo; s: KakaoSty
       </div>
       {menu && (
         <div class="row wrap" style="gap:6px">
-          <button class="btn" onClick={() => { exportKakao([{ logo, style: s }]).catch((e) => toast(e?.message || '저장 실패')); }}>이 세트만 저장</button>
+          <button class="btn" onClick={() => { exportKakao(pid, [{ logo, style: s }]).catch((e) => toast(e?.message || '저장 실패')); }}>이 세트만 저장</button>
           <button class="btn" onClick={() => { editLogo(pid, logo.id, (l) => { const i = l.styles.findIndex((x) => x.id === s.id); l.styles.splice(i + 1, 0, newStyle({ ...s, name: s.name + ' 복사' })); }); setMenu(false); }}>복제</button>
           <button class="btn danger" onClick={() => editLogo(pid, logo.id, (l) => { l.styles = l.styles.filter((x) => x.id !== s.id); })}>삭제</button>
           <button class="btn ghost" onClick={() => setMenu(false)}>닫기</button>

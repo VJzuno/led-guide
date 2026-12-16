@@ -21,7 +21,7 @@ export const newStyle = (p: Partial<KakaoStyle> = {}): KakaoStyle => ({
   name: 'W', mode: 'solid', c1: '#ffffff', c2: '#2b4dff', dir: 'v', bg: '#000000', ...p, id: uid(),
 });
 export const newLogo = (src: string, name: string): KakaoLogo => ({
-  id: uid(), name, src, bgSize: 76, bgDim: 32, bgY: 0, pfSize: 80, styles: [newStyle()],
+  id: uid(), name, src, bgSize: 70, bgDim: 32, bgY: 0, pfSize: 80, styles: [newStyle()],
 });
 
 /* ---------- 저장 ---------- */
@@ -121,8 +121,11 @@ export const kakaoFileName = (logo: KakaoLogo, s: KakaoStyle, kind: KakaoKind) =
 
 const toBlob = (c: HTMLCanvasElement) => new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('PNG 만들기 실패'))), 'image/png'));
 
-/** 로고·색상 세트 목록을 BG+PF+MAC PNG로 저장 (여러 장이면 PC는 ZIP, 아이폰은 공유 시트) */
-export async function exportKakao(items: { logo: KakaoLogo; style: KakaoStyle }[], kinds: KakaoKind[] = KAKAO_KINDS, onProgress?: (d: number, t: number) => void) {
+/** 묶음 파일 이름: 행사명_카카오톡 */
+export const kakaoZipName = (pid: string) => `${safe(getProject(pid)?.name || '') || '행사'}_카카오톡.zip`;
+
+/** 로고·색상 세트 목록을 BG+PF+MAC PNG로 저장 (여러 장이면 PC는 ZIP "행사명_카카오톡.zip", 아이폰은 공유 시트) */
+export async function exportKakao(pid: string, items: { logo: KakaoLogo; style: KakaoStyle }[], kinds: KakaoKind[] = KAKAO_KINDS, onProgress?: (d: number, t: number) => void) {
   const files: { name: string; blob: Blob }[] = [];
   const total = items.length * kinds.length;
   for (const { logo, style } of items) for (const kind of kinds) {
@@ -131,6 +134,6 @@ export async function exportKakao(items: { logo: KakaoLogo; style: KakaoStyle }[
     onProgress?.(files.length, total);
     await new Promise((r) => setTimeout(r, 0));
   }
-  await deliverMany(files);
+  await deliverMany(files, kakaoZipName(pid));
   return files.length;
 }

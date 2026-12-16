@@ -133,8 +133,9 @@ export async function exportPngMany(leds: Led[], kinds: GuideKind[], onProgress?
   await deliverMany(files);
 }
 
-/** 여러 파일 저장: 아이폰은 공유 시트에 한꺼번에(사진에 저장 / 파일에 저장), PC는 ZIP 하나로 */
-export async function deliverMany(files: { name: string; blob: Blob }[]) {
+/** 여러 파일 저장: 아이폰은 공유 시트에 한꺼번에(사진에 저장 / 파일에 저장), PC는 ZIP 하나로
+ *  zipName 이 있으면 그 이름으로 (없으면 ZUNO_파일수_날짜.zip) */
+export async function deliverMany(files: { name: string; blob: Blob }[], zipName?: string) {
   if (!files.length) return;
   if (files.length === 1) return deliver(files[0].blob, files[0].name);
   const fs = files.map((f) => new File([f.blob], f.name, { type: f.blob.type || 'image/png' }));
@@ -143,6 +144,7 @@ export async function deliverMany(files: { name: string; blob: Blob }[]) {
   }
   const zip = await makeZip(files);
   const d = new Date(), p = (n: number) => String(n).padStart(2, '0');
+  if (zipName) return deliver(zip, zipName.endsWith('.zip') ? zipName : zipName + '.zip');
   await deliver(zip, `ZUNO_${files.length}files_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.zip`);
 }
 
