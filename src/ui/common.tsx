@@ -529,15 +529,20 @@ export function LogoPicker({ led }: { led: Led }) {
   return (
     <>
     <div class="logo-pick">
-      <img src={led.logo || DEFAULT_LOGO_URL} alt="로고" />
+      {led.noLogo ? <span class="logo-none" aria-hidden="true">LED</span> : <img src={led.logo || DEFAULT_LOGO_URL} alt="로고" />}
       <div class="grow small">
-        <div style="font-weight:600">{led.logo ? '첨부한 로고' : '기본 로고 (ZUNO)'}</div>
-        <div class="muted">투명 배경 PNG 권장 · 인풋/아웃풋 공통</div>
+        <div style="font-weight:600">{led.noLogo ? '로고 없음' : led.logo ? '첨부한 로고' : '기본 로고 (ZUNO)'}</div>
+        <div class="muted">{led.noLogo ? '가운데 LED 이름 · 링은 가운데서 퍼짐' : '투명 배경 PNG 권장 · 인풋/아웃풋 공통'}</div>
       </div>
-      <label class="chip">첨부<input type="file" accept="image/*" style="display:none" onChange={pick} /></label>
-      {led.logo && <button class="chip" onClick={() => updateLed(led.id, (x) => { delete x.logo; return x; })}>기본</button>}
+      {led.noLogo
+        ? <button class="chip" onClick={() => updateLed(led.id, (x) => { delete x.noLogo; return x; })}>로고 쓰기</button>
+        : <>
+          <label class="chip">첨부<input type="file" accept="image/*" style="display:none" onChange={pick} /></label>
+          {led.logo && <button class="chip" onClick={() => updateLed(led.id, (x) => { delete x.logo; return x; })}>기본</button>}
+          <button class="chip" onClick={() => updateLed(led.id, (x) => { x.noLogo = true; return x; })}>없애기</button>
+        </>}
     </div>
-    <Slider label="로고 원 크기 (모든 면 동일)" value={led.logoScale ?? 1} min={0.5} max={2.4} step={0.05} def={1}
+    <Slider label={led.noLogo ? '가운데 빈 원 크기 (모든 면 동일)' : '로고 원 크기 (모든 면 동일)'} value={led.logoScale ?? 1} min={0.5} max={2.4} step={0.05} def={1}
       fmt={(v) => Math.round(v * 100) + '%'}
       onChange={(v) => updateLed(led.id, (x) => { if (Math.abs(v - 1) < 0.001) delete x.logoScale; else x.logoScale = Math.round(v * 100) / 100; return x; })} />
     <div class="small muted" style="margin:-2px 0 10px">가장 작은 면에 맞춰 계산되고, 면을 넘을 만큼 커지지는 않아요. 숫자 버튼을 누르면 기본(100%)</div>

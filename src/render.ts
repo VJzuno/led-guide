@@ -119,7 +119,7 @@ export function buildLayers(l: Led, lay: Layout, opt: GuideOptions, st: RenderSt
 
   const t = top.getContext('2d')!;
   t.setTransform(scale, 0, 0, scale, 0, 0);
-  for (const g of geo) drawFaceMarks(t, g, opt, u, st.accent);
+  for (const g of geo) drawFaceMarks(t, g, opt, u, st.accent, !!(opt.logo || l.noLogo));
   for (const g of geo) drawCenter(t, l, lay, g, opt, u, st);
   if (lay.kind === 'OUT') for (const f of lay.faces) if (f.overflow) {
     t.strokeStyle = C.overflow; t.lineWidth = 6 * u; t.setLineDash([20 * u, 10 * u]);
@@ -204,7 +204,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, L: Layers, t: number, m
     if (mode === 'static') { if (L.opt.fitCircle) drawFitCircles(ctx, L); }
     else if (L.opt.rings) drawRings(ctx, L, t, 1);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    if (L.opt.logo) for (const g of L.geo) drawDisc(ctx, L, g, t, mode !== 'static');
+    if (L.opt.logo && !L.l.noLogo) for (const g of L.geo) drawDisc(ctx, L, g, t, mode !== 'static');
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(L.top, 0, 0);
     drawTags(ctx, L, 1);
@@ -245,7 +245,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, L: Layers, t: number, m
     ctx.save();
     ctx.globalAlpha = a;
     ctx.setTransform(1, 0, 0, 1, 0, (1 - a) * 14 * s * (LH / 768));
-    if (L.opt.logo) for (const g of L.geo) drawDisc(ctx, L, g, t, true);
+    if (L.opt.logo && !L.l.noLogo) for (const g of L.geo) drawDisc(ctx, L, g, t, true);
     ctx.drawImage(L.top, 0, 0);
     ctx.restore();
     drawTags(ctx, L, a);
@@ -377,13 +377,13 @@ function drawFaceBase(ctx: CanvasRenderingContext2D, l: Led, f: FaceRect, opt: G
   ctx.restore();
 }
 
-function drawFaceMarks(ctx: CanvasRenderingContext2D, g: FaceGeo, opt: GuideOptions, u: number, accent: string) {
+function drawFaceMarks(ctx: CanvasRenderingContext2D, g: FaceGeo, opt: GuideOptions, u: number, accent: string, center: boolean) {
   const C = GUIDE_COLORS;
   const { x, y, w, h } = g.f;
   const { cx, cy } = g;
   const m = Math.min(w, h);
   const lw = Math.max(1, 2 * u);
-  const hole = opt.logo ? g.r0 : 0;   // 로고 원 안쪽은 선을 비움
+  const hole = center ? g.r0 : 0;   // 로고 원(로고 없애기면 이름 자리) 안쪽은 선을 비움
 
   ctx.save();
   if (hole) {
@@ -425,9 +425,10 @@ function drawFaceMarks(ctx: CanvasRenderingContext2D, g: FaceGeo, opt: GuideOpti
 function drawCenter(ctx: CanvasRenderingContext2D, l: Led, lay: Layout, g: FaceGeo, opt: GuideOptions, u: number, st: RenderStyle) {
   const C = GUIDE_COLORS;
   const { f, cx, cy } = g;
-  const r = opt.logo ? g.r0 : 0;
+  const showLogo = opt.logo && !l.noLogo;
+  let r = showLogo ? g.r0 : 0;
 
-  if (opt.logo) {
+  if (showLogo) {
     ctx.strokeStyle = st.accent; ctx.lineWidth = Math.max(2, r * 0.035);
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
     ctx.globalAlpha = 0.55; ctx.lineWidth = Math.max(1, r * 0.015);
@@ -443,21 +444,23 @@ function drawCenter(ctx: CanvasRenderingContext2D, l: Led, lay: Layout, g: FaceG
   if (!opt.faceLabels) return;
   const ty = { ...DEFAULT_TYPO, ...(l.typo || {}) };
 
-  // 위: LED 명
+  // 위: LED 명 (로고 없애기면 가운데에 크게)
   const topSpace = f.h / 2 - r;
   const name = f.face.name || '—';
-  let ns = clamp(Math.min(topSpace * 0.4, f.w * 0.12), 8, 200) * ty.nameSize;
+  let ns = (l.noLogo ? clamp(Math.min(f.h * 0.16, f.w * 0.12), 8, 260) : clamp(Math.min(topSpace * 0.4, f.w * 0.12), 8, 200)) * ty.nameSize;
   ctx.font = `${ns}px ${F_TITLE}`;
   let nTrack = ns * ty.nameTracking;
   let nW = measureTracked(ctx, name, nTrack);
   if (nW > f.w * 0.86) { ns *= (f.w * 0.86) / nW; nTrack = ns * ty.nameTracking; ctx.font = `${ns}px ${F_TITLE}`; nW = measureTracked(ctx, name, nTrack); }
   // 실제 글자 잉크 영역 기준으로 정중앙 배치
   const ink = inkBounds(ctx, name, nTrack);   // 기준선·왼쪽 시작점 기준
-  const nameCy = f.y + topSpace * 0.55;
+  const nameCy = l.noLogo ? cy : f.y + topSpace * 0.55;
   const x0 = cx - (ink.left + ink.right) / 2;          // 잉크 가로 중앙 = cx
   const base = nameCy + (ink.ascent - ink.descent) / 2; // 잉크 세로 중앙 = nameCy
   ctx.fillStyle = '#FFFFFF'; // 블럭 없이 생화이트 텍스트
   fillTrackedLeft(ctx, name, x0, base, nTrack);
+  // 로고 없애기: 아래 정보는 이름 바로 아래부터
+  if (l.noLogo) r = (ink.ascent + ink.descent) / 2 + ns * 0.3;
 
   // 아래: 좌표·크기·실사이즈·캐비닛 (헤더 바에 가리지 않게)
   const mt = meters(l, f);

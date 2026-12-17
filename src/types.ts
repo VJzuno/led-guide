@@ -123,6 +123,8 @@ export interface Led {
   typo?: Typography;
   /** 커스텀 로고 (PNG dataURL). 없으면 기본 ZUNO 로고 */
   logo?: string;
+  /** 로고 없애기: 로고·로고 원 없이 가운데에 LED(면) 이름, 링은 가운데서 퍼짐. 인풋·아웃풋 공통 */
+  noLogo?: boolean;
   /** 가운데 로고 원 크기 배율 (1 = 기본, 가장 작은 면의 20%). 인풋·아웃풋 공통 */
   logoScale?: number;
   /** 영상 모션 시간. 없으면 DEFAULT_MOTION */
