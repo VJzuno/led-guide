@@ -97,21 +97,31 @@ export async function exportPng(l: Led, kind: GuideKind) {
   await deliver(blob, name);
 }
 
-/** GAP MASK: 가이드와 같은 크기, 갭 자리만 검정 · 나머지는 투명 (맨 위 레이어에 올리면 갭에 걸친 소스가 가려짐) */
+/** 면이 캔버스를 다 덮지 않는지 (갭·빈 곳이 있으면 블랙 마스크를 뽑을 수 있음) */
+export function hasBlackArea(l: Led, kind: GuideKind) {
+  const lay = layoutFor(l, kind);
+  if (lay.gaps.length) return true;
+  const area = lay.faces.reduce((a, f) => a + Math.max(0, Math.min(f.x + f.w, lay.W) - Math.max(f.x, 0)) * Math.max(0, Math.min(f.y + f.h, lay.H) - Math.max(f.y, 0)), 0);
+  return area < lay.W * lay.H - 1;
+}
+
+/** 블랙 마스크: 가이드와 같은 크기, 면 밖(갭·빈 곳)은 전부 검정 · 면 자리는 투명
+ *  (맨 위 레이어에 올리면 면 밖에 걸친 소스가 가려짐. 예전 GAP MASK 를 확장) */
 export async function exportGapMask(l: Led, kind: GuideKind) {
   const lay = layoutFor(l, kind);
-  if (!lay.gaps.length) throw new Error('갭이 없습니다');
+  if (!hasBlackArea(l, kind)) throw new Error('면 밖 빈 곳이 없습니다');
   const s = fitScale(lay.W, lay.H);
   const c = document.createElement('canvas');
   c.width = Math.round(lay.W * s); c.height = Math.round(lay.H * s);
   const x = c.getContext('2d')!;
   x.fillStyle = '#000';
-  for (const g of lay.gaps) {
-    const x0 = Math.round(g.x * s), y0 = Math.round(g.y * s);
-    x.fillRect(x0, y0, Math.round((g.x + g.w) * s) - x0, Math.round((g.y + g.h) * s) - y0);
+  x.fillRect(0, 0, c.width, c.height);
+  for (const f of lay.faces) {
+    const x0 = Math.round(f.x * s), y0 = Math.round(f.y * s);
+    x.clearRect(x0, y0, Math.round((f.x + f.w) * s) - x0, Math.round((f.y + f.h) * s) - y0);
   }
   const blob = await toBlob(c);
-  const name = fileName(l, kind, c.width, c.height).replace(/\.png$/, '_GAPMASK.png');
+  const name = fileName(l, kind, c.width, c.height).replace(/\.png$/, '_BLACKMASK.png');
   if (s < 1) shrinkNote(lay, s);
   await deliver(blob, name);
 }
