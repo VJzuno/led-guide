@@ -5,10 +5,11 @@ import zuno3d from '../assets/zuno-3d.png';
 import zuno3dOn from '../assets/zuno-3d-on.png';
 import igIcon from '../assets/ig-icon.png';
 
-/** ACE 탭 (CLUB ACE): 클럽 공연용 도구. 순서 = AutoText · DJ LOGO · DJ 인스타 · 3D 로고 · SPVS 보고서
- *  컴퓨터: 4:3 큰 타일 여러 줄 / 폰: 낮은 가로 타일로 다섯 개가 한 화면에 */
-type Item = { href?: string; title: string; sub: string; art: 'logo' | 'spvs' | 'text' | 'dj' | 'ig' };
+/** ACE 탭 (CLUB ACE): 클럽 공연용 도구. 순서 = ACE 인풋 · AutoText · DJ LOGO · DJ 인스타 · 3D 로고 · SPVS 보고서
+ *  컴퓨터: 4:3 큰 타일 여러 줄 / 폰: 낮은 가로 타일로 여섯 개가 한 화면에 */
+type Item = { href?: string; title: string; sub: string; art: 'input' | 'logo' | 'spvs' | 'text' | 'dj' | 'ig' };
 const ITEMS: Item[] = [
+  { href: '/club/input', title: 'ACE 인풋', sub: '인풋맵 4416×2164 · 가이드 · 보더 라인', art: 'input' },
   { href: '/club/autotext', title: 'AutoText', sub: '전광 문구 · 사진 송출 (OBS → NDI)', art: 'text' },
   { href: '/club/djlogo', title: 'DJ LOGO', sub: 'DJ 프레임 로고 PNG (1700×350 · 프리셋)', art: 'dj' },
   { href: '/club/insta', title: 'DJ 인스타', sub: '인스타 배지 영상 · 글씨만 바꿔서 알파', art: 'ig' },
@@ -31,7 +32,18 @@ function DjIcon() {
   );
 }
 
+/** ACE 인풋 아이콘: 인풋맵 면 배치 */
+const MAP = [[14, 13, 15, 6], [30, 10, 30, 11], [61, 13, 15, 6], [19, 22.5, 25, 4], [46, 22.5, 25, 4], [19, 28, 25, 4], [46, 28, 25, 4], [30, 33.5, 30, 11], [61, 37, 16, 6], [1, 48, 88, 3], [14, 52.5, 62, 3], [26, 57, 38, 3]];
+function InputIcon() {
+  return (
+    <svg class="dj-icon" viewBox="0 8 90 54" aria-label="ACE 인풋맵" fill="currentColor">
+      {MAP.map(([x, y, w, h], i) => <rect key={i} x={x} y={y} width={w} height={h} rx="0.8" />)}
+    </svg>
+  );
+}
+
 function Art({ art }: { art: Item['art'] }) {
+  if (art === 'input') return <InputIcon />;
   if (art === 'dj') return <DjIcon />;
   if (art === 'text') return <span class="zuno-text-logo">ZUNO TEXT</span>;
   if (art === 'logo') return <span class="logo3d-wrap"><img class="logo3d" src={zuno3d} alt="ZUNO 3D" /><img class="logo3d on" src={zuno3dOn} alt="" /></span>;

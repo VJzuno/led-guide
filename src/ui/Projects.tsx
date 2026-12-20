@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import {
-  useStore, liveProjects, ledsOf, createProject, updateProject, duplicateProject, trashProject, getProject,
+  useStore, liveProjects, ledsOf, createProject, updateProject, duplicateProject, trashProject, getProject, ACE_ID,
   addLed, duplicateLed, trashLed, toast, ask, getLed,
   bordersOf, addBorder, newBorderSet, duplicateBorder, trashBorder,
   showsOf, ledsOfShow, bordersOfShow, showSize, addShow, updateShow, removeShow, duplicateShow, newLedInShow, syncShowBorders, moveLedToShow, moveShow, moveLed,
@@ -80,12 +80,13 @@ export function ProjectView({ id }: { id: string }) {
   useStore();
   const p = getProject(id);
   const leds = ledsOf(id);
+  const ace = id === ACE_ID, back = ace ? '/club' : '/projects';
   const order = leds.map((l) => l.id);
   const S = useSelection(order);
   const [busy, setBusy] = useState('');
   const [menu, setMenu] = useState(false);
   useEffect(() => { syncShowBorders(id); });
-  if (!p || p.deletedAt) return <div class="screen"><TopBar title="행사 없음" back="/projects" /></div>;
+  if (!p || p.deletedAt) return <div class="screen"><TopBar title="행사 없음" back={back} /></div>;
 
   const picked = S.picked.map(getLed).filter(Boolean) as Led[];
   const doExport = async (kinds: GuideKind[]) => {
@@ -108,7 +109,7 @@ export function ProjectView({ id }: { id: string }) {
 
   return (
     <div class={'screen' + (S.mode ? ' selecting' : '')}>
-      <TopBar title={p.name || '이름 없음'} sub="행사" back="/projects" right={
+      <TopBar title={p.name || '이름 없음'} sub={ace ? 'CLUB ACE' : '행사'} back={back} right={
         S.mode ? <button class="btn" onClick={S.exit}>완료</button>
           : <button class="btn icon ghost" aria-label="행사 메뉴" onClick={() => setMenu(!menu)}>⋯</button>
       } />
@@ -117,13 +118,13 @@ export function ProjectView({ id }: { id: string }) {
           <input class="input" value={p.name} aria-label="행사 이름" onInput={(e) => updateProject(id, { name: (e.target as HTMLInputElement).value })} />
           <div class="row wrap">
             <button class="btn" onClick={() => { duplicateProject(id); setMenu(false); toast('행사 복제됨'); }}>복제</button>
-            <button class="btn danger" onClick={async () => { if (await ask('행사를 휴지통으로 옮길까요?\n더보기 → 휴지통에서 복구할 수 있습니다.', '휴지통으로')) { trashProject(id); go('/projects'); toast('휴지통으로 이동'); } }}>삭제</button>
+            <button class="btn danger" onClick={async () => { if (await ask('행사를 휴지통으로 옮길까요?\n더보기 → 휴지통에서 복구할 수 있습니다.', '휴지통으로')) { trashProject(id); go(back); toast('휴지통으로 이동'); } }}>삭제</button>
             <button class="btn ghost" onClick={() => setMenu(false)}>닫기</button>
           </div>
         </div>
       )}
 
-      {!S.mode && <ProjectLogo id={id} logo={p.logo} size={p.logoSize} />}
+      {!S.mode && !ace && <ProjectLogo id={id} logo={p.logo} size={p.logoSize} />}
 
       <div class="section-title"><span class="step">▦</span> 공연 <span class="muted small">{shows.length}</span>
         <span class="spacer" />{!S.mode && leds.length > 0 && <button class="btn ghost sm-head" onClick={() => S.setMode(true)}>선택</button>}</div>
@@ -131,7 +132,7 @@ export function ProjectView({ id }: { id: string }) {
       {shows.map((s) => <ShowBlock key={s.id} pid={id} show={s} S={S} canDelete={shows.length > 1} />)}
       {!S.mode && <button class="btn block ghost add-show" onClick={() => { addShow(id); toast('공연 추가됨'); }}>+ 공연 추가</button>}
 
-      {!S.mode && <KakaoSection pid={id} />}
+      {!S.mode && !ace && <KakaoSection pid={id} />}
 
       {S.mode && (
         <div class="sel-bar">

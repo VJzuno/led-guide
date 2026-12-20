@@ -6,7 +6,7 @@ import './theme.css';
 import { startClickSound } from './click';
 startClickSound();
 
-import { state, set, useStore, applyAccent, answer, createProject, newBorderSet, addBorder, updateBorder, defaultBorderName, uid, toast } from './store';
+import { state, set, useStore, applyAccent, answer, createProject, newBorderSet, addBorder, updateBorder, defaultBorderName, uid, toast, getLed, getBorder, getProject, ACE_ID } from './store';
 import { loadAll, requestPersist } from './db';
 import { isUnlocked } from './lock';
 import { loadGuideFonts } from './render';
@@ -17,6 +17,7 @@ import { startCloud, onFirebaseHost } from './cloud';
 // 구글 로그인(아이폰 리디렉션)에서 돌아온 경우: 라우터가 주소를 읽기 전에 토큰부터 처리
 handleDriveRedirect();
 import { createSample } from './sample';
+import { ensureAce } from './ace';
 import { Icon, CalcBar } from './ui/common';
 import { Lock } from './ui/Lock';
 import { Projects, ProjectView } from './ui/Projects';
@@ -106,6 +107,12 @@ function fitLock(outer: boolean) {
   });
 }
 
+/** ACE 탭 → 인풋: 없으면 만들고 프로젝트 화면으로 */
+function AceInput() {
+  useEffect(() => { ensureAce(); }, []);
+  return getProject(ACE_ID) ? <ProjectView id={ACE_ID} /> : null;
+}
+
 function App() {
   const s = useStore();
   const [unlocked, setUnlocked] = useState<boolean | null>(null);
@@ -132,6 +139,7 @@ function App() {
   else if (parts[0] === 'club' && parts[1] === 'djlogo') { page = <ToolFrame src="tools/dj-logo.html" title="DJ LOGO" back="/club" />; tab = 'club'; }
   else if (parts[0] === 'club' && parts[1] === 'autotext') { page = <ToolFrame src="tools/autotext/panel.html" title="AutoText" back="/club" />; tab = 'club'; }
   else if (parts[0] === 'club' && parts[1] === 'report' || parts[0] === 'report') { page = <ToolFrame src="tools/worklog.html" title="SPVS 보고서" back="/club" />; tab = 'club'; }
+  else if (parts[0] === 'club' && parts[1] === 'input') { page = <AceInput />; tab = 'club'; }
   else if (parts[0] === 'club') { page = <Club />; tab = 'club'; }
   else if (parts[0] === 'tool' && parts[1] === 'cuesheet') { page = <ToolFrame src="tools/cuesheet.html" title="큐시트 메이커" back="/menu" />; tab = 'menu'; }
   else if (parts[0] === 'tool' && parts[1] === 'previz') page = <ToolFrame src="tools/stage-previz.html" title="STAGE PREVIZ" back="/projects" />;
@@ -140,6 +148,8 @@ function App() {
   else if (parts[0] === 'menu') { page = <Menu sub={parts[1]} />; tab = 'menu'; }
   else if (parts[0] === 'projects') page = <Projects />;
   else { page = <Home />; tab = 'home'; }
+
+  if ((parts[0] === 'project' ? parts[1] : parts[0] === 'led' ? getLed(parts[1])?.projectId : parts[0] === 'border' ? getBorder(parts[1])?.projectId : '') === ACE_ID) tab = 'club';
 
   // 하단바: 홈 / 행사(프로젝트: LED 가이드·Border·큐시트) / ACE(CLUB ACE: 3D 로고 · SPVS 보고서 · AutoText) / 더보기
   const tabs: [string, string, 'home' | 'folder' | 'club' | 'doc' | 'more' | 'ace' | 'spvs', string][] = [

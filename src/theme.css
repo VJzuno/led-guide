@@ -1049,7 +1049,7 @@ body, button, input, select, textarea { font-family: var(--f-body); }
 /* ACE (폰): 낮은 가로 타일 — 그림 왼쪽 · 이름 오른쪽, 다섯 개가 한 화면에 */
 @media (max-width: 700px) {
   .club-grid { gap: 8px; margin-top: 0; }
-  .club-tile { aspect-ratio: auto; height: clamp(76px, calc((100dvh - 260px) / 5), 120px); flex-direction: row; align-items: center; border-radius: 10px; }
+  .club-tile { aspect-ratio: auto; height: clamp(64px, calc((100dvh - 268px) / 6), 120px); flex-direction: row; align-items: center; border-radius: 10px; }
   .club-art { position: relative; inset: auto; flex: none; width: 34%; height: 100%; padding: 0; }
   .club-art img { width: 70%; max-width: 120px; }
   .club-art img.spvs-logo { width: 78%; }

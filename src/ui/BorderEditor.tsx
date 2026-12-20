@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useStore, getBorder, getProject, updateBorder, uid, ask, toast, showSize, showOf, syncShowBorders, ledsOfShow, borderBaseName } from '../store';
-import { renderLayer, renderMerged, toPng, layerFileName, mergedFileName, newLayer } from '../border';
+import { renderLayer, renderMerged, toPng, layerFileName, mergedFileName, newLayer, facesToWins } from '../border';
 import { deliver, deliverMany, renderToCanvas } from '../export';
+import { inputLayout } from '../layout';
 import type { BorderSet, BorderLayer, BorderWin } from '../types';
 import { TopBar, NumInput, Seg, Toggle, Section, Slider } from './common';
 
@@ -145,7 +146,7 @@ export function BorderEditor({ id }: { id: string }) {
                 ? <input class="input lname" value={l.name} aria-label="레이어 이름" onClick={(e) => e.stopPropagation()}
                     onInput={(e) => up((b) => { b.layers[i].name = (e.target as HTMLInputElement).value; })} />
                 : <span class="lname-text">{l.name || `레이어 ${i + 1}`}</span>}
-              <span class="small muted mono lmeta">{l.mode === 'matte' ? '매트' : '오버레이'} · 창 {l.wins.length}</span>
+              <span class="small muted mono lmeta">{l.mode === 'matte' ? '매트' : l.mode === 'line' ? '라인' : '오버레이'} · 창 {l.wins.length}</span>
               <div class="row lbtns" style="gap:2px" onClick={(e) => e.stopPropagation()}>
                 <button class="btn icon sm ghost" aria-label="위로" disabled={i === 0} onClick={() => up((b) => { [b.layers[i - 1], b.layers[i]] = [b.layers[i], b.layers[i - 1]]; })}>↑</button>
                 <button class="btn icon sm ghost" aria-label="아래로" disabled={i === B.layers.length - 1} onClick={() => up((b) => { [b.layers[i + 1], b.layers[i]] = [b.layers[i], b.layers[i + 1]]; })}>↓</button>
@@ -170,6 +171,11 @@ export function BorderEditor({ id }: { id: string }) {
           ))}
         </div>
         <div class="row wrap" style="gap:6px;margin-top:8px">
+          {sz?.ref && <button class="btn sm-btn" onClick={async () => {
+            if (L.wins.length && !(await ask(`지금 창 ${L.wins.length}개를 지우고 "${sz.ref!.name}" 면 ${sz.ref!.faces.length}개로 바꿀까요?`, '바꾸기'))) return;
+            const line = L.mode === 'line';
+            upL((l) => { l.wins = facesToWins(inputLayout(sz.ref!), line ? W0?.b || 4 : 0, line ? 0 : undefined); l.edgeOpen = false; l.dir = 'in'; }); setWinIdx(0);
+          }}>LED 면대로</button>}
           <button class="btn sm-btn" onClick={() => { upL((l) => { const w = Math.round(B.W / 3), h = Math.round(B.H / 3); l.wins.push({ t: 'hole', x: Math.round((B.W - w) / 2), y: Math.round((B.H - h) / 2), w, h, b: W0?.b ?? 0, f: W0?.f ?? 120, r: W0?.r ?? 0 }); }); setWinIdx(L.wins.length); }}>+ 창</button>
           <button class="btn sm-btn" onClick={() => { upL((l) => { const w = Math.round(B.W * 0.8), h = Math.round(B.H * 0.8); l.wins.push({ t: 'hole', x: Math.round((B.W - w) / 2), y: Math.round((B.H - h) / 2), w, h, b: 0, f: W0?.f ?? 120, r: Math.round(h * 0.03), cv: Math.round(w * 0.09) }); }); setWinIdx(L.wins.length); }}>+ 볼록 옆면 창</button>
           <button class="btn sm-btn" onClick={() => { upL((l) => { const w = Math.round(B.W / 5); l.wins.push({ t: 'block', x: Math.round((B.W - w) / 2), y: 0, w, h: B.H, b: 0, f: Math.round(w / 2), r: 0 }); l.edgeOpen = true; }); setWinIdx(L.wins.length); }}>+ 세로 띠 (가리기)</button>
@@ -195,6 +201,7 @@ export function BorderEditor({ id }: { id: string }) {
               <button key={t} class="chip" onClick={() => upW(f)}>{t}</button>
             ))}
           </div>
+          {L.wins.length > 1 && <button class="btn sm-btn" onClick={() => { upL((l) => { for (const w of l.wins) if (w.t === W0.t) { w.b = W0.b; w.f = W0.f; w.r = W0.r; } }); toast('모든 창에 적용했어요'); }}>두께 · 페더 · 라운드를 모든 창에 적용</button>}
           {W0.t === 'hole' && <Slider label="Border 두께" value={W0.b} min={0} max={600} step={1} def={0} fmt={(v) => v + 'px'} unit="px" inputMax={LIM} onChange={(v) => upW((w) => { w.b = v; })} />}
           <Slider label="페더" value={W0.f} min={0} max={600} step={1} def={120} fmt={(v) => v + 'px'} unit="px" inputMax={LIM} onChange={(v) => upW((w) => { w.f = v; })} />
           <Slider label="모서리 라운드" value={W0.r} min={0} max={400} step={1} def={0} fmt={(v) => v + 'px'} unit="px" inputMax={LIM} onChange={(v) => upW((w) => { w.r = v; })} />
@@ -211,15 +218,18 @@ export function BorderEditor({ id }: { id: string }) {
 
         <div class="lbl" style="margin:16px 0 6px">출력</div>
         <div class="stack">
-          <Seg<BorderLayer['mode']> value={L.mode} onChange={(v) => upL((l) => { l.mode = v; })} options={[['overlay', '투명 오버레이'], ['matte', '흑백 매트']]} />
-          {L.mode === 'overlay' ? (
+          <Seg<BorderLayer['mode']> value={L.mode} onChange={(v) => upL((l) => {
+            l.mode = v;
+            if (v === 'line' && !l.wins.some((w) => w.b > 0)) for (const w of l.wins) { w.b = 4; w.f = 0; }
+          })} options={[['overlay', '투명 오버레이'], ['matte', '흑백 매트'], ['line', '라인']]} />
+          {L.mode !== 'matte' ? (
             <div class="row" style="gap:10px">
-              <label class="field" style="flex:none"><span class="lbl">마스크 색</span>
+              <label class="field" style="flex:none"><span class="lbl">{L.mode === 'line' ? '선 색' : '마스크 색'}</span>
                 <input type="color" class="color-in" value={L.color} onInput={(e) => upL((l) => { l.color = (e.target as HTMLInputElement).value; })} /></label>
               <div class="grow"><Slider label="불투명도" value={L.opacity} min={0} max={100} step={1} def={100} fmt={(v) => v + '%'} unit="%" onChange={(v) => upL((l) => { l.opacity = v; })} /></div>
             </div>
           ) : <Toggle on={L.invert} label="반전 (가림 흰색 / 창 검정)" onClick={() => upL((l) => { l.invert = !l.invert; })} />}
-          <div class="small muted">{L.mode === 'overlay' ? '보이는 영역은 투명, 가려지는 영역은 마스크 색. LED 아웃풋 위에 그대로 얹으면 돼요.' : '흰색 = 영상이 보이는 영역, 검정 = 가려지는 영역. 루마 매트용.'}</div>
+          <div class="small muted">{L.mode === 'line' ? '창 안쪽 테두리에 선만 그리고 나머지는 투명. 선 굵기는 Border 두께예요.' : L.mode === 'overlay' ? '보이는 영역은 투명, 가려지는 영역은 마스크 색. LED 아웃풋 위에 그대로 얹으면 돼요.' : '흰색 = 영상이 보이는 영역, 검정 = 가려지는 영역. 루마 매트용.'}</div>
         </div>
       </Section>
 

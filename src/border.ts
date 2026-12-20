@@ -4,6 +4,7 @@
  *  - 페더: 라운드 사각형 SDF 하드 마스크 + 분리형 박스블러 N패스 (가우시안 3 / 스무스 2 / 리니어 1)
  *  - edgeOpen: 캔버스 가장자리에 닿은 변은 밖으로 끝없이 늘려서 그 변엔 페더가 안 생김 */
 import type { BorderLayer, BorderSet, BorderWin } from './types';
+import type { Layout } from './layout';
 
 function blur(buf: Float32Array, w: number, h: number, F: number, passes: number) {
   const bw = Math.max(1, Math.round(F / passes));
@@ -102,18 +103,36 @@ export function buildMask(L: BorderLayer, w: number, h: number, scale: number) {
   return mask;
 }
 
+/** 선 레이어: 창들의 바깥 모양 - b 만큼 줄인 안쪽 모양 = 테두리 선. 값 1 = 선 */
+function buildLine(L: BorderLayer, w: number, h: number, scale: number) {
+  const l = { ...L, edgeOpen: false };
+  const line = new Float32Array(w * h), inner = new Float32Array(w * h);
+  for (const win of L.wins) {
+    if (win.t === 'block' || win.b <= 0) continue;
+    stamp(line, { ...win, b: 0, f: 0 }, l, w, h, scale);
+    stamp(inner, { ...win, r: Math.max(0, win.r - win.b) }, l, w, h, scale);
+  }
+  for (let k = 0; k < line.length; k++) line[k] *= 1 - inner[k];
+  return line;
+}
+
+/** LED 가이드의 면 위치 그대로 창 만들기. 페더를 안 주면 면마다 짧은 변의 20% */
+export const facesToWins = (lay: Layout, b = 0, f?: number): BorderWin[] =>
+  lay.faces.map((r) => ({ t: 'hole', x: r.x, y: r.y, w: r.w, h: r.h, b, f: f ?? Math.round(Math.min(r.w, r.h) * 0.2), r: 0 }));
+
 const hexRGB = (hex: string) => [1, 3, 5].map((i) => parseInt((hex || '#000000').slice(i, i + 2), 16) || 0);
 
 /** 레이어 한 장을 RGBA로 (오버레이: 가림 영역 = 마스크 색 × 불투명도 / 매트: 흰색 = 보임) */
 export function layerImage(L: BorderLayer, W: number, H: number, scale: number): ImageData {
   const w = Math.max(1, Math.round(W * scale)), h = Math.max(1, Math.round(H * scale));
-  const mask = buildMask(L, w, h, w / W);
+  const line = L.mode === 'line';
+  const mask = line ? buildLine(L, w, h, w / W) : buildMask(L, w, h, w / W);
   const img = new ImageData(w, h), d8 = img.data;
   const [cr, cg, cb] = hexRGB(L.color);
   const op = Math.max(0, Math.min(100, L.opacity)) / 100;
   for (let k = 0, i = 0; k < w * h; k++, i += 4) {
-    const a = 1 - mask[k];
-    if (L.mode === 'overlay') { d8[i] = cr; d8[i + 1] = cg; d8[i + 2] = cb; d8[i + 3] = Math.round(a * op * 255); }
+    const a = line ? mask[k] : 1 - mask[k];
+    if (L.mode !== 'matte') { d8[i] = cr; d8[i + 1] = cg; d8[i + 2] = cb; d8[i + 3] = Math.round(a * op * 255); }
     else { const v = Math.round((L.invert ? a : 1 - a) * 255); d8[i] = d8[i + 1] = d8[i + 2] = v; d8[i + 3] = 255; }
   }
   return img;

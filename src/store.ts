@@ -84,8 +84,10 @@ export function toast(msg: string) {
 }
 
 /* ---------- 조회 ---------- */
+/** ACE 탭 전용 프로젝트 (행사 목록에는 안 보임). 내용은 ace.ts */
+export const ACE_ID = 'ace-input';
 export const liveProjects = () =>
-  state.projects.filter((p) => !p.deletedAt).sort((a, b) => a.order - b.order || a.createdAt - b.createdAt);
+  state.projects.filter((p) => !p.deletedAt && p.id !== ACE_ID).sort((a, b) => a.order - b.order || a.createdAt - b.createdAt);
 export const ledsOf = (projectId: string) =>
   state.leds.filter((l) => l.projectId === projectId && !l.deletedAt).sort((a, b) => a.order - b.order);
 export const getLed = (id: string) => state.leds.find((l) => l.id === id);

@@ -172,7 +172,8 @@ export interface BorderLayer {
   curve: 'gauss' | 'smooth' | 'linear';
   /** 캔버스 가장자리에 닿은 변은 페더 없음 */
   edgeOpen: boolean;
-  mode: 'overlay' | 'matte';
+  /** line = 창 안쪽 테두리 선만 (두께 = 창의 b), 나머지 투명 */
+  mode: 'overlay' | 'matte' | 'line';
   color: string;
   opacity: number;
   invert: boolean;
