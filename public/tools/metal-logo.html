@@ -70,6 +70,7 @@ main{display:flex;flex-direction:column;min-width:0;padding:22px 26px;gap:14px}
 <script src="vendor/d3-array.min.js"></script>
 <script src="vendor/d3-contour.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
+<script src="hevc-alpha.js"></script>
 <script type="importmap">
 {"imports":{
   "three":"./vendor/three/three.module.min.js",
@@ -197,10 +198,11 @@ main{display:flex;flex-direction:column;min-width:0;padding:22px 26px;gap:14px}
       <button data-v="checker">체커(알파 확인)</button>
     </div>
     <button class="btn" id="expPng">PNG 시퀀스 (ZIP)</button>
+    <button class="btn" id="expHevc">HEVC 알파 (MOV)</button>
     <button class="btn ghost" id="expWebm">WebM 알파 (실시간 녹화)</button>
     <div class="prog"><i id="bar"></i></div>
     <p id="status"></p>
-    <p class="note">PNG 시퀀스가 프레임 정확 + 알파 보장. After Effects에서 시퀀스로 불러와 DXV3(알파) 또는 ProRes 4444로 렌더하면 Resolume에서 바로 루프됩니다. 마지막 프레임 다음이 첫 프레임이라 중복 없이 이어집니다.</p>
+    <p class="note">HEVC 알파는 용량이 작은 영상 하나로 저장(맥·아이폰용 투명 영상). PNG 시퀀스가 프레임 정확 + 알파 보장. After Effects에서 시퀀스로 불러와 DXV3(알파) 또는 ProRes 4444로 렌더하면 Resolume에서 바로 루프됩니다. 마지막 프레임 다음이 첫 프레임이라 중복 없이 이어집니다.</p>
   </div>
 </aside>
 
@@ -607,7 +609,7 @@ function save(blob, name){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
-function lock(on){ busy = on; $('expPng').disabled = on; $('expWebm').disabled = on; }
+function lock(on){ busy = on; for (const id of ['expPng','expHevc','expWebm']) $(id).disabled = on; }
 
 $('expPng').onclick = async () => {
   if (!mesh) return;
@@ -625,6 +627,21 @@ $('expPng').onclick = async () => {
     const out = await zip.generateAsync({ type:'blob', compression:'STORE' }, m => setBar(.85 + m.percent/100*.15));
     save(out, `${baseName}_metal_loop_${fps}fps.zip`);
     setStatus(`완료 · ${N}프레임 · ${(out.size/1048576).toFixed(0)}MB`);
+  } catch(err){ setStatus('내보내기 실패: ' + err.message); }
+  lock(false);
+};
+
+$('expHevc').onclick = async () => {
+  if (!mesh) return;
+  lock(true);
+  const fps = S.fps, N = DUR*fps;
+  try{
+    setStatus('HEVC 인코딩 시작…');
+    const out = await HevcAlpha.encode({ width:1920, height:1080, rate:fps*1000, tick:1000, frames:N,
+      draw: i => { renderAt(i/fps); return canvas; },
+      onProgress: (p, k) => { setBar(p); setStatus(`HEVC 알파 인코딩 ${k}/${N}`); } });
+    const r = await save(out, `${baseName}_metal_loop_${fps}fps_HEVC_Alpha.mov`);
+    setStatus(r === 'cancelled' ? '저장을 취소했어요' : `완료 · ${N}프레임 · ${(out.size/1048576).toFixed(1)}MB`);
   } catch(err){ setStatus('내보내기 실패: ' + err.message); }
   lock(false);
 };
