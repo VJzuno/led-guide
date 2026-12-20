@@ -396,6 +396,9 @@
   // 콜론 없는 줄은 바로 앞 항목 값에 이어 붙인다(값이 두 줄인 경우).
   const KEY_LINE = /^\s*([^:：\n]{1,14}?)\s*[:：]\s*(.*)$/;
 
+  // 문구 아래에 붙는 "특이사항 :" 줄. 여기부터는 송출 문구가 아니라 참고용 (카드에 작게 표시)
+  const NOTE_LINE = /^[\s\-*·•※▶■\[(【<]*특이\s*사항[\s\])】>]*(?:[:：]\s*(.*))?$/;
+
   function parseOne(chunk, A) {
     const raw = chunk.replace(/\r/g, "").trim();
     const lines = raw.split("\n");
@@ -410,7 +413,14 @@
         const v = m[2].trim();
         found = true;
         if (name === "문구") {
-          const body = [m[2], ...lines.slice(i + 1)].map(s => s.trim()).join("\n").trim();
+          let rest = lines.slice(i + 1);
+          const n = rest.findIndex(l => NOTE_LINE.test(l));
+          if (n >= 0) {
+            const note = [rest[n].match(NOTE_LINE)[1] || "", ...rest.slice(n + 1)].map(s => s.trim()).filter(Boolean).join("\n");
+            if (note) it.fields.push({ k: "특이사항", v: note });
+            rest = rest.slice(0, n);
+          }
+          const body = [m[2], ...rest].map(s => s.trim()).join("\n").trim();
           const r = richFromHints(body);
           it.text = r.text; if (r.rich) it.rich = r.rich;
           return it;
