@@ -88,11 +88,11 @@
 
   .card {
     --pw: 236px; --ph: calc(var(--pw) * 369 / 1200);
-    display: grid; grid-template-columns: 20px var(--pw) minmax(0, 1fr) var(--ph) 104px; gap: 6px 8px; min-width: 0;
+    display: grid; grid-template-columns: 20px var(--pw) minmax(0, 1fr) var(--ph) 124px; gap: 6px 8px; min-width: 0;
     background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px 6px 4px; align-items: start;
   }
   @media (max-width: 600px) {
-    .card { --ph: 54px; grid-template-columns: minmax(0, 1fr) var(--ph) 104px; padding: 6px; }
+    .card { --ph: 54px; grid-template-columns: minmax(0, 1fr) var(--ph) 124px; padding: 6px; }
     .card .num { display: none; } .card .info { grid-column: 1 / -1; grid-row: 2; }
   }
   .card.live { border-color: var(--purple); background: linear-gradient(180deg, #1b1230, #120d1d);
@@ -168,15 +168,17 @@
   .small-f + .small-f { margin-left: 8px; }
   .small-f span { color: var(--dim); font-size: 10px; font-weight: 800; margin-right: 2px; }
 
-  .actions { display: flex; flex-direction: column; gap: 4px; min-height: var(--ph); }
+  .actions { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: var(--ph); }
   .go { flex: 1; font-weight: 900; font-size: 15px; padding: 0; min-height: 26px; background: var(--panel2); border-color: var(--line2); }
   .card:not(.live) .go:hover { background: var(--purple); border-color: var(--purple); color: #0B0B0B; }
   .card.live .go { background: var(--purple); border-color: var(--purple); color: #0B0B0B; }
   .mini { display: flex; gap: 3px; }
-  .mini button { flex: 1; padding: 0; height: 22px; border-radius: 5px; color: var(--dim); font-size: 11px; }
-  .mini .tEdit { flex: 1.5; } .mini .tEdit.on { color: var(--purple2); border-color: var(--purple); }
-  .mini button.del.arm { flex: 2.6; background: var(--red); border-color: var(--red); color: #fff; font-weight: 800; }
-  .mini button.del:hover { color: var(--red); border-color: var(--red); }
+  .mini button { flex: 1; padding: 0; height: 26px; border-radius: 5px; color: var(--dim); font-size: 11px; }
+  .mini .tEdit { flex: 1.9; } .mini .del { flex: 2.2; } .mini .tEdit.on { color: var(--purple2); border-color: var(--purple); }
+  .mini button.del { color: #ff8fa3; font-size: 12px; font-weight: 800; }
+  /* 한 번 누르면 버튼 칸 전체가 빨간 확인 버튼으로 */
+  .mini button.del.arm { position: absolute; inset: 0; z-index: 3; height: auto; border-radius: 8px; background: var(--red); border-color: var(--red); color: #fff; font-size: 17px; font-weight: 900; }
+  .mini button.del:not(.arm):hover { color: var(--red); border-color: var(--red); }
 
   /* 사진 칸 */
   .checker { background: repeating-conic-gradient(#1a1624 0 25%, #100d17 0 50%) 0 0 / 14px 14px; }
@@ -554,7 +556,7 @@
       <div class="photocol">${photoColHtml(it)}</div>
       <div class="actions">
         <button class="go">${live ? "송출 중" : "송출"}</button>
-        <div class="mini"><button class="tEdit${open ? " on" : ""}" title="문구 · 크기 · 원본 수정">${open ? "닫기" : "수정"}</button><button class="up" title="위로">↑</button><button class="down" title="아래로">↓</button><button class="del" title="삭제">✕</button></div>
+        <div class="mini"><button class="tEdit${open ? " on" : ""}" title="문구 · 크기 · 원본 수정">${open ? "닫기" : "수정"}</button><button class="up" title="위로">↑</button><button class="down" title="아래로">↓</button><button class="del" title="삭제">삭제</button></div>
       </div>
       ${open ? `<div class="detail">
         ${txtOpen.has(it.id) ? `<div class="rtbar"><span class="rtl">글자 크기</span>
@@ -1013,7 +1015,7 @@
       const b = e.target.closest(".del");
       if (!b.classList.contains("arm")) {
         b.classList.add("arm"); b.textContent = "삭제?";
-        setTimeout(() => { b.classList.remove("arm"); b.textContent = "✕"; }, 2500);
+        setTimeout(() => { b.classList.remove("arm"); b.textContent = "삭제"; }, 2500);
         return;
       }
       rawDraft.delete(id); rawOpen.delete(id); txtOpen.delete(id); cmd({ type: "remove", id });
