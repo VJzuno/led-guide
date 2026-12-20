@@ -198,6 +198,10 @@
   .pbtns .pLive.on { color: #35e08a; border-color: #2b8f5c; }
 
   /* 헤더 사진 상태 */
+  .stats { flex: none; display: flex; gap: 14px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); white-space: nowrap; }
+  .stats span { display: flex; flex-direction: column; align-items: center; font-size: 10px; font-weight: 800; color: var(--dim); line-height: 1.3; }
+  .stats b { font-size: 18px; font-weight: 900; line-height: 1.15; color: var(--text); font-variant-numeric: tabular-nums; }
+  .stats #stToday { color: var(--purple); }
   .pchip { font-size: 12px; font-weight: 900; padding: 7px 11px; border-radius: 8px; border: 1px solid var(--line); color: var(--dim); background: var(--panel); white-space: nowrap; cursor: default; }
   .pchip.on { border-color: #2b8f5c; color: #35e08a; cursor: pointer; }
   .pchip.on:hover { background: #0f2a1c; }
@@ -260,6 +264,7 @@
 <header>
   <div class="logo"><b>ZUNO</b> AutoText</div>
   <div class="onair" id="onair"><span class="tag" id="tag">OFF</span><span class="ttl" id="ttl"></span><span class="now" id="now">송출 중인 문구 없음</span></div>
+  <div class="stats" title="송출한 카드 수. 같은 카드를 다시 송출해도 1건이고, 오늘은 낮 12시에 새로 시작해요"><span>오늘 연출<b id="stToday">0</b></span><span>누적<b id="stTotal">0</b></span></div>
   <div class="hpv" id="hpv" title="지금 나가는 문구"><iframe id="hpvf" src="about:blank" title="송출 문구"></iframe></div>
   <div class="hpv sq checker" id="hppv" title="지금 나가는 사진"><iframe id="hppvf" src="about:blank" title="송출 사진"></iframe></div>
   <span class="pchip" id="pchip" title="누르면 사진만 내려요">사진 OFF</span>
@@ -889,6 +894,14 @@
   }
   function rerender(id) { const c = cards.get(id); if (c) c.sig = ""; document.activeElement?.blur?.(); render(); }
 
+  function renderStats() {
+    if (!window.ZAT) return;                                            // 첫 그리기는 모듈보다 먼저 돎
+    const s = ZAT.statsOf(state);
+    $("stToday").textContent = s.today.toLocaleString();
+    $("stTotal").textContent = s.total.toLocaleString();
+  }
+  setInterval(renderStats, 60_000);      // 낮 12시에 오늘 수가 새로 시작되게
+
   const cards = new Map();
   function render() {
     const live = !!state.liveText;
@@ -897,6 +910,7 @@
     $("tag").textContent = live ? "ON AIR" : "OFF";
     $("ttl").textContent = live && liveItem?.table ? liveItem.table : "";
     $("now").textContent = live ? state.liveText.replace(/\n/g, " / ") : "송출 중인 문구 없음";
+    renderStats();
     $("count").textContent = state.items.length ? `${state.items.length}건` : "";
     const pItem = state.items.find(i => i.id === state.photoLiveId);
     $("pchip").classList.toggle("on", !!pItem);

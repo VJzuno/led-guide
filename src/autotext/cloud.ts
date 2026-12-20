@@ -13,6 +13,8 @@ type Item = { id: string; text?: string; photo?: { file: string } | null; usedAt
 type State = {
   items: Item[]; liveId: string | null; liveText: string;
   style: Record<string, unknown>; aliases: string | null; photoLiveId: string | null;
+  /** 연출(송출한 카드) 수. day = 영업일, today = 그날 수 */
+  stats?: { total: number; day: string; today: number };
 };
 const fresh = (): State => ({ items: [], liveId: null, liveText: '', style: { color: '#ffffff', scale: 1, fade: 350 }, aliases: null, photoLiveId: null });
 
@@ -82,9 +84,22 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 const photoUsed = (file?: string) => !!file && state.items.some((i) => i.photo?.file === file);
 const dropPhoto = (file?: string) => { if (file && room && !photoUsed(file)) deleteDoc(doc(db, 'autotext', room, 'photos', file)).catch(() => {}); };
 
-/** 예전 server.js 의 apply() 그대로 */
+/** 영업일: 낮 12시에 바뀜 (새벽까지 이어지는 영업이 하루로 세어지게) */
+const bizDay = (t: number) => { const d = new Date(t - 12 * 3600_000); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+/** 지금까지의 수. 처음이면 목록에 남아 있는 송출 기록(usedAt)으로 시작 */
+function statsOf(S: State) {
+  const day = bizDay(Date.now());
+  if (!S.stats) {
+    const used = S.items.filter((i) => i.usedAt);
+    return { total: used.length, day, today: used.filter((i) => bizDay(i.usedAt!) === day).length };
+  }
+  return S.stats.day === day ? { ...S.stats } : { total: S.stats.total, day, today: 0 };
+}
+
+/** 예전 server.js 의 apply() 그대로 + 연출 수 */
 function apply(cmd: any) {
   const S = state;
+  S.stats = statsOf(S);
   switch (cmd.type) {
     case 'add': {
       const list = Array.isArray(cmd.items) ? cmd.items : [cmd.item];
@@ -117,7 +132,7 @@ function apply(cmd: any) {
     }
     case 'live': {
       const it = S.items.find((i) => i.id === cmd.id);
-      if (it) { S.liveId = it.id; S.liveText = it.text || ''; it.usedAt = Date.now(); S.photoLiveId = it.photo ? it.id : null; }
+      if (it) { S.liveId = it.id; S.liveText = it.text || ''; if (!it.usedAt) { S.stats.total++; S.stats.today++; } it.usedAt = Date.now(); S.photoLiveId = it.photo ? it.id : null; }
       break;
     }
     case 'liveText': S.liveId = null; S.liveText = String(cmd.text || ''); break;
@@ -230,7 +245,7 @@ function toastNeedLogin() {
 
 const base = new URL('.', location.href).href; // …/tools/autotext/
 const api = {
-  room, cmd, uploadPhoto, photo, report, onReports,
+  room, cmd, uploadPhoto, photo, report, onReports, statsOf,
   photoSync: (file: string) => photoCache.get(file) || '',
   isLoggedIn: () => !!user,
   outputUrl: () => `${base}output.html?room=${room}`,
