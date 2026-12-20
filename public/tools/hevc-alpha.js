@@ -221,20 +221,22 @@
   const str = (s) => [...s].map((c) => c.charCodeAt(0));
   const box = (t, ...p) => { const b = p.flat(); return [...u32(b.length + 8), ...str(t), ...b]; };
   const full = (t, flags, ...p) => box(t, u32(flags), ...p);
-  function buildMov(o, sets, frames) {
-    const { width: W, height: H, rate, tick } = o, n = frames.length, dur = n * tick;
-    const ptl = sets.sps[0].ptl;
+  // codec: { type, name, ext (샘플 설명에 넣을 박스), brands }
+  function hvcC(sets) {
     const arr = (t, nals) => [0x80 | t, ...u16(nals.length), ...nals.flatMap((x) => [...u16(x.length), ...x])];
-    const hvcC = box('hvcC', [1, ...ptl], [0xf0, 0, 0xfc, 0xfd, 0xf8, 0xf8, 0, 0, 0x0f, 4], // 1 temporal layer, nested, 4바이트 길이
+    return box('hvcC', [1, ...sets.sps[0].ptl], [0xf0, 0, 0xfc, 0xfd, 0xf8, 0xf8, 0, 0, 0x0f, 4], // 1 temporal layer, nested, 4바이트 길이
       arr(32, [sets.vps]), arr(33, sets.spsNal), arr(34, sets.ppsNal), arr(39, [sets.sei]));
+  }
+  function buildMov(o, codec, frames) {
+    const { width: W, height: H, rate, tick } = o, n = frames.length, dur = n * tick;
     const colr = box('colr', str('nclc'), u16(1), u16(1), u16(1));
     const pasp = box('pasp', u32(1), u32(1));
-    const name = 'HEVC with Alpha';
-    const entry = box('hvc1', [0, 0, 0, 0, 0, 0], u16(1), u16(0), u16(0), str('appl'), u32(0), u32(512), u16(W), u16(H),
-      u32(0x480000), u32(0x480000), u32(0), u16(1), u8(name.length), str(name.padEnd(31, '\0')), u16(32), u16(0xffff), hvcC, colr, pasp);
+    const name = codec.name;
+    const entry = box(codec.type, [0, 0, 0, 0, 0, 0], u16(1), u16(0), u16(0), str('appl'), u32(0), u32(512), u16(W), u16(H),
+      u32(0x480000), u32(0x480000), u32(0), u16(1), u8(name.length), str(name.padEnd(31, '\0')), u16(32), u16(0xffff), codec.ext, colr, pasp);
     const mat = [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000].flatMap(u32);
     const keys = frames.map((f, i) => (f.key ? i + 1 : 0)).filter(Boolean);
-    const ftyp = box('ftyp', str('qt  '), u32(0x200), str('qt  '), str('muxa'));
+    const ftyp = box('ftyp', str('qt  '), u32(0x200), str('qt  '), codec.brands.flatMap(str));
     const moov = (off) => box('moov',
       full('mvhd', 0, u32(0), u32(0), u32(rate), u32(dur), u32(0x10000), u16(0x100), u16(0), u32(0), u32(0), mat, u32(0), u32(0), u32(0), u32(0), u32(0), u32(0), u32(2)),
       box('trak',
@@ -356,7 +358,7 @@
     const sb = parseSps(base.sps), sa = parseSps(alpha.sps), pa = parsePps(alpha.pps);
     const sets = { sps: [sb, sa], vps: buildVps(sb), sei: buildSei(),
       spsNal: [fixSps(base.sps, sb, false), fixSps(alpha.sps, sa, true)], ppsNal: [base.pps, alphaPps(alpha.pps)] };
-    return buildMov(o, sets, base.frames.map((x, i) => {
+    return buildMov(o, { type: 'hvc1', name: 'HEVC with Alpha', ext: hvcC(sets), brands: ['muxa'] }, base.frames.map((x, i) => {
       const y = alpha.frames[i];
       if (!x.length || !y.length || nalType(x[0]) !== nalType(y[0])) throw new Error('색과 알파의 프레임 종류가 달라요');
       const t = nalType(x[0]), parts = [...x, ...y.map((n) => alphaSlice(n, sa, pa))].flatMap((n) => [Uint8Array.from(u32(n.length)), n]);
@@ -371,5 +373,5 @@
     for (const m of modes) { try { return await encodeWith(o, m); } catch (e) { err = e; console.warn('HEVC alpha', m, e); } }
     throw err;
   }
-  window.HevcAlpha = { encode };
+  window.HevcAlpha = { encode, buildMov };
 })();

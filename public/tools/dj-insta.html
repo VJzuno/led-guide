@@ -7,6 +7,7 @@
 <script src="hub.js"></script>
 <script src="vendor/ffmpeg/ffmpeg.js"></script>
 <script src="hevc-alpha.js"></script>
+<script src="hap-alpha.js"></script>
 <link rel="stylesheet" href="pretendard.css">
 <style>
 /* DJ 인스타: CLUB ACE 인스타 배지 영상(KOKK & NAMKEY_INSTA.mov)과 같은 움직임으로, 인스타 글씨만 바꿔서 알파 영상으로 저장
@@ -119,8 +120,9 @@ input:focus { outline: none; border-color: var(--mint); }
   <div class="bar">
     <input type="text" id="fname" placeholder="파일 이름 (예: DJ 이름)" style="width:220px;flex:1 1 180px">
     <span id="status"></span><span class="sp"></span>
-    <button class="primary" id="expMov">ProRes 4444 알파 (MOV)</button>
-    <button class="primary" id="expHevc">HEVC 알파 (MOV)</button>
+    <button class="primary" id="expHap">HAP 알파 · 윈도우/맥</button>
+    <button id="expMov">ProRes 4444 알파</button>
+    <button id="expHevc">HEVC 알파 · 맥/아이폰</button>
   </div>
 </main>
 
@@ -361,7 +363,7 @@ input:focus { outline: none; border-color: var(--mint); }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
-  const lock = (on) => { $('expMov').disabled = $('expHevc').disabled = on; };
+  const lock = (on) => { $('expHap').disabled = $('expMov').disabled = $('expHevc').disabled = on; };
   let ff = null;
   async function getFF() {
     if (ff) return ff;
@@ -411,20 +413,23 @@ input:focus { outline: none; border-color: var(--mint); }
     prog(0); lock(false); show(cur);
   };
 
-  $('expHevc').onclick = async () => {
+  // HAP (윈도우 Resolume) · HEVC (맥/아이폰): 프레임을 바로 넘겨 인코딩
+  const exportAlpha = (label, enc, suffix) => async () => {
     if (playing) $('play').click();
     lock(true);
     const n = N(), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
     try {
-      status('HEVC 인코딩 시작…', true);
-      const out = await HevcAlpha.encode({ width: W, height: H, rate: 30000, tick: 1001, frames: n,
+      status(`${label} 인코딩 시작…`, true);
+      const out = await enc.encode({ width: W, height: H, rate: 30000, tick: 1001, frames: n,
         draw: (i) => { render(i, g); return c; },
-        onProgress: (p, k) => { prog(p); status(`HEVC 알파 인코딩 ${k}/${n}`, true); } });
-      const r = await save(out, `${base()}_INSTA_HEVC_Alpha.mov`);
+        onProgress: (p, k) => { prog(p); status(`${label} 인코딩 ${k}/${n}`, true); } });
+      const r = await save(out, `${base()}_INSTA_${suffix}.mov`);
       status(r === 'cancelled' ? '저장을 취소했어요' : `완료 · ${(n / FPS).toFixed(1)}초 · ${(out.size / 1048576).toFixed(1)}MB`);
     } catch (err) { status('내보내기 실패: ' + (err?.message || err), true); }
     prog(0); lock(false); show(cur);
   };
+  $('expHap').onclick = exportAlpha('HAP 알파', HapAlpha, 'HAP_Alpha');
+  $('expHevc').onclick = exportAlpha('HEVC 알파', HevcAlpha, 'HEVC_Alpha');
 
   /* ---------- 시작 ---------- */
   (async () => {
