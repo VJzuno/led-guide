@@ -15,7 +15,9 @@ export function BorderEditor({ id }: { id: string }) {
   useStore();
   const B = getBorder(id);
   const [layerId, setLayerId] = useState<string | null>(null);
-  const [winIdx, setWinIdx] = useState(0);
+  // 고른 창들. 마지막이 기준 창 (값 입력칸에 보이는 창)
+  const [picked, setPicked] = useState<number[]>([0]);
+  const setWinIdx = (i: number) => setPicked([i]);
   const [only, setOnly] = useState(false);
   const [boxes, setBoxes] = useState(true);
   const [snap, setSnap] = useState(true);
@@ -26,11 +28,16 @@ export function BorderEditor({ id }: { id: string }) {
 
   if (!B || B.deletedAt) return <div class="screen"><TopBar title="Border 없음" back="/projects" /></div>;
   const L = B.layers.find((l) => l.id === layerId) || B.layers[0];
-  const wi = Math.min(winIdx, Math.max(0, (L?.wins.length || 1) - 1));
+  const nWins = L?.wins.length || 0;
+  const valid = picked.filter((i) => i < nWins);
+  const sel = valid.length ? valid : [Math.max(0, nWins - 1)];
+  const wi = sel[sel.length - 1];
+  /** Shift = 선택에 더하기/빼기. 그냥 누르면 하나만 */
+  const pick = (i: number, add: boolean) => setPicked(!add ? [i] : !sel.includes(i) ? [...sel, i] : sel.length > 1 ? sel.filter((x) => x !== i) : sel);
   const W0 = L?.wins[wi];
   const up = (fn: (b: BorderSet) => void) => updateBorder(id, fn);
   const upL = (fn: (l: BorderLayer) => void) => up((b) => { const l = b.layers.find((x) => x.id === L.id); if (l) fn(l); });
-  const upW = (fn: (w: BorderWin) => void) => upL((l) => { if (l.wins[wi]) fn(l.wins[wi]); });
+  const upW = (fn: (w: BorderWin) => void) => upL((l) => { for (const i of sel) if (l.wins[i]) fn(l.wins[i]); });
 
   /* ---------- 저장 ---------- */
   const saveLayers = async (list: BorderLayer[]) => {
@@ -93,8 +100,8 @@ export function BorderEditor({ id }: { id: string }) {
         </div>
       </>}
 
-      <BorderStage B={B} L={L} wi={wi} only={only} boxes={boxes} snap={snap} guide={guide}
-        onSelectWin={setWinIdx} onChange={(fn) => upL(fn)} />
+      <BorderStage B={B} L={L} sel={sel} only={only} boxes={boxes} snap={snap} guide={guide}
+        onPick={pick} onSelect={setPicked} onChange={(fn) => upL(fn)} />
 
       <div class="pv-bar">
         <Seg<'all' | 'one'> value={only ? 'one' : 'all'} onChange={(v) => setOnly(v === 'one')} options={[['all', `겹쳐 보기 (${visible.length})`], ['one', '선택 레이어만']]} />
@@ -162,10 +169,10 @@ export function BorderEditor({ id }: { id: string }) {
 
       {/* 선택 레이어 */}
       <Section title={`레이어 설정 · ${L.name}`} sub="창 · 페더 · 출력" open>
-        <div class="lbl" style="margin-bottom:6px">창</div>
+        <div class="lbl" style="margin-bottom:6px">창 <span class="small muted">{sel.length > 1 ? `${sel.length}개 선택 · 값을 바꾸면 모두 바뀌어요` : nWins > 1 ? 'Shift+클릭으로 여러 개 선택' : ''}</span></div>
         <div class="row wrap" style="gap:6px">
           {L.wins.map((w, i) => (
-            <button key={i} class={'chip' + (i === wi ? ' on' : '') + (w.t === 'block' ? ' block-chip' : '')} onClick={() => setWinIdx(i)}>
+            <button key={i} class={'chip' + (nWins && sel.includes(i) ? ' on' : '') + (w.t === 'block' ? ' block-chip' : '')} aria-pressed={sel.includes(i)} onClick={(e) => pick(i, e.shiftKey)}>
               {i + 1}{w.t === 'block' ? ' 가리기' : ''} · {w.w}×{w.h}
             </button>
           ))}
@@ -180,8 +187,8 @@ export function BorderEditor({ id }: { id: string }) {
           <button class="btn sm-btn" onClick={() => { upL((l) => { const w = Math.round(B.W * 0.8), h = Math.round(B.H * 0.8); l.wins.push({ t: 'hole', x: Math.round((B.W - w) / 2), y: Math.round((B.H - h) / 2), w, h, b: 0, f: W0?.f ?? 120, r: Math.round(h * 0.03), cv: Math.round(w * 0.09) }); }); setWinIdx(L.wins.length); }}>+ 볼록 옆면 창</button>
           <button class="btn sm-btn" onClick={() => { upL((l) => { const w = Math.round(B.W / 5); l.wins.push({ t: 'block', x: Math.round((B.W - w) / 2), y: 0, w, h: B.H, b: 0, f: Math.round(w / 2), r: 0 }); l.edgeOpen = true; }); setWinIdx(L.wins.length); }}>+ 세로 띠 (가리기)</button>
           <button class="btn sm-btn" onClick={() => { upL((l) => { const h = Math.round(B.H / 5); l.wins.push({ t: 'block', x: 0, y: Math.round((B.H - h) / 2), w: B.W, h, b: 0, f: Math.round(h / 2), r: 0 }); l.edgeOpen = true; }); setWinIdx(L.wins.length); }}>+ 가로 띠 (가리기)</button>
-          {W0 && <button class="btn sm-btn" onClick={() => { upL((l) => { const c = { ...l.wins[wi], x: l.wins[wi].x + 40, y: l.wins[wi].y + 40 }; l.wins.push(c); }); setWinIdx(L.wins.length); }}>복제</button>}
-          {W0 && <button class="btn sm-btn danger" onClick={() => { upL((l) => { l.wins.splice(wi, 1); }); setWinIdx(Math.max(0, wi - 1)); }}>창 삭제</button>}
+          {W0 && <button class="btn sm-btn" onClick={() => { const n = L.wins.length; upL((l) => { for (const i of sel) l.wins.push({ ...l.wins[i], x: l.wins[i].x + 40, y: l.wins[i].y + 40 }); }); setPicked(sel.map((_, k) => n + k)); }}>복제{sel.length > 1 ? ` (${sel.length})` : ''}</button>}
+          {W0 && <button class="btn sm-btn danger" onClick={() => { upL((l) => { l.wins = l.wins.filter((_, i) => !sel.includes(i)); }); setWinIdx(Math.max(0, Math.min(...sel) - 1)); }}>창 삭제{sel.length > 1 ? ` (${sel.length})` : ''}</button>}
         </div>
         {!L.wins.length && <div class="small muted" style="margin-top:8px">창이 없으면 전체가 보이는 상태예요 (가림 없음).</div>}
 
@@ -202,7 +209,7 @@ export function BorderEditor({ id }: { id: string }) {
             ))}
           </div>
           {L.wins.length > 1 && <button class="btn sm-btn" onClick={() => { upL((l) => { for (const w of l.wins) if (w.t === W0.t) { w.b = W0.b; w.f = W0.f; w.r = W0.r; } }); toast('모든 창에 적용했어요'); }}>두께 · 페더 · 라운드를 모든 창에 적용</button>}
-          {W0.t === 'hole' && <Slider label="Border 두께" value={W0.b} min={0} max={600} step={1} def={0} fmt={(v) => v + 'px'} unit="px" inputMax={LIM} onChange={(v) => upW((w) => { w.b = v; })} />}
+          {W0.t === 'hole' && <Slider label="Border 두께" value={W0.b} min={0} max={600} step={1} def={0} fmt={(v) => v + 'px'} unit="px" inputMax={LIM} onChange={(v) => upW((w) => { if (w.t === 'hole') w.b = v; })} />}
           <Slider label="페더" value={W0.f} min={0} max={600} step={1} def={120} fmt={(v) => v + 'px'} unit="px" inputMax={LIM} onChange={(v) => upW((w) => { w.f = v; })} />
           <Slider label="모서리 라운드" value={W0.r} min={0} max={400} step={1} def={0} fmt={(v) => v + 'px'} unit="px" inputMax={LIM} onChange={(v) => upW((w) => { w.r = v; })} />
           <Slider label="옆면 볼록 (좌우 곡선)" value={W0.cv || 0} min={0} max={Math.max(1, Math.round(W0.w / 2))} step={1} def={0} fmt={(v) => v + 'px'} unit="px" inputMax={LIM} onChange={(v) => upW((w) => { w.cv = v; })} />
@@ -242,14 +249,14 @@ export function BorderEditor({ id }: { id: string }) {
   );
 }
 
-/** 미리보기 + 창 드래그·리사이즈·스냅 */
-function BorderStage({ B, L, wi, only, boxes, snap, guide, onSelectWin, onChange }: {
-  B: BorderSet; L: BorderLayer; wi: number; only: boolean; boxes: boolean; snap: boolean; guide: { url: string; op: number } | null;
-  onSelectWin: (i: number) => void; onChange: (fn: (l: BorderLayer) => void) => void;
+/** 미리보기 + 창 드래그·리사이즈·스냅. Shift+클릭 = 여러 개 선택, 끌면 함께 이동 */
+function BorderStage({ B, L, sel, only, boxes, snap, guide, onPick, onSelect, onChange }: {
+  B: BorderSet; L: BorderLayer; sel: number[]; only: boolean; boxes: boolean; snap: boolean; guide: { url: string; op: number } | null;
+  onPick: (i: number, add: boolean) => void; onSelect: (list: number[]) => void; onChange: (fn: (l: BorderLayer) => void) => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ kind: string; sx: number; sy: number; o: BorderWin; i: number } | null>(null);
+  const drag = useRef<{ kind: string; sx: number; sy: number; o: BorderWin; i: number; all: { i: number; x: number; y: number }[]; moved: boolean } | null>(null);
   const [lines, setLines] = useState<{ x: number[]; y: number[] }>({ x: [], y: [] });
   const raf = useRef(0), dragging = useRef(false);
 
@@ -272,9 +279,9 @@ function BorderStage({ B, L, wi, only, boxes, snap, guide, onSelectWin, onChange
     const r = wrap.current!.getBoundingClientRect();
     return { x: ((e.clientX - r.left) / r.width) * B.W, y: ((e.clientY - r.top) / r.height) * B.H, k: B.W / r.width };
   };
-  const cands = (axis: 'x' | 'y', skip: number) => {
+  const cands = (axis: 'x' | 'y', skip: number[]) => {
     const T = axis === 'x' ? B.W : B.H, c = [0, T / 2, T];
-    L.wins.forEach((w, i) => { if (i !== skip) { const a = axis === 'x' ? w.x : w.y, s = axis === 'x' ? w.w : w.h; c.push(a, a + s / 2, a + s); } });
+    L.wins.forEach((w, i) => { if (!skip.includes(i)) { const a = axis === 'x' ? w.x : w.y, s = axis === 'x' ? w.w : w.h; c.push(a, a + s / 2, a + s); } });
     return c;
   };
   const best = (vals: number[], cs: number[], thr: number) => {
@@ -285,20 +292,34 @@ function BorderStage({ B, L, wi, only, boxes, snap, guide, onSelectWin, onChange
   const down = (e: PointerEvent, i: number, kind: string) => {
     e.preventDefault(); e.stopPropagation();
     try { (wrap.current as any).setPointerCapture(e.pointerId); } catch { /* ignore */ }
-    onSelectWin(i);
+    let ids = [i];
+    if (kind === 'move') {
+      if (e.shiftKey) {
+        onPick(i, true);
+        if (sel.includes(i)) return; // 선택에서 뺌 (끌기 없음)
+        ids = [...sel, i];
+      } else if (sel.includes(i)) { ids = [...sel.filter((x) => x !== i), i]; onSelect(ids); } // 고른 것들을 함께 끌기
+      else onSelect(ids);
+    }
     const p = toCanvas(e);
-    drag.current = { kind, sx: p.x, sy: p.y, o: { ...L.wins[i] }, i };
+    // 여러 개면 전체를 감싸는 상자로 움직이고 스냅
+    const ws = ids.map((k) => L.wins[k]), x = Math.min(...ws.map((w) => w.x)), y = Math.min(...ws.map((w) => w.y));
+    const o = { ...L.wins[i], x, y, w: Math.max(...ws.map((w) => w.x + w.w)) - x, h: Math.max(...ws.map((w) => w.y + w.h)) - y };
+    drag.current = { kind, sx: p.x, sy: p.y, o, i, all: ids.map((k) => ({ i: k, x: L.wins[k].x, y: L.wins[k].y })), moved: false };
     dragging.current = true;
   };
   const move = (e: PointerEvent) => {
     const d = drag.current; if (!d) return;
     const p = toCanvas(e), o = d.o, thr = 10 * p.k, doSnap = snap && !e.altKey;
+    if (!d.moved && Math.hypot(p.x - d.sx, p.y - d.sy) < 3 * p.k) return; // 클릭할 때 손떨림 무시
+    d.moved = true;
+    const ids = d.all.map((a) => a.i);
     const dx = p.x - d.sx, dy = p.y - d.sy, lx: number[] = [], ly: number[] = [];
     let nx = o.x, ny = o.y, nw = o.w, nh = o.h;
     if (d.kind === 'move') {
       nx = o.x + dx; ny = o.y + dy;
       if (doSnap) {
-        const sx = best([nx, nx + o.w / 2, nx + o.w], cands('x', d.i), thr), sy = best([ny, ny + o.h / 2, ny + o.h], cands('y', d.i), thr);
+        const sx = best([nx, nx + o.w / 2, nx + o.w], cands('x', ids), thr), sy = best([ny, ny + o.h / 2, ny + o.h], cands('y', ids), thr);
         if (sx) { nx += sx.d; lx.push(sx.line); } if (sy) { ny += sy.d; ly.push(sy.line); }
       }
     } else {
@@ -306,7 +327,7 @@ function BorderStage({ B, L, wi, only, boxes, snap, guide, onSelectWin, onChange
       let x0 = o.x, y0 = o.y, x1 = o.x + o.w, y1 = o.y + o.h;
       if (k.includes('w')) x0 += dx; if (k.includes('e')) x1 += dx; if (k.includes('n')) y0 += dy; if (k.includes('s')) y1 += dy;
       if (doSnap) {
-        const cx = cands('x', d.i), cy = cands('y', d.i);
+        const cx = cands('x', ids), cy = cands('y', ids);
         const sn = (v: number, cs: number[], arr: number[]) => { const s = best([v], cs, thr); if (s) { arr.push(s.line); return v + s.d; } return v; };
         if (k.includes('w')) x0 = sn(x0, cx, lx); if (k.includes('e')) x1 = sn(x1, cx, lx);
         if (k.includes('n')) y0 = sn(y0, cy, ly); if (k.includes('s')) y1 = sn(y1, cy, ly);
@@ -322,19 +343,26 @@ function BorderStage({ B, L, wi, only, boxes, snap, guide, onSelectWin, onChange
       nx = x0; ny = y0; nw = x1 - x0; nh = y1 - y0;
     }
     setLines({ x: lx, y: ly });
-    onChange((l) => { const w = l.wins[d.i]; if (!w) return; w.x = Math.round(nx); w.y = Math.round(ny); w.w = Math.max(1, Math.round(nw)); w.h = Math.max(1, Math.round(nh)); });
+    if (d.kind === 'move') {
+      const mx = Math.round(nx) - o.x, my = Math.round(ny) - o.y;
+      onChange((l) => { for (const a of d.all) { const w = l.wins[a.i]; if (w) { w.x = a.x + mx; w.y = a.y + my; } } });
+    } else onChange((l) => { const w = l.wins[d.i]; if (!w) return; w.x = Math.round(nx); w.y = Math.round(ny); w.w = Math.max(1, Math.round(nw)); w.h = Math.max(1, Math.round(nh)); });
   };
-  const up = () => { if (!drag.current) return; drag.current = null; dragging.current = false; setLines({ x: [], y: [] }); onChange(() => {}); };
+  const up = (e: PointerEvent) => {
+    const d = drag.current; if (!d) return;
+    if (!d.moved && d.all.length > 1 && !e.shiftKey && e.type === 'pointerup') onSelect([d.i]); // 여러 개 중 하나만 클릭 = 그것만 선택
+    drag.current = null; dragging.current = false; setLines({ x: [], y: [] }); onChange(() => {});
+  };
 
   const pct = (v: number, t: number) => (v / t) * 100 + '%';
   return (
     <div class="preview-wrap">
       <div class="preview border-stage" ref={wrap} style={{ aspectRatio: `${B.W} / ${B.H}` }}
-        onPointerMove={(e) => move(e as any)} onPointerUp={up} onPointerCancel={up}>
+        onPointerMove={(e) => move(e as any)} onPointerUp={(e) => up(e as any)} onPointerCancel={(e) => up(e as any)}>
         <canvas ref={ref} />
         {guide && <img class="map-overlay" src={guide.url} alt="" style={{ width: '100%', height: '100%', opacity: guide.op }} />}
         {boxes && L.wins.map((w, i) => (
-          <div key={i} class={'bwin' + (i === wi ? ' sel' : '') + (w.t === 'block' ? ' block' : '')}
+          <div key={i} class={'bwin' + (sel.includes(i) ? ' sel' : '') + (w.t === 'block' ? ' block' : '')}
             style={{ left: pct(w.x, B.W), top: pct(w.y, B.H), width: pct(w.w, B.W), height: pct(w.h, B.H),
               ...(w.cv || w.ch ? { borderRadius: `${w.cv ? pct(w.cv, w.w) : pct(Math.max(w.r, 0), w.w)} / ${w.ch ? pct(w.ch, w.h) : w.cv ? '50%' : pct(w.r, w.h)}` } : {}) }}
             onPointerDown={(e) => down(e as any, i, 'move')}>
@@ -342,7 +370,7 @@ function BorderStage({ B, L, wi, only, boxes, snap, guide, onSelectWin, onChange
               <div class="bhole" style={{ left: pct(w.b, w.w), right: pct(w.b, w.w), top: pct(w.b, w.h), bottom: pct(w.b, w.h) }} />
             )}
             <span class="btag">{i + 1}{w.t === 'block' ? ' 가리기' : ''} · {w.w}×{w.h}</span>
-            {i === wi && (['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const).map((h) => (
+            {sel.length === 1 && i === sel[0] && (['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const).map((h) => (
               <i key={h} class={'bh ' + h} onPointerDown={(e) => down(e as any, i, h)} />
             ))}
           </div>
