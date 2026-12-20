@@ -5,15 +5,15 @@ import zuno3d from '../assets/zuno-3d.png';
 import zuno3dOn from '../assets/zuno-3d-on.png';
 import igIcon from '../assets/ig-icon.png';
 
-/** ACE 탭 (CLUB ACE): 클럽 공연용 도구. 순서 = ACE 인풋 · AutoText · DJ LOGO · DJ 인스타 · 3D 로고 · SPVS 보고서
+/** ACE 탭 (CLUB ACE): 클럽 공연용 도구. 순서 = AutoText · DJ LOGO · DJ 인스타 · 3D 로고 · ACE 인풋 · SPVS 보고서
  *  컴퓨터: 4:3 큰 타일 여러 줄 / 폰: 낮은 가로 타일로 여섯 개가 한 화면에 */
 type Item = { href?: string; title: string; sub: string; art: 'input' | 'logo' | 'spvs' | 'text' | 'dj' | 'ig' };
 const ITEMS: Item[] = [
-  { href: '/club/input', title: 'ACE 인풋', sub: '인풋맵 4416×2164 · 가이드 · 보더 라인', art: 'input' },
   { href: '/club/autotext', title: 'AutoText', sub: '전광 문구 · 사진 송출 (OBS → NDI)', art: 'text' },
   { href: '/club/djlogo', title: 'DJ LOGO', sub: 'DJ 프레임 로고 PNG (1700×350 · 프리셋)', art: 'dj' },
   { href: '/club/insta', title: 'DJ 인스타', sub: '인스타 배지 영상 · 글씨만 바꿔서 알파', art: 'ig' },
   { href: '/club/logo', title: '3D 로고', sub: '메탈 로고 루프 영상 · 알파', art: 'logo' },
+  { href: '/club/input', title: 'ACE 인풋', sub: '인풋맵 4416×2164 · 가이드 · 보더 라인', art: 'input' },
   { href: '/club/report', title: 'SPVS 보고서', sub: '근무일지 · 보고서 PDF', art: 'spvs' },
 ];
 
