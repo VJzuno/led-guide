@@ -73,7 +73,7 @@ export function BorderEditor({ id }: { id: string }) {
 
   return (
     <div class="screen compact">
-      <TopBar title={B.name || 'Border'} sub={`${getProject(B.projectId)?.name ?? ''} · ${showOf(B.projectId, B.showId)?.name ?? ''}`} back={`/project/${B.projectId}`} />
+      <TopBar title={B.name || 'Border'} rename={{ value: B.name, save: (v) => up((b) => { b.name = v; }) }} sub={`${getProject(B.projectId)?.name ?? ''} · ${showOf(B.projectId, B.showId)?.name ?? ''}`} back={`/project/${B.projectId}`} />
 
 <div class="ed">
       <div class="ed-main">

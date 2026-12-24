@@ -8,6 +8,7 @@ import { snapPos } from '../layout';
 import { evalExpr, isExpr } from '../calc';
 import type { VideoVariant } from '../video';
 import { MapOverlay } from './ImportMap';
+import { EditTitle } from './EditTitle';
 import { onFirebaseHost, cloudStatus, cloudUser, cloudChecking } from '../cloud';
 
 export const go = (path: string) => { location.hash = '#' + path; };
@@ -49,7 +50,8 @@ function StatusPill({ online }: { online: boolean }) {
   return <button class="ah-pill warn" onClick={() => go('/menu/backup')} aria-label="새 주소로 옮기기"><i />새 주소로</button>;
 }
 
-export function TopBar({ title, sub, back, right }: { title: string; sub?: string; back?: string; right?: ComponentChildren }) {
+/** rename: 제목을 더블클릭해 바꿀 수 있게 (value = 고칠 이름, prefix = 앞에 붙는 번호) */
+export function TopBar({ title, sub, back, right, rename }: { title: string; rename?: { value: string; prefix?: string; save: (v: string) => void }; sub?: string; back?: string; right?: ComponentChildren }) {
   // 상단바는 항상 고정(sticky). 그 아래에 붙는 미리보기가 쓰도록 높이를 --tb-h로 알려 줌
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -66,7 +68,7 @@ export function TopBar({ title, sub, back, right }: { title: string; sub?: strin
         </button>
       )}
       <div class="grow">
-        <h1>{title}</h1>
+        <h1>{rename ? <EditTitle value={rename.value} prefix={rename.prefix} empty={title} onSave={rename.save} /> : title}</h1>
         {sub && <div class="sub">{sub}</div>}
       </div>
       {right}

@@ -107,6 +107,13 @@ export function selectCue(id: string) {
   st.currentId = id;
   set(CUESHEET, JSON.stringify(st));
 }
+export function renameCue(id: string, name: string) {
+  const st = readCue();
+  const sh = st.shows.find((x) => x.id === id);
+  if (!sh) return;
+  sh.name = name; sh.updatedAt = Date.now();
+  writeCue(st);
+}
 export function createCue(pid: string, sid: string, name: string): string {
   const st = readCue();
   const now = Date.now();

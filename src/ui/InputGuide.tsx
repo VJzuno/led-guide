@@ -21,7 +21,7 @@ export function InputGuide({ id }: { id: string }) {
 
   return (
     <div class="screen compact">
-      <TopBar title={`${l.number} ${l.name}`} sub={`${getProject(l.projectId)?.name ?? ''} · ① 인풋 가이드`} back={`/project/${l.projectId}`}
+      <TopBar title={`${l.number} ${l.name}`} rename={{ value: l.name, prefix: `${l.number} `, save: (v) => updateLed(l.id, (x) => ({ ...x, name: v })) }} sub={`${getProject(l.projectId)?.name ?? ''} · ① 인풋 가이드`} back={`/project/${l.projectId}`}
         right={<button class="btn" onClick={() => go(`/led/${id}/out`)}>② 아웃풋 →</button>} />
 
 <div class="ed">

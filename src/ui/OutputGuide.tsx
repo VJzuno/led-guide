@@ -15,7 +15,7 @@ export function OutputGuide({ id }: { id: string }) {
 
   return (
     <div class="screen compact">
-      <TopBar title={`${l.number} ${l.name}`} sub={`${getProject(l.projectId)?.name ?? ''} · ② 아웃풋 가이드`} back={`/led/${id}/in`}
+      <TopBar title={`${l.number} ${l.name}`} rename={{ value: l.name, prefix: `${l.number} `, save: (v) => updateLed(l.id, (x) => ({ ...x, name: v })) }} sub={`${getProject(l.projectId)?.name ?? ''} · ② 아웃풋 가이드`} back={`/led/${id}/in`}
         right={<button class="btn" onClick={() => go(`/led/${id}/in`)}>← ① 인풋</button>} />
 
 <div class="ed">

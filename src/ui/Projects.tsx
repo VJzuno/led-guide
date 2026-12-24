@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import {
   useStore, liveProjects, ledsOf, createProject, updateProject, duplicateProject, trashProject, getProject, ACE_ID,
-  addLed, duplicateLed, trashLed, toast, ask, getLed,
+  addLed, duplicateLed, trashLed, toast, ask, getLed, updateLed, updateBorder,
   bordersOf, addBorder, newBorderSet, duplicateBorder, trashBorder,
   showsOf, ledsOfShow, bordersOfShow, showSize, addShow, updateShow, removeShow, duplicateShow, newLedInShow, syncShowBorders, moveLedToShow, moveShow, moveLed,
 } from '../store';
@@ -12,8 +12,9 @@ import { exportPngMany } from '../export';
 import type { GuideKind, Led } from '../types';
 import { TopBar, AppHeader, go, useSelection, timeAgo } from './common';
 import { onFirebaseHost } from '../cloud';
-import { cueShowsFor, selectCue, createCue } from '../tools';
+import { cueShowsFor, selectCue, createCue, renameCue } from '../tools';
 import { KakaoSection } from './Kakao';
+import { EditTitle } from './EditTitle';
 
 export function Projects() {
   useStore();
@@ -40,7 +41,7 @@ export function Projects() {
                 {p.logo ? <img class="proj-tile-logo" src={p.logo} alt="" style={logoStyle(p.logoSize)} /> : <span class="proj-tile-grid" aria-hidden="true" />}
               </div>
               <div class="club-txt">
-                <div class="club-title">{p.name || '이름 없음'}</div>
+                <div class="club-title"><EditTitle value={p.name} empty="이름 없음" onSave={(v) => updateProject(p.id, { name: v })} onOpen={() => go(`/project/${p.id}`)} /></div>
                 <div class="club-sub">공연 {showsOf(p).length} · LED {leds.length} · Border {bs.length} · {timeAgo(last)}</div>
               </div>
             </a>
@@ -109,7 +110,7 @@ export function ProjectView({ id }: { id: string }) {
 
   return (
     <div class={'screen' + (S.mode ? ' selecting' : '')}>
-      <TopBar title={p.name || '이름 없음'} sub={ace ? 'CLUB ACE' : '행사'} back={back} right={
+      <TopBar title={p.name || '이름 없음'} rename={S.mode ? undefined : { value: p.name, save: (v) => updateProject(id, { name: v }) }} sub={ace ? 'CLUB ACE' : '행사'} back={back} right={
         S.mode ? <button class="btn" onClick={S.exit}>완료</button>
           : <button class="btn icon ghost" aria-label="행사 메뉴" onClick={() => setMenu(!menu)}>⋯</button>
       } />
@@ -225,7 +226,7 @@ function ShowBlock({ pid, show, S, canDelete }: { pid: string; show: Show; S: Re
     <div class="card show-card">
       <div class="show-head">
         <div style="min-width:0">
-          <div class="show-name">{show.name || '공연'}</div>
+          <div class="show-name"><EditTitle value={show.name} empty="공연" disabled={S.mode} onSave={(v) => updateShow(pid, show.id, { name: v })} /></div>
           <div class="small muted num">{sz ? <>LED <b class="show-res">{sz.w}×{sz.h}</b>{sz.ref ? ` · 기준 ${sz.ref.name}` : ' · 직접 지정'}</> : 'LED를 추가하면 해상도가 정해져요'}</div>
         </div>
         {!S.mode && <button class="btn icon ghost" aria-label="공연 메뉴" onClick={() => setMenu(!menu)}>⋯</button>}
@@ -258,7 +259,7 @@ function ShowBlock({ pid, show, S, canDelete }: { pid: string; show: Show; S: Re
             {S.mode && <span class={'check' + (on ? ' on' : '')}>{on ? '✓' : ''}</span>}
             <span class="no">{l.number}</span>
             <div style="min-width:0">
-              <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{l.name}</div>
+              <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><EditTitle value={l.name} disabled={S.mode} onSave={(v) => updateLed(l.id, (x) => ({ ...x, name: v }))} onOpen={() => go(`/led/${l.id}/in`)} /></div>
               <div class="small muted num">{lay.W}×{lay.H} · {l.faces.length}면{off && <span class="warn"> · 해상도 다름</span>}</div>
             </div>
             {!S.mode && (
@@ -282,7 +283,7 @@ function ShowBlock({ pid, show, S, canDelete }: { pid: string; show: Show; S: Re
           <div key={b.id} class="led-row" onClick={() => go(`/border/${b.id}`)}>
             <span class="no">▢</span>
             <div style="min-width:0">
-              <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{b.name}</div>
+              <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><EditTitle value={b.name} onSave={(v) => updateBorder(b.id, (x) => { x.name = v; })} onOpen={() => go(`/border/${b.id}`)} /></div>
               <div class="small muted num">{b.W}×{b.H} · 레이어 {b.layers.length}{b.follow === false && ' · 직접 크기'}</div>
             </div>
             <div class="row" style="gap:4px" onClick={(e) => e.stopPropagation()}><BorderMenu id={b.id} /></div>
@@ -305,6 +306,7 @@ function NewBox({ label, onClick }: { label: string; onClick: () => void }) {
 
 /** 공연 카드 오른쪽: 이 공연에 연결된 큐시트 */
 function CueColumn({ pid, show }: { pid: string; show: Show }) {
+  const [, redraw] = useState(0);
   const cues = cueShowsFor(pid, show.id);
   const open = (id: string) => { selectCue(id); go('/tool/cuesheet'); };
   return (
@@ -314,7 +316,7 @@ function CueColumn({ pid, show }: { pid: string; show: Show }) {
         <div key={c.id} class="led-row" onClick={() => open(c.id)}>
           <span class="no">♪</span>
           <div style="min-width:0">
-            <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{c.name}</div>
+            <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><EditTitle value={c.name} onSave={(v) => { renameCue(c.id, v); redraw((n) => n + 1); }} onOpen={() => open(c.id)} /></div>
             <div class="small muted num">곡 {c.songs}개</div>
           </div>
           <span class="muted">›</span>
