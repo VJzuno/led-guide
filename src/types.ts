@@ -7,6 +7,8 @@ export interface Show {
   name: string;
   order: number;
   size?: { w: number; h: number };
+  /** 공연 이름 아래 설명 (날짜 · 위치) */
+  desc?: string;
 }
 
 export interface Project {

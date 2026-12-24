@@ -110,14 +110,15 @@ export function ProjectView({ id }: { id: string }) {
 
   return (
     <div class={'screen' + (S.mode ? ' selecting' : '')}>
-      <TopBar title={p.name || '이름 없음'} rename={S.mode ? undefined : { value: p.name, save: (v) => updateProject(id, { name: v }) }} sub={ace ? 'CLUB ACE' : '행사'} back={back} aside={!S.mode && !ace && <ProjectLogo id={id} logo={p.logo} size={p.logoSize} />} right={
+      <TopBar title={p.name || '이름 없음'} rename={S.mode ? undefined : { value: p.name, save: (v) => updateProject(id, { name: v }) }} sub={ace ? 'CLUB ACE' : '행사'} back={back} lead={p.logo && !ace && <img class="pl-thumb" src={p.logo} alt="행사 로고" />} right={
         S.mode ? <button class="btn" onClick={S.exit}>완료</button>
           : <button class="btn icon ghost" aria-label="행사 메뉴" onClick={() => setMenu(!menu)}>⋯</button>
       } />
-      {!ace && <ProjectDesc key={id} id={id} text={p.desc || ''} locked={S.mode} />}
+      {!ace && <DescText key={id} text={p.desc || ''} locked={S.mode} label="행사 설명" empty="+ 날짜 · 장소 등 설명 입력" hint={'날짜 2027.01.16 (토)\n장소 베이징'} onSave={(v) => updateProject(id, { desc: v })} />}
       {menu && !S.mode && (
         <div class="card stack" style="margin-bottom:12px">
           <input class="input" value={p.name} aria-label="행사 이름" onInput={(e) => updateProject(id, { name: (e.target as HTMLInputElement).value })} />
+          {!ace && <ProjectLogo id={id} logo={p.logo} size={p.logoSize} />}
           <div class="row wrap">
             <button class="btn" onClick={() => { duplicateProject(id); setMenu(false); toast('행사 복제됨'); }}>복제</button>
             <button class="btn danger" onClick={async () => { if (await ask('행사를 휴지통으로 옮길까요?\n더보기 → 휴지통에서 복구할 수 있습니다.', '휴지통으로')) { trashProject(id); go(back); toast('휴지통으로 이동'); } }}>삭제</button>
@@ -170,8 +171,8 @@ async function logoDataUrl(file: File): Promise<string> {
 /** 로고 크기: 100% = 칸에 꼭 맞게. 줄이거나 키우면 가운데 기준으로 */
 const logoStyle = (size?: number) => (size && size !== 100 ? { transform: `scale(${size / 100})` } : undefined);
 
-/** 행사명 아래: 날짜·장소 같은 설명. 누르면 그 자리에서 입력, 바깥을 누르면 저장 · Esc 취소 */
-function ProjectDesc({ id, text, locked }: { id: string; text: string; locked: boolean }) {
+/** 행사명·공연명 아래: 날짜·장소 같은 설명. 누르면 그 자리에서 입력, 바깥을 누르면 저장 · Esc 취소 */
+function DescText({ text, locked, label, empty, hint, onSave, cls = '' }: { text: string; locked: boolean; label: string; empty: string; hint: string; onSave: (v: string) => void; cls?: string }) {
   const [edit, setEdit] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
   const done = useRef(false);
@@ -184,33 +185,25 @@ function ProjectDesc({ id, text, locked }: { id: string; text: string; locked: b
     if (done.current) return;
     done.current = true;
     const v = (area.current?.value ?? '').trim();
-    if (save && v !== text) updateProject(id, { desc: v });
+    if (save && v !== text) onSave(v);
     setEdit(false);
   };
-  if (locked) return text ? <div class="proj-desc">{text}</div> : null;
+  if (locked) return text ? <div class={'proj-desc ' + cls}>{text}</div> : null;
   if (edit) return (
-    <textarea ref={area} class="proj-desc proj-desc-in" rows={2} defaultValue={text} aria-label="행사 설명" placeholder={'날짜 2027.01.16 (토)\n장소 베이징'}
+    <textarea ref={area} class={'proj-desc proj-desc-in ' + cls} rows={2} defaultValue={text} aria-label={label} placeholder={hint}
       onInput={fit} onBlur={() => close(true)}
       onKeyDown={(e) => { if (e.isComposing) return; if (e.key === 'Escape') close(false); else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) close(true); }} />
   );
   return (
-    <button class={'proj-desc' + (text ? '' : ' none')} title="눌러서 설명 수정" onClick={() => { done.current = false; setEdit(true); }}>
-      {text || '+ 날짜 · 장소 등 설명 입력'}
+    <button class={'proj-desc ' + cls + (text ? '' : ' none')} title="눌러서 설명 수정" onClick={() => { done.current = false; setEdit(true); }}>
+      {text || empty}
     </button>
   );
 }
 
-/** 행사명 오른쪽: 작은 행사 로고 + 사진 수정 (바꾸기·크기·빼기). 이미지를 끌어다 놓아도 바뀜 */
+/** ⋯ 메뉴 안: 행사 사진(로고) 수정 — 바꾸기·크기·빼기. 이미지를 끌어다 놓아도 바뀜 */
 function ProjectLogo({ id, logo, size }: { id: string; logo?: string; size?: number }) {
   const [over, setOver] = useState(false);
-  const [edit, setEdit] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!edit) return;
-    const away = (e: Event) => { if (!box.current?.contains(e.target as Node)) setEdit(false); };
-    document.addEventListener('pointerdown', away);
-    return () => document.removeEventListener('pointerdown', away);
-  }, [edit]);
   const [live, setLive] = useState<number | null>(null); // 끄는 중 미리보기 (손 떼면 저장)
   const cur = live ?? size ?? 100;
   const commit = (v: number) => { setLive(null); updateProject(id, { logoSize: v === 100 ? undefined : v }); };
@@ -231,25 +224,21 @@ function ProjectLogo({ id, logo, size }: { id: string; logo?: string; size?: num
     onDrop: (e: DragEvent) => { e.preventDefault(); setOver(false); pick(e.dataTransfer?.files?.[0]); },
   };
   return (
-    <div class={'pl' + (over ? ' over' : '')} ref={box} {...dnd}>
-      {logo && <img class="pl-thumb" src={logo} alt="행사 로고" />}
-      <button class="btn pl-btn" aria-expanded={logo ? edit : undefined} onClick={() => (logo ? setEdit(!edit) : open())}>{logo ? '사진 수정' : '+ 로고'}</button>
-      {logo && edit && (
-        <div class="pl-pop">
-          <div class="pl-view"><img src={logo} alt="" style={logoStyle(cur)} /></div>
-          <div class="proj-logo-size">
-            <span>크기</span>
-            <input type="range" aria-label="로고 크기" min={30} max={200} step={5} value={cur}
-              onInput={(e) => setLive(+(e.target as HTMLInputElement).value)}
-              onChange={(e) => commit(+(e.target as HTMLInputElement).value)} />
-            <button class="btn sm-head ghost" title="100%로" onClick={() => commit(100)}>{cur}%</button>
-          </div>
-          <div class="pl-acts">
-            <button class="btn" onClick={open}>바꾸기</button>
-            <button class="btn ghost" onClick={async () => { setEdit(false); if (await ask('행사 로고를 뺄까요?', '빼기')) updateProject(id, { logo: undefined }); }}>빼기</button>
-          </div>
+    <div class={'pl' + (over ? ' over' : '')} {...dnd}>
+      {logo && <div class="pl-view"><img src={logo} alt="" style={logoStyle(cur)} /></div>}
+      <div class="pl-ctl">
+        <div class="row wrap">
+          <button class="btn" onClick={open}>{logo ? '사진 수정' : '+ 행사 사진 넣기'}</button>
+          {logo && <button class="btn ghost" onClick={async () => { if (await ask('행사 로고를 뺄까요?', '빼기')) updateProject(id, { logo: undefined }); }}>사진 빼기</button>}
         </div>
-      )}
+        {logo && <div class="proj-logo-size">
+          <span>목록에서 크기</span>
+          <input type="range" aria-label="로고 크기" min={30} max={200} step={5} value={cur}
+            onInput={(e) => setLive(+(e.target as HTMLInputElement).value)}
+            onChange={(e) => commit(+(e.target as HTMLInputElement).value)} />
+          <button class="btn sm-head ghost" title="100%로" onClick={() => commit(100)}>{cur}%</button>
+        </div>}
+      </div>
     </div>
   );
 }
@@ -263,8 +252,9 @@ function ShowBlock({ pid, show, S, canDelete }: { pid: string; show: Show; S: Re
   return (
     <div class="card show-card">
       <div class="show-head">
-        <div style="min-width:0">
+        <div style="min-width:0;flex:1">
           <div class="show-name"><EditTitle value={show.name} empty="공연" disabled={S.mode} onSave={(v) => updateShow(pid, show.id, { name: v })} /></div>
+          <DescText cls="show-desc" text={show.desc || ''} locked={S.mode} label="공연 위치" empty="+ 날짜 · 위치 입력" hint="2026.09.18 (금) 20:00 · 잠실실내체육관" onSave={(v) => updateShow(pid, show.id, { desc: v })} />
           <div class="small muted num">{sz ? <>LED <b class="show-res">{sz.w}×{sz.h}</b>{sz.ref ? ` · 기준 ${sz.ref.name}` : ' · 직접 지정'}</> : 'LED를 추가하면 해상도가 정해져요'}</div>
         </div>
         {!S.mode && <button class="btn icon ghost" aria-label="공연 메뉴" onClick={() => setMenu(!menu)}>⋯</button>}
