@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import {
   useStore, liveProjects, ledsOf, createProject, updateProject, duplicateProject, trashProject, getProject, ACE_ID,
   addLed, duplicateLed, trashLed, toast, ask, getLed, updateLed, updateBorder,
@@ -110,10 +110,11 @@ export function ProjectView({ id }: { id: string }) {
 
   return (
     <div class={'screen' + (S.mode ? ' selecting' : '')}>
-      <TopBar title={p.name || '이름 없음'} rename={S.mode ? undefined : { value: p.name, save: (v) => updateProject(id, { name: v }) }} sub={ace ? 'CLUB ACE' : '행사'} back={back} right={
+      <TopBar title={p.name || '이름 없음'} rename={S.mode ? undefined : { value: p.name, save: (v) => updateProject(id, { name: v }) }} sub={ace ? 'CLUB ACE' : '행사'} back={back} aside={!S.mode && !ace && <ProjectLogo id={id} logo={p.logo} size={p.logoSize} />} right={
         S.mode ? <button class="btn" onClick={S.exit}>완료</button>
           : <button class="btn icon ghost" aria-label="행사 메뉴" onClick={() => setMenu(!menu)}>⋯</button>
       } />
+      {!ace && <ProjectDesc key={id} id={id} text={p.desc || ''} locked={S.mode} />}
       {menu && !S.mode && (
         <div class="card stack" style="margin-bottom:12px">
           <input class="input" value={p.name} aria-label="행사 이름" onInput={(e) => updateProject(id, { name: (e.target as HTMLInputElement).value })} />
@@ -124,8 +125,6 @@ export function ProjectView({ id }: { id: string }) {
           </div>
         </div>
       )}
-
-      {!S.mode && !ace && <ProjectLogo id={id} logo={p.logo} size={p.logoSize} />}
 
       <div class="section-title"><span class="step">▦</span> 공연 <span class="muted small">{shows.length}</span>
         <span class="spacer" />{!S.mode && leds.length > 0 && <button class="btn ghost sm-head" onClick={() => S.setMode(true)}>선택</button>}</div>
@@ -168,12 +167,50 @@ async function logoDataUrl(file: File): Promise<string> {
   } finally { URL.revokeObjectURL(url); }
 }
 
-/** 행사 화면 맨 위: 행사 로고 (누르거나 끌어다 놓으면 바꿈) */
 /** 로고 크기: 100% = 칸에 꼭 맞게. 줄이거나 키우면 가운데 기준으로 */
 const logoStyle = (size?: number) => (size && size !== 100 ? { transform: `scale(${size / 100})` } : undefined);
 
+/** 행사명 아래: 날짜·장소 같은 설명. 누르면 그 자리에서 입력, 바깥을 누르면 저장 · Esc 취소 */
+function ProjectDesc({ id, text, locked }: { id: string; text: string; locked: boolean }) {
+  const [edit, setEdit] = useState(false);
+  const area = useRef<HTMLTextAreaElement>(null);
+  const done = useRef(false);
+  const fit = () => { const el = area.current; if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } };
+  useLayoutEffect(() => {
+    const el = area.current; if (!edit || !el) return;
+    el.focus(); el.setSelectionRange(el.value.length, el.value.length); fit();
+  }, [edit]);
+  const close = (save: boolean) => {
+    if (done.current) return;
+    done.current = true;
+    const v = (area.current?.value ?? '').trim();
+    if (save && v !== text) updateProject(id, { desc: v });
+    setEdit(false);
+  };
+  if (locked) return text ? <div class="proj-desc">{text}</div> : null;
+  if (edit) return (
+    <textarea ref={area} class="proj-desc proj-desc-in" rows={2} defaultValue={text} aria-label="행사 설명" placeholder={'날짜 2027.01.16 (토)\n장소 베이징'}
+      onInput={fit} onBlur={() => close(true)}
+      onKeyDown={(e) => { if (e.isComposing) return; if (e.key === 'Escape') close(false); else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) close(true); }} />
+  );
+  return (
+    <button class={'proj-desc' + (text ? '' : ' none')} title="눌러서 설명 수정" onClick={() => { done.current = false; setEdit(true); }}>
+      {text || '+ 날짜 · 장소 등 설명 입력'}
+    </button>
+  );
+}
+
+/** 행사명 오른쪽: 작은 행사 로고 + 사진 수정 (바꾸기·크기·빼기). 이미지를 끌어다 놓아도 바뀜 */
 function ProjectLogo({ id, logo, size }: { id: string; logo?: string; size?: number }) {
   const [over, setOver] = useState(false);
+  const [edit, setEdit] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!edit) return;
+    const away = (e: Event) => { if (!box.current?.contains(e.target as Node)) setEdit(false); };
+    document.addEventListener('pointerdown', away);
+    return () => document.removeEventListener('pointerdown', away);
+  }, [edit]);
   const [live, setLive] = useState<number | null>(null); // 끄는 중 미리보기 (손 떼면 저장)
   const cur = live ?? size ?? 100;
   const commit = (v: number) => { setLive(null); updateProject(id, { logoSize: v === 100 ? undefined : v }); };
@@ -193,25 +230,26 @@ function ProjectLogo({ id, logo, size }: { id: string; logo?: string; size?: num
     onDragLeave: () => setOver(false),
     onDrop: (e: DragEvent) => { e.preventDefault(); setOver(false); pick(e.dataTransfer?.files?.[0]); },
   };
-  if (!logo) return (
-    <button class={'proj-logo-add' + (over ? ' over' : '')} onClick={open} {...dnd}>
-      <b>+ 행사 로고 올리기</b><span>PNG · 투명 배경 추천 · 끌어다 놓아도 돼요</span>
-    </button>
-  );
   return (
-    <div class={'proj-logo-hero' + (over ? ' over' : '')} {...dnd}>
-      <img src={logo} alt="행사 로고" onClick={open} style={logoStyle(cur)} />
-      <div class="proj-logo-size">
-        <span>크기</span>
-        <input type="range" min={30} max={200} step={5} value={cur}
-          onInput={(e) => setLive(+(e.target as HTMLInputElement).value)}
-          onChange={(e) => commit(+(e.target as HTMLInputElement).value)} />
-        <button class="btn sm-head ghost" title="100%로" onClick={() => commit(100)}>{cur}%</button>
-      </div>
-      <div class="proj-logo-btns">
-        <button class="btn sm-head" onClick={open}>바꾸기</button>
-        <button class="btn sm-head ghost" onClick={async () => { if (await ask('행사 로고를 뺄까요?', '빼기')) updateProject(id, { logo: undefined }); }}>빼기</button>
-      </div>
+    <div class={'pl' + (over ? ' over' : '')} ref={box} {...dnd}>
+      {logo && <img class="pl-thumb" src={logo} alt="행사 로고" />}
+      <button class="btn pl-btn" aria-expanded={logo ? edit : undefined} onClick={() => (logo ? setEdit(!edit) : open())}>{logo ? '사진 수정' : '+ 로고'}</button>
+      {logo && edit && (
+        <div class="pl-pop">
+          <div class="pl-view"><img src={logo} alt="" style={logoStyle(cur)} /></div>
+          <div class="proj-logo-size">
+            <span>크기</span>
+            <input type="range" aria-label="로고 크기" min={30} max={200} step={5} value={cur}
+              onInput={(e) => setLive(+(e.target as HTMLInputElement).value)}
+              onChange={(e) => commit(+(e.target as HTMLInputElement).value)} />
+            <button class="btn sm-head ghost" title="100%로" onClick={() => commit(100)}>{cur}%</button>
+          </div>
+          <div class="pl-acts">
+            <button class="btn" onClick={open}>바꾸기</button>
+            <button class="btn ghost" onClick={async () => { setEdit(false); if (await ask('행사 로고를 뺄까요?', '빼기')) updateProject(id, { logo: undefined }); }}>빼기</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

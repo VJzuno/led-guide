@@ -1000,18 +1000,6 @@ body, button, input, select, textarea { font-family: var(--f-body); }
 .proj-grid .proj-card .proj-logo { position: relative; }
 .proj-grid .proj-card .proj-logo img { position: absolute; inset: 14px 6%; width: 88%; height: calc(100% - 28px); object-fit: contain; }
 .proj-grid .proj-card.has-logo .proj-name { font-size: 18px; }
-.proj-logo-hero { position: relative; display: grid; place-items: center; height: clamp(140px, 24vh, 240px); margin-bottom: 14px; padding: 20px;
-  border-radius: 18px; border: 1px solid var(--ar-line, #383637); background: var(--ar-panel, #2C2C2C); }
-.proj-logo-hero img { max-width: 80%; max-height: clamp(100px, calc(24vh - 40px), 200px); object-fit: contain; cursor: pointer; }
-.proj-logo-hero .proj-logo-btns { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; opacity: 0; transition: opacity .15s; }
-.proj-logo-hero:hover .proj-logo-btns, .proj-logo-hero.over .proj-logo-btns { opacity: 1; }
-@media (hover: none) { .proj-logo-hero .proj-logo-btns { opacity: 1; } }
-.proj-logo-hero.over, .proj-logo-add.over { border-color: var(--accent); }
-.proj-logo-add { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; margin-bottom: 14px; padding: 18px;
-  border-radius: 14px; border: 1px dashed #4A4A4A; background: transparent; color: inherit; cursor: pointer; font: inherit; }
-.proj-logo-add:hover { border-color: var(--accent); }
-.proj-logo-add b { font-size: 14px; color: var(--accent); }
-.proj-logo-add span { font-size: 12px; color: var(--muted, #8E8E8E); }
 
 /* 폰 하단바: 화면 맨 아래까지 붙여서 아래 틈으로 뒤 내용이 안 보이게 (홈 인디케이터 영역까지 배경으로 막음) */
 @media (max-width: 1023px) {
@@ -1075,12 +1063,8 @@ img.tint { filter: url(#zuno-tint); opacity: .9 !important; }
 @media (max-width: 700px) { .club-art img.ig-icon { width: 36%; max-width: 54px; } }
 
 /* 행사 로고 크기 조절 (30~200%) */
-.proj-logo-hero, .proj-grid .proj-card .proj-logo { overflow: hidden; }
-.proj-logo-hero img, .proj-grid .proj-card .proj-logo img { transition: transform .08s; }
-.proj-logo-hero .proj-logo-size { position: absolute; left: 10px; bottom: 10px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted, #8E8E8E);
-  opacity: 0; transition: opacity .15s; }
-.proj-logo-hero:hover .proj-logo-size { opacity: 1; }
-@media (hover: none) { .proj-logo-hero .proj-logo-size { opacity: 1; } }
+.proj-grid .proj-card .proj-logo { overflow: hidden; }
+.pl-view img, .proj-grid .proj-card .proj-logo img { transition: transform .08s; }
 .proj-logo-size input { width: 120px; accent-color: var(--accent); }
 .proj-logo-size .btn { min-width: 52px; font-variant-numeric: tabular-nums; }
 /* ACE: DJ LOGO 타일 = 헤드폰 + 파형 아이콘 (민트) */
@@ -1216,3 +1200,34 @@ html, body { overflow-x: clip; }
 .ed-title:hover { text-decoration: underline dotted 1px; text-underline-offset: .2em; text-decoration-color: var(--ar-mint); }
 .ed-title-on { display: flex; align-items: center; gap: .3em; white-space: nowrap; }
 .ed-title-in { flex: 1; min-width: 0; width: 100%; font: inherit; letter-spacing: inherit; color: inherit; background: #111; border: 0; border-radius: 4px; padding: 0 .25em; margin: 0 0 0 -.25em; outline: none; box-shadow: inset 0 0 0 2px var(--ar-mint); user-select: text; -webkit-user-select: text; }
+
+/* 행사명 오른쪽: 작은 로고 + 사진 수정 */
+.topbar .tb-title { flex: 0 1 auto; min-width: 0; }
+.topbar .tb-title .ed-title-in { min-width: min(280px, 40vw); }
+.tb-aside { flex: 1; min-width: 0; margin-left: 12px; }
+.pl { position: relative; display: inline-flex; align-items: center; gap: 10px; border-radius: 4px; }
+.pl.over { box-shadow: 0 0 0 2px var(--ar-mint); }
+.pl-thumb { width: auto; height: 44px; max-width: 120px; object-fit: contain; }
+.topbar .pl-btn { min-height: 34px; padding: 0 12px; font-size: 13px; white-space: nowrap; }
+.pl-pop { position: absolute; top: calc(100% + 10px); left: 0; z-index: 5; width: 280px; padding: 12px; display: grid; gap: 12px;
+  background: #2C2C2C; border: 1px solid rgba(217,217,217,.18); border-radius: 6px; box-shadow: 0 12px 32px rgba(0,0,0,.5); }
+.pl-view { height: 130px; display: grid; place-items: center; overflow: hidden; background: #1A1816; border-radius: 4px; }
+.pl-view img { width: 80%; height: 100px; object-fit: contain; }
+.pl .proj-logo-size { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.pl .proj-logo-size input { flex: 1; min-width: 0; }
+.pl-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 599px) {
+  .tb-aside { margin-left: 4px; }
+  .pl { gap: 6px; }
+  .pl-thumb { height: 32px; max-width: 56px; }
+  .pl-pop { position: fixed; top: calc(var(--tb-h, 80px) + 6px); left: 16px; right: 16px; width: auto; }
+}
+
+/* 행사명 아래 설명 */
+.proj-desc { display: block; width: 100%; box-sizing: border-box; margin: 0 0 14px; padding: 8px 10px; border: 0; border-radius: 4px; background: none;
+  color: var(--text); font: inherit; font-size: 15px; line-height: 1.55; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+button.proj-desc { cursor: text; }
+button.proj-desc:hover { background: rgba(255,255,255,.05); }
+.proj-desc.none { color: var(--soft); }
+.proj-desc-in { background: #111; outline: none; box-shadow: inset 0 0 0 2px var(--ar-mint); resize: none; overflow: hidden; }
+@media (max-width: 599px) { .proj-desc { font-size: 16px; } }

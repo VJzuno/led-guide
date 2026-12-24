@@ -19,6 +19,8 @@ export interface Project {
   logo?: string;
   /** 행사 로고 크기 (%) · 없으면 100. 목록 카드와 행사 화면 맨 위에 같이 적용 */
   logoSize?: number;
+  /** 제목 아래 설명 (날짜 · 장소 등, 여러 줄) */
+  desc?: string;
   /** 카톡방 배경·프로필 세트 (로고별 색상 세트) */
   kakao?: KakaoKit;
   createdAt: number;

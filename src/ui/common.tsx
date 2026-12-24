@@ -51,7 +51,7 @@ function StatusPill({ online }: { online: boolean }) {
 }
 
 /** rename: 제목을 더블클릭해 바꿀 수 있게 (value = 고칠 이름, prefix = 앞에 붙는 번호) */
-export function TopBar({ title, sub, back, right, rename }: { title: string; rename?: { value: string; prefix?: string; save: (v: string) => void }; sub?: string; back?: string; right?: ComponentChildren }) {
+export function TopBar({ title, sub, back, right, rename, aside }: { title: string; /** 제목 바로 오른쪽 */ aside?: ComponentChildren; rename?: { value: string; prefix?: string; save: (v: string) => void }; sub?: string; back?: string; right?: ComponentChildren }) {
   // 상단바는 항상 고정(sticky). 그 아래에 붙는 미리보기가 쓰도록 높이를 --tb-h로 알려 줌
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -67,10 +67,11 @@ export function TopBar({ title, sub, back, right, rename }: { title: string; ren
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
       )}
-      <div class="grow">
+      <div class={aside ? 'tb-title' : 'grow'}>
         <h1>{rename ? <EditTitle value={rename.value} prefix={rename.prefix} empty={title} onSave={rename.save} /> : title}</h1>
         {sub && <div class="sub">{sub}</div>}
       </div>
+      {aside && <div class="tb-aside">{aside}</div>}
       {right}
     </div>
   );
