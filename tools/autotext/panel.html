@@ -1249,6 +1249,15 @@
     if (e.key === "Escape" && document.activeElement?.isContentEditable) { e.preventDefault(); document.activeElement.blur(); return; }
     if (e.key === "Escape") { e.preventDefault(); document.activeElement?.blur?.(); selectCard(null); cmd({ type: "off" }); return; }
     if (inField || e.ctrlKey || e.metaKey || e.altKey) return;
+    // 선택한 박스 삭제 (맥북 delete = Backspace). 송출 중인 박스만 한 번 더 눌러야 지워짐
+    if ((e.key === "Delete" || e.key === "Backspace") && selCard) {
+      e.preventDefault(); if (e.repeat) return;
+      const id = selCard, b = document.querySelector(`#list .card[data-id="${id}"] .del`); if (!b) return;
+      if (id === state.liveId && !b.classList.contains("arm")) { b.click(); toast("송출 중이에요 · 한 번 더 누르면 삭제"); return; }
+      if (!b.classList.contains("arm")) b.classList.add("arm");
+      b.click(); selectCard(null); toast("삭제했어요");
+      return;
+    }
     if (/^[1-9]$/.test(e.key)) { const it = state.items[+e.key - 1]; if (it) cmd({ type: "live", id: it.id }); }
   });
 
