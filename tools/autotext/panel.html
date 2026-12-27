@@ -165,6 +165,7 @@
   .f.k-song   { border-left-color: #ff5fa2; } .f.k-song dd   { color: #ffb0d1; }
   .f.k-photo  { border-left-color: #35e08a; } .f.k-photo dd  { color: #9ff3c6; }
   .f.k-drink  { border-left-color: #ffb547; } .f.k-drink dd  { color: #ffd79a; }
+  .f.fx { border-left-color: transparent; } .f.fx dt { color: var(--fg); opacity: .75; } .f.fx dd { color: var(--fg); }
   .noinfo { color: var(--dim); font-size: 12px; }
   .smalls { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: #c9c0e0; font-weight: 600; }
   .small-f + .small-f { margin-left: 8px; }
@@ -553,6 +554,33 @@
   // ---------- 그리기 ----------
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+  // 문구폼 칸 배경: 나라 = 나라색 + 오른쪽에 국기 살짝, 알망/알 = 금색, 돔/돔페 = 초록 (나라가 먼저)
+  const star = (x, y, R, c, n = 5, k = .4, rot = -90) => `<path fill="${c}" d="M${[...Array(n * 2)].map((_, i) => { const a = (rot + i * 180 / n) * Math.PI / 180, q = i % 2 ? R * k : R; return (x + q * Math.cos(a)).toFixed(2) + " " + (y + q * Math.sin(a)).toFixed(2); }).join("L")}Z"/>`;
+  const box = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`, dot = (x, y, q, c) => `<circle cx="${x}" cy="${y}" r="${q}" fill="${c}"/>`;
+  const stripes = n => [...Array(n)].map((_, i) => box(0, i * 40 / n, 60, 40 / n + .1, i % 2 ? "#fff" : "#c8102e")).join("");
+  const trig = (x, y, rot, b) => `<g transform="translate(${x} ${y}) rotate(${rot})">${[0, 1, 2].map(i => box(-5, i * 2.6 - 3.4, 10, 1.7, "#111") + (b[i] ? "" : box(-.5, i * 2.6 - 3.5, 1, 1.9, "#fff"))).join("")}</g>`;
+  const FORMS = [
+    [/usa|미국|아메리카|america|(^|[^a-z])us([^a-z]|$)/i, "#1f3a7d", "#fff", stripes(13) + box(0, 0, 26, 21.5, "#1f3a7d") + [3, 7.8, 12.6, 17.4].map((y, j) => [3.5, 9, 14.5, 20].map(x => star(x + (j % 2 ? 2 : 0), y, 1.7, "#fff")).join("")).join("")],
+    [/대만|타이완|taiwan/i, "#c4001a", "#fff", box(0, 0, 60, 40, "#fe0000") + box(0, 0, 30, 20, "#000095") + star(15, 10, 7.5, "#fff", 12, .6) + dot(15, 10, 4.6, "#000095") + dot(15, 10, 3.9, "#fff")],
+    [/두바이|아랍|uae|dubai/i, "#00632b", "#fff", box(0, 0, 60, 14, "#00843d") + box(0, 13.3, 60, 13.4, "#fff") + box(0, 26.7, 60, 13.3, "#000") + box(0, 0, 15, 40, "#c8102e")],
+    [/말레이|malaysia/i, "#0a1a6b", "#fff", stripes(14) + box(0, 0, 31, 22.9, "#010066") + dot(12, 11.4, 7.6, "#fc0") + dot(14.6, 11.4, 6.4, "#010066") + star(20.5, 11.4, 6, "#fc0", 14, .5)],
+    [/브라질|brazil/i, "#00793a", "#fff", box(0, 0, 60, 40, "#009739") + `<path fill="#fedd00" d="M30 4 55 20 30 36 5 20Z"/>` + dot(30, 20, 8.6, "#012169") + `<path fill="none" stroke="#fff" stroke-width="1.6" d="M22 17.6Q31 16 38 23"/>`],
+    [/싱가포르|싱가폴|singapore/i, "#d0142c", "#fff", box(0, 0, 60, 20, "#ee2536") + box(0, 20, 60, 20, "#fff") + dot(12, 10, 7.4, "#fff") + dot(15.2, 10, 7.4, "#ee2536") + [0, 1, 2, 3, 4].map(i => star(19 + 4.2 * Math.sin(i * 1.2566), 10 - 4.2 * Math.cos(i * 1.2566), 1.7, "#fff")).join("")],
+    [/일본|japan/i, "#f1f1f1", "#111", box(0, 0, 60, 40, "#fff") + dot(30, 20, 12, "#bc002d")],
+    [/중국|차이나|china/i, "#d2160f", "#ffe14a", box(0, 0, 60, 40, "#ee1c25") + star(10, 10, 6, "#ff0") + [[20, 4], [24, 8], [24, 14], [20, 18]].map(([x, y]) => star(x, y, 2, "#ff0", 5, .4, Math.atan2(10 - y, 10 - x) * 180 / Math.PI)).join("")],
+    [/태국|타이(?!완)|thai/i, "#29235c", "#fff", box(0, 0, 60, 40, "#a51931") + box(0, 6.7, 60, 26.6, "#fff") + box(0, 13.3, 60, 13.4, "#2d2a4a")],
+    [/한국|대한민국|태극|korea/i, "#f1f1f1", "#111", box(0, 0, 60, 40, "#fff") + `<g transform="rotate(33.7 30 20)"><circle cx="30" cy="20" r="10" fill="#0047a0"/><path fill="#cd2e3a" d="M20 20A10 10 0 0 1 40 20 5 5 0 0 1 30 20 5 5 0 0 0 20 20Z"/></g>` + trig(13, 8.7, -56.3, [1, 1, 1]) + trig(47, 31.3, -56.3, [0, 0, 0]) + trig(47, 8.7, 56.3, [0, 1, 0]) + trig(13, 31.3, 56.3, [1, 0, 1])],
+    [/홍콩|hong\s*kong/i, "#cc1224", "#fff", box(0, 0, 60, 40, "#de2910") + [0, 72, 144, 216, 288].map(a => `<path fill="#fff" transform="rotate(${a} 30 20)" d="M30 20C24 15 25 8 31 7 36 9 35 15 30 20Z"/>`).join("")],
+    [/알(?!아서|잘)/, "linear-gradient(90deg, #b8860b, #f6d365 55%, #c9971c)", "#1a1200"],   // "알아서"는 제외
+    [/돔/, "#0f7a3d", "#fff"],
+  ].map(([re, bg, fg, svg]) => {
+    if (!svg) return { re, css: `background:${bg};--fg:${fg}` };
+    const url = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40" viewBox="0 0 60 40">${svg}</svg>`).replace(/'/g, "%27").replace(/\(/g, "%28").replace(/\)/g, "%29");
+    // 국기 전체가 칸 높이에 맞게 들어가고, 위에 나라색을 옅게 덮음
+    return { re, css: `background:linear-gradient(90deg, ${bg} calc(100% - 42px), ${bg}38 calc(100% - 30px)), url(${url}) right center / auto 100% no-repeat, ${bg};--fg:${fg}` };
+  });
+  const formCss = v => FORMS.find(f => f.re.test(v))?.css || "";
+
   function infoHtml(it) {
     const A = aliasMap();
     const rank = k => { const i = A.order.indexOf(k); return i < 0 ? 999 : i; };
@@ -564,7 +592,8 @@
       .map(f => `<span class="small-f" title="${esc(f.v)}"><span>${esc(f.k)}</span> ${esc(f.v).replace(/\n/g, " ")}</span>`).join("");
     const tiles = SLOTS.map(k => {
       const f = all.find(x => x.k === k);
-      return `<div class="f k-${KIND[k]}${f ? "" : " blank"}"><dt>${esc(k)}</dt><dd${f ? ` title="${esc(f.v)}"` : ""}>${f ? esc(f.v.replace(/\s+/g, " ")) : ""}</dd></div>`;
+      const fx = f && k === "문구폼" ? formCss(String(f.v)) : "";
+      return `<div class="f k-${KIND[k]}${f ? "" : " blank"}${fx ? " fx" : ""}"${fx ? ` style="${fx}"` : ""}><dt>${esc(k)}</dt><dd${f ? ` title="${esc(f.v)}"` : ""}>${f ? esc(f.v.replace(/\s+/g, " ")) : ""}</dd></div>`;
     }).join("");
     return `<div class="ihead"><div class="tbl" title="${esc(it.table)}">${esc(it.table || "—")}</div>${small ? `<div class="smalls">${small}</div>` : ""}</div>` +
       `<dl class="fields" style="margin:0">${tiles}</dl>`;
