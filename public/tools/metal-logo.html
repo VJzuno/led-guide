@@ -364,13 +364,13 @@ for (const m of [capMat, sideMat]) m.onBeforeCompile = sh => {
       vec3 tp = vTexP; float tw = max(length(dFdx(tp)), length(dFdy(tp))), th = texH(tp, tw);
       #if TEX3D == 1
         float tone = fbm(tp*.8 + 5., tw*.8), speck = vn(tp*13.);
-        diffuseColor.rgb *= mix(vec3(.62,.60,.58), vec3(1.12,1.07,1.), smoothstep(.3, .68, tone));
-        diffuseColor.rgb *= mix(.45, 1.15, smoothstep(.38, .8, th)) * mix(.9, 1.08, mix(speck, .5, smoothstep(.02, .06, tw)));
+        diffuseColor.rgb *= mix(vec3(.78,.765,.75), vec3(1.1,1.07,1.03), smoothstep(.3, .68, tone));
+        diffuseColor.rgb *= mix(.5, 1.12, smoothstep(.34, .72, th)) * mix(.9, 1.08, mix(speck, .5, smoothstep(.02, .06, tw)));
         float patina = 0.;
       #else
         float patina = smoothstep(.5, .72, fbm(tp*vec3(4.,1.6,4.) + 3., tw*4.) + .9*(.34 - th));
-        diffuseColor.rgb *= mix(.5, 1.25, smoothstep(.22, .46, th));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.045,.105,.085) * mix(.6, 1.3, smoothstep(.22, .46, th)), patina*.8);
+        diffuseColor.rgb *= mix(.65, 1.15, smoothstep(.22, .46, th));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.17,.42,.34) * mix(.6, 1.3, smoothstep(.22, .46, th)), patina*.8);
       #endif`)
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + patina*.4 + (.4 - th)*.3, .05, 1.);')
     .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1. - patina*.8;')
@@ -379,7 +379,7 @@ for (const m of [capMat, sideMat]) m.onBeforeCompile = sh => {
         vec3 g = (vec3(texH(tp+vec3(e,0,0),tw), texH(tp+vec3(0,e,0),tw), texH(tp+vec3(0,0,e),tw)) - th) / e;
         g = vTexN * g * uTexDepth; normal = normalize(normal - (g - dot(g, normal)*normal)); }`);
 };
-const MAT_COLOR = { stone:0x86817a, bronze:0x5c4029, glass:0xffffff, chrome:0xf2f2f6, gold:0xffc96b, lav:0xb6a8ec, logo:0xffffff };
+const MAT_COLOR = { stone:0xe6e1d8, bronze:0xd09a5c, glass:0xffffff, chrome:0xf2f2f6, gold:0xffc96b, lav:0xb6a8ec, logo:0xffffff };
 function applyMaterial(){
   if (S.mat === 'concrete') S.mat = 'glass'; // 예전 프리셋 호환
   const r = +$('rough').value;
@@ -417,9 +417,9 @@ function applyMaterial(){
   for (const m of [capMat, sideMat]) {
     if (tex) {
       m.defines.TEX3D = tex; m.clearcoat = 0;
-      m.metalness = tex === 1 ? 0 : 1;
+      m.metalness = tex === 1 ? 0 : .7;
       m.roughness = tex === 1 ? .88 : .34 + r*.4;
-      m.envMapIntensity = tex === 1 ? .8 : 1.1;
+      m.envMapIntensity = tex === 1 ? 1.3 : 1.7;
     } else delete m.defines.TEX3D;
   }
   texDepth.value = (tex === 1 ? .22 : .06) * (.6 + r*2.8); // 거칠기 슬라이더 = 표면 요철 깊이
