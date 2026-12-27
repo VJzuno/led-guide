@@ -74,7 +74,21 @@
   .ctrl input[type=range] { flex: 1; accent-color: var(--purple); }
   .ctrl input[type=color] { width: 44px; height: 30px; border: 1px solid var(--line); border-radius: 6px; background: none; padding: 2px; }
   .ctrl output { width: 52px; text-align: right; font-size: 12px; color: var(--dim); }
-  details.set summary { cursor: pointer; color: var(--dim); font-size: 13px; font-weight: 800; }
+  /* 왼쪽 창 접기: 제목을 누르면 접힘 */
+  .box[data-fold] > h2 { cursor: pointer; user-select: none; margin: -14px; padding: 14px; border-radius: 12px; }
+  .box[data-fold] > h2::after { content: ""; margin-left: auto; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+  .box[data-fold]:not(.closed) > h2::after { transform: translateY(2px) rotate(-135deg); }
+  .box[data-fold] > h2:hover, .box[data-fold] > h2:focus-visible { color: var(--purple); outline: none; }
+  .fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .28s cubic-bezier(.2,.8,.2,1); }
+  .fold > div { min-height: 0; min-width: 0; overflow: hidden; }
+  .fold > div::before { content: ""; display: block; height: 10px; }
+  .closed > .fold { grid-template-rows: 0fr; }
+  #sideTgl { padding: 4px 10px; font-size: 12px; }
+  body.noside .side { display: none; }
+  @media (min-width: 981px) and (min-height: 480px) { body.noside main { grid-template-columns: minmax(0, 1fr); padding-left: 4px; } }
+  @media (min-width: 981px) and (max-height: 479px) { body.noside main { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 980px) { #sideTgl { display: none; } body.noside .side { display: block; } }
+  @media (prefers-reduced-motion: reduce) { .fold, .box[data-fold] > h2::after { transition: none; } }
   #aliases { margin-top: 10px; min-height: 190px; font: 12.5px/1.6 "Pretendard", sans-serif; resize: vertical; }
 
   /* ---------- 목록 ---------- */
@@ -190,6 +204,27 @@
   .mini button.del.arm { position: absolute; inset: 0; z-index: 3; height: auto; border-radius: 8px; background: var(--red); border-color: var(--red); color: #fff; font-size: 17px; font-weight: 900; }
   .mini button.del:not(.arm):hover { color: var(--red); border-color: var(--red); }
 
+  /* 넓은 화면: 페이지는 고정, 왼쪽 창들과 문구 목록이 따로 스크롤 (좁으면 예전처럼 한 줄로 이어서) */
+  @media (min-width: 981px) and (min-height: 480px) {
+    body { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+    header { flex: none; }
+    main { flex: 1; min-height: 0; width: 100%; grid-template-columns: 330px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 8px; padding: 12px 4px 0 14px; align-items: stretch; }
+    .side, .list { overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+    .side { padding-right: 4px; }
+    .side > :last-child { margin-bottom: 14px; }
+    .main-col { display: flex; flex-direction: column; min-height: 0; }
+    .listhead { flex: none; padding: 0 14px 0 14px; margin-bottom: 0; }
+    .list { flex: 1; min-height: 0; align-content: start; padding: 6px 4px 14px 10px; } /* 여백 = 커지는 모션·획이 안 잘리게 */
+  }
+  /* 스크롤바: 얇은 민트 알약 */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(127,255,210,.28); border: 3px solid transparent; background-clip: padding-box; border-radius: 99px; min-height: 44px; }
+  :hover::-webkit-scrollbar-thumb { background-color: rgba(127,255,210,.5); }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--purple); border-width: 2px; }
+  ::-webkit-scrollbar-thumb:active { background-color: #A6FFE0; border-width: 2px; }
+  @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: rgba(127,255,210,.5) transparent; } }
+
   /* 사진 칸 */
   .checker { background: repeating-conic-gradient(#1a1624 0 25%, #100d17 0 50%) 0 0 / 14px 14px; }
   .photocol { position: relative; min-width: 0; }
@@ -290,20 +325,20 @@
 
 <main>
   <div class="side">
-    <section class="box">
+    <section class="box" data-fold="paste">
       <h2>연출사항 붙여넣기</h2>
       <textarea id="paste" placeholder="테이블 : 씨6&#10;술내역 : 돔20개 열차&#10;노래 : ...&#10;전용전광 : vvip&#10;문구폼 : 돔&#10;문구:&#10;&#10;ANA"></textarea>
       <div class="row"><button class="primary" id="add">목록에 추가 <kbd>Ctrl+Enter</kbd></button></div>
       <div class="hint">여러 건을 한 번에 붙여넣어도 "테이블" 기준으로 나눠져요. 처음 보는 항목이 있어도 그대로 오른쪽 연출 칸에 표시돼요.</div>
     </section>
 
-    <section class="box">
+    <section class="box" data-fold="quick">
       <h2>바로 띄우기</h2>
       <textarea id="quick" placeholder="목록에 넣지 않고 바로 송출할 문구"></textarea>
       <div class="row"><button id="quickGo">바로 송출</button><button id="quickAdd">목록에 추가</button></div>
     </section>
 
-    <section class="box">
+    <section class="box" data-fold="obs">
       <h2>OBS 출력</h2>
       <div class="lbl" style="margin-top:0">문구 · 너비 1200 · 높이 369</div>
       <div class="preview" id="pv" style="margin-top:6px"><iframe id="pvf" src="about:blank" title="문구 미리보기"></iframe></div>
@@ -317,7 +352,7 @@
       <div class="roomcode" id="roomcode"></div>
     </section>
 
-    <section class="box">
+    <section class="box" data-fold="style">
       <h2>출력 스타일</h2>
       <div class="ctrl"><label>글자색</label><input type="color" id="color" value="#ffffff"></div>
       <div class="ctrl"><label>채우기</label><input type="range" id="scale" min="0.4" max="1" step="0.05" value="1"><output id="scaleV"></output></div>
@@ -327,18 +362,16 @@
       <div class="hint">기본은 투명(크로마키 없이 NDI로 바로 사용). 목록 미리보기는 투명일 때 검정 위에 보여줘요. 카드마다 크기는 각 카드의 "크기"로 따로 줄일 수 있어요.</div>
     </section>
 
-    <section class="box">
-      <details class="set">
-        <summary>연출 항목 이름 맞추기</summary>
+    <section class="box closed" data-fold="alias">
+      <h2>연출 항목 이름 맞추기</h2>
         <div class="hint">연출사항 양식에서 같은 뜻인데 이름이 다른 항목을 한 줄에 묶어요. 형식은 <b>표시이름 = 이름1, 이름2</b>. 띄어쓰기는 무시돼요. 여기 없는 항목도 적힌 이름 그대로 표시돼요.</div>
         <textarea id="aliases" spellcheck="false"></textarea>
         <div class="row"><button class="primary" id="aliasSave">저장하고 목록 다시 정리</button><button id="aliasReset">기본값</button></div>
-      </details>
     </section>
   </div>
 
-  <div>
-    <div class="listhead"><b>문구 목록</b><span id="count"></span><span class="sp"></span>
+  <div class="main-col">
+    <div class="listhead"><button id="sideTgl" aria-expanded="true">◀ 설정창 닫기</button><b>문구 목록</b><span id="count"></span><span class="sp"></span>
       <span>숫자키 <kbd>1</kbd>~<kbd>9</kbd> 송출 · <kbd>Esc</kbd> 내리기</span>
       <button id="clear" style="padding:4px 10px;font-size:12px">송출 외 전체 삭제</button></div>
     <div class="list" id="list"></div>
@@ -1217,6 +1250,24 @@
 
   $("off").onclick = () => cmd({ type: "off" });
   $("pchip").onclick = () => { if (state.photoLiveId) cmd({ type: "photoLive", id: null }); };
+  // 왼쪽 창 접기 (이 기기에 기억)
+  const FOLD_KEY = "zunoAutoText.fold";
+  let fold = {}; try { fold = JSON.parse(localStorage.getItem(FOLD_KEY)) || {}; } catch { /* 처음 */ }
+  const saveFold = () => { try { localStorage.setItem(FOLD_KEY, JSON.stringify(fold)); } catch { /* ignore */ } };
+  document.querySelectorAll(".box[data-fold]").forEach(box => {
+    const h = box.querySelector("h2"), wrap = document.createElement("div"), inner = document.createElement("div"), k = box.dataset.fold;
+    wrap.className = "fold"; while (h.nextSibling) inner.append(h.nextSibling); wrap.append(inner); box.append(wrap);
+    h.tabIndex = 0; h.setAttribute("role", "button");
+    const set = closed => { box.classList.toggle("closed", closed); inner.inert = closed; h.setAttribute("aria-expanded", String(!closed)); h.title = closed ? "눌러서 펼치기" : "눌러서 접기"; };
+    set(fold[k] ?? box.classList.contains("closed"));
+    const flip = () => { fold[k] = !box.classList.contains("closed"); set(fold[k]); saveFold(); };
+    h.addEventListener("click", flip);
+    h.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+  });
+  const setSide = off => { document.body.classList.toggle("noside", off); $("sideTgl").textContent = off ? "▶ 설정창 열기" : "◀ 설정창 닫기"; $("sideTgl").setAttribute("aria-expanded", String(!off)); };
+  setSide(!!fold.side);
+  $("sideTgl").onclick = () => { fold.side = !document.body.classList.contains("noside"); setSide(fold.side); saveFold(); $("sideTgl").blur(); };
+
   let clearArmed = 0;
   $("clear").onclick = () => {
     if (!state.items.length) return;
