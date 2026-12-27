@@ -207,8 +207,7 @@
   .pf .bg { position: absolute; inset: 0; }
   .pf .bg img { position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(28px) brightness(.8); }
   .pf .pic { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none; }
-  .pbtns .pLive { position: absolute; left: 3px; right: 3px; bottom: 3px; z-index: 2; padding: 0; height: 20px; font-size: 11px; font-weight: 800; border-radius: 4px; background: rgba(0,0,0,.72); color: #fff; }
-  .pbtns .pLive.on { color: #35e08a; border-color: #2b8f5c; }
+  .pbtns .pEdit { position: absolute; left: 3px; right: 3px; bottom: 3px; z-index: 2; padding: 0; height: 20px; font-size: 11px; font-weight: 800; border-radius: 4px; background: rgba(0,0,0,.72); color: #fff; }
 
   /* 헤더 사진 상태 */
   .stats { flex: none; display: flex; gap: 14px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); white-space: nowrap; }
@@ -788,7 +787,7 @@
     const on = state.photoLiveId === it.id;
     if (it.photo) {
       return `<div class="pslot has checker${on ? " on" : ""}" title="클릭해서 고른 뒤 Ctrl+V로 바꾸기 · 한 번 더 클릭하면 편집"><div class="pf"><div class="bg"></div><img class="pic" alt=""></div><div class="pk">한 번 더<br>= 편집</div></div>
-        <div class="pbtns"><button class="pLive${on ? " on" : ""}">${on ? "내리기" : "올리기"}</button></div>`;
+        <div class="pbtns"><button class="pEdit" title="사진 위치 · 크기 · 배경 수정">수정</button></div>`;
     }
     return `<div class="pslot${needsPhoto(it) ? " need" : ""}" title="클릭해서 고른 뒤 Ctrl+V · 한 번 더 클릭하면 파일 선택 · 끌어놓기도 돼요"><div class="pn">${needsPhoto(it) ? "사진<br>필요" : "사진"}</div><div class="pk">Ctrl+V<br>붙여넣기</div></div>`;
   }
@@ -1086,7 +1085,7 @@
       if (ed) { const ch = serializeRT(ed).map(x => ({ ...x, s: 1 })); renderRT(ed, ch); onRTEdit(card); showCurSize(card); }
     }
     else if (e.target.closest(".iszReset")) { setSizeLabel(card, 100); card.querySelector(".iszR").value = 100; cmd({ type: "update", id, patch: { scale: 1 } }); }
-    else if (e.target.closest(".pLive")) cmd({ type: "photoLive", id: state.photoLiveId === id ? null : id });
+    else if (e.target.closest(".pEdit")) openEditor(id);
     else if (e.target.closest(".pslot")) {
       // 첫 클릭 = 고르기(획 표시), 한 번 더 = 편집(사진 있음) · 파일 선택(빈칸). 폰은 붙여넣기가 어려워서 바로
       const again = picked === id || e.pointerType === "touch";
