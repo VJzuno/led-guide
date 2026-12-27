@@ -831,7 +831,7 @@ details.sec:not([open]) > summary { border-radius: 6px; }
 
   /* 편집 화면: 미리보기는 왼쪽에 붙어 있고, 설정은 오른쪽에서 스크롤 */
   .ed { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); gap: 24px; align-items: start; }
-  .ed-main { position: sticky; top: 12px; max-height: calc(100dvh - 24px); overflow-y: auto; scrollbar-width: thin; }
+  .ed-main { position: sticky; top: 12px; max-height: calc(100dvh - 24px); overflow-y: auto; }
   .ed-side > details.sec:first-child, .ed-side > .card:first-child { margin-top: 0; }
   .ed-side .fields.wide4 { grid-template-columns: repeat(2, 1fr); }
   .ed-side .toggles { grid-template-columns: repeat(2, 1fr); }

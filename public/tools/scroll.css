@@ -1,0 +1,12 @@
+/* 앱·도구 공통 스크롤바: 얇은 민트 알약. 여기만 고치면 전부 바뀜
+ * (AutoText 조작판은 빌드 페이지라 tools/autotext/panel.html 안에 같은 내용이 따로 있음)
+ * 폰은 원래의 떠 있는 스크롤바를 그대로 씀 */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(127,255,210,.28); border: 3px solid transparent; background-clip: padding-box; border-radius: 99px; min-height: 44px; min-width: 44px; }
+  :hover::-webkit-scrollbar-thumb { background-color: rgba(127,255,210,.5); }
+  ::-webkit-scrollbar-thumb:hover { background-color: #7FFFD2; border-width: 2px; }
+  ::-webkit-scrollbar-thumb:active { background-color: #A6FFE0; border-width: 2px; }
+  @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: rgba(127,255,210,.5) transparent; } }
+}
