@@ -348,7 +348,6 @@
       <div class="ppreview checker" id="ppv" style="margin-top:6px"><iframe id="ppvf" src="about:blank" title="사진 미리보기"></iframe></div>
       <div class="link"><code id="photoUrl"></code><button id="copyPhoto">복사</button></div>
       <div class="diag" id="diagPhoto"></div>
-      <div class="hint">OBS 브라우저 소스에 위 주소를 넣으면 돼요 (인터넷 연결 필요). 폰·다른 PC는 앱 → 클럽 → AutoText로 같은 조작판을 열 수 있어요. 같은 구글 계정이면 같은 화면을 조작해요.</div>
       <div class="roomcode" id="roomcode"></div>
     </section>
 
@@ -1330,7 +1329,7 @@
   function drawDiag(r) {
     const T = r.text || [], P = r.photo || [];
     let h = "";
-    if (!T.length) h = diagLine("off", "문구 화면 연결 안 됨 · 위 링크를 OBS 브라우저 소스에 넣으면 상태가 여기 떠요");
+    if (!T.length) h = diagLine("off", "문구 화면 연결 안 됨");
     for (const t of T) {
       const src = t.obs ? "OBS" : "브라우저";
       h += (t.w === 1200 && t.h === 369)
