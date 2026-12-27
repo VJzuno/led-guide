@@ -129,6 +129,8 @@ main{display:flex;flex-direction:column;min-width:0;padding:22px 26px;gap:14px}
       <button data-v="lav">라벤더</button>
       <button data-v="glass">글라스</button>
       <button data-v="logo">로고 컬러</button>
+      <button data-v="stone">암석</button>
+      <button data-v="bronze">동상</button>
     </div>
     <div class="seg" data-key="env">
       <button data-v="neutral" aria-pressed="true">뉴트럴</button>
@@ -328,7 +330,56 @@ const rim = new THREE.DirectionalLight(0x5613C8, 1.4); rim.position.set(-10, 3, 
 const capMat = new THREE.MeshPhysicalMaterial({ metalness:1, roughness:.14, clearcoat:.4, clearcoatRoughness:.08 });
 const sideMat = new THREE.MeshPhysicalMaterial({ metalness:1, roughness:.2, clearcoat:.2 });
 let logoTex = null;
-const MAT_COLOR = { glass:0xffffff, chrome:0xf2f2f6, gold:0xffc96b, lav:0xb6a8ec, logo:0xffffff };
+/* 암석(TEX3D 1) · 동상(TEX3D 2): 입체 좌표로 만든 무늬라 앞·옆·베벨에 결이 이어지고, 로고에 붙어 있어 루프도 끊기지 않음 */
+const texDepth = { value: 1 };
+const TEX_GLSL = `
+varying vec3 vTexP; varying mat3 vTexN; uniform float uTexDepth;
+float h13(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+float vn(vec3 p){
+  vec3 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6.-15.)+10.);
+  return mix(mix(mix(h13(i), h13(i+vec3(1,0,0)), f.x), mix(h13(i+vec3(0,1,0)), h13(i+vec3(1,1,0)), f.x), f.y),
+             mix(mix(h13(i+vec3(0,0,1)), h13(i+vec3(1,0,1)), f.x), mix(h13(i+vec3(0,1,1)), h13(i+vec3(1,1,1)), f.x), f.y), f.z);
+}
+float fbm(vec3 p, float w){ // w = 한 픽셀 크기: 픽셀보다 잔 무늬는 빼서 움직일 때 자글거리지 않게
+  float a = .5, s = 0.;
+  for (int i = 0; i < 5; i++){ s += a * mix(vn(p), .5, smoothstep(.25, .7, w)); p = p * 2.03 + 17.3; w *= 2.03; a *= .5; }
+  return s;
+}
+float texH(vec3 p, float w){
+#if TEX3D == 1
+  vec3 q = p + .35 * vec3(vn(p*1.3), vn(p*1.3+9.), vn(p*1.3+21.));
+  float crack = abs(vn(q*1.1 + 40.) - .5);
+  return fbm(q*2.6, w*2.6) + .35*vn(q*.9) - .16*(1. - smoothstep(0., .022, crack));
+#else
+  return .6*fbm(p*1.3, w*1.3) + .1*fbm(p*6., w*6.);
+#endif
+}`;
+for (const m of [capMat, sideMat]) m.onBeforeCompile = sh => {
+  if (!m.defines.TEX3D) return;
+  sh.uniforms.uTexDepth = texDepth;
+  sh.vertexShader = 'varying vec3 vTexP; varying mat3 vTexN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTexP = position; vTexN = normalMatrix;');
+  sh.fragmentShader = sh.fragmentShader
+    .replace('#include <common>', '#include <common>\n' + TEX_GLSL)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 tp = vTexP; float tw = max(length(dFdx(tp)), length(dFdy(tp))), th = texH(tp, tw);
+      #if TEX3D == 1
+        float tone = fbm(tp*.8 + 5., tw*.8), speck = vn(tp*13.);
+        diffuseColor.rgb *= mix(vec3(.62,.60,.58), vec3(1.12,1.07,1.), smoothstep(.3, .68, tone));
+        diffuseColor.rgb *= mix(.45, 1.15, smoothstep(.38, .8, th)) * mix(.9, 1.08, mix(speck, .5, smoothstep(.02, .06, tw)));
+        float patina = 0.;
+      #else
+        float patina = smoothstep(.5, .72, fbm(tp*vec3(4.,1.6,4.) + 3., tw*4.) + .9*(.34 - th));
+        diffuseColor.rgb *= mix(.5, 1.25, smoothstep(.22, .46, th));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.045,.105,.085) * mix(.6, 1.3, smoothstep(.22, .46, th)), patina*.8);
+      #endif`)
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + patina*.4 + (.4 - th)*.3, .05, 1.);')
+    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1. - patina*.8;')
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { float e = max(.012, tw);
+        vec3 g = (vec3(texH(tp+vec3(e,0,0),tw), texH(tp+vec3(0,e,0),tw), texH(tp+vec3(0,0,e),tw)) - th) / e;
+        g = vTexN * g * uTexDepth; normal = normalize(normal - (g - dot(g, normal)*normal)); }`);
+};
+const MAT_COLOR = { stone:0x86817a, bronze:0x5c4029, glass:0xffffff, chrome:0xf2f2f6, gold:0xffc96b, lav:0xb6a8ec, logo:0xffffff };
 function applyMaterial(){
   if (S.mat === 'concrete') S.mat = 'glass'; // 예전 프리셋 호환
   const r = +$('rough').value;
@@ -362,6 +413,16 @@ function applyMaterial(){
     sideMat.metalness = 1; capMat.clearcoat = .4; sideMat.clearcoat = .2;
     capMat.clearcoatRoughness = .08; sideMat.clearcoatRoughness = 0;
   }
+  const tex = { stone:1, bronze:2 }[S.mat] || 0;
+  for (const m of [capMat, sideMat]) {
+    if (tex) {
+      m.defines.TEX3D = tex; m.clearcoat = 0;
+      m.metalness = tex === 1 ? 0 : 1;
+      m.roughness = tex === 1 ? .88 : .34 + r*.4;
+      m.envMapIntensity = tex === 1 ? .8 : 1.1;
+    } else delete m.defines.TEX3D;
+  }
+  texDepth.value = (tex === 1 ? .22 : .06) * (.6 + r*2.8); // 거칠기 슬라이더 = 표면 요철 깊이
   capMat.needsUpdate = true; sideMat.needsUpdate = true;
   scene.environment = getEnv(S.env);
   rim.color.set(S.env === 'hard' ? 0xffffff : S.env === 'neutral' ? 0xffffff : 0x5613C8);
