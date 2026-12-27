@@ -95,10 +95,12 @@
     .card { --ph: 54px; grid-template-columns: minmax(0, 1fr) var(--ph) 124px; padding: 6px; }
     .card .num { display: none; } .card .info { grid-column: 1 / -1; grid-row: 2; }
   }
-  .card.live { border-color: var(--purple); background: linear-gradient(180deg, #1b1230, #120d1d);
-    box-shadow: 0 0 0 1px var(--purple) inset, 0 0 28px var(--purple-glow); }
+  .card.live { border-color: var(--purple); background: var(--purple); } /* 송출 중 = 박스 전체를 칠 */
+  .card.live .tbl, .card.live .smalls, .card.live .small-f span, .card.live .noinfo { color: #0B0B0B; }
+  .card.live .detail { background: var(--panel); border-top: 0; border-radius: 8px; padding: 6px 8px; }
+  .card.live .pslot:not(.has) { background: var(--panel); color: var(--text); }
   .num { font-weight: 900; color: var(--dim); font-size: 16px; text-align: center; align-self: center; }
-  .card.live .num { color: var(--purple2); }
+  .card.live .num { color: #0B0B0B; }
 
   .textcol { display: flex; flex-direction: column; min-width: 0; }
   .card textarea.txt { font-size: 20px; font-weight: 800; line-height: 1.25; min-height: 64px; resize: vertical; padding: 10px 12px; margin-top: 8px; }
@@ -117,7 +119,7 @@
   .tpv { position: relative; width: 100%; aspect-ratio: 1200 / 369; overflow: hidden; border-radius: 6px; border: 1px solid var(--line);
     background: #000; cursor: text; }
   .tpv:hover { border-color: var(--line2); }
-  .card.live .tpv { border-color: var(--purple); }
+  .card.live .tpv { border-color: #0B0B0B; }
   .tpv-in { position: absolute; left: 0; top: 0; width: 1200px; height: 369px; transform-origin: 0 0; transform: scale(var(--k, .4));
     display: flex; align-items: center; justify-content: center; }
   .tpv .empty-t { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #4a4360; font-size: 13px; }
@@ -171,7 +173,7 @@
   .actions { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: var(--ph); }
   .go { flex: 1; font-weight: 900; font-size: 15px; padding: 0; min-height: 26px; background: var(--panel2); border-color: var(--line2); }
   .card:not(.live) .go:hover { background: var(--purple); border-color: var(--purple); color: #0B0B0B; }
-  .card.live .go { background: var(--purple); border-color: var(--purple); color: #0B0B0B; }
+  .card.live .go { background: #0B0B0B; border-color: #0B0B0B; color: var(--purple); }
   .mini { display: flex; gap: 3px; }
   .mini button { flex: 1; padding: 0; height: 26px; border-radius: 5px; color: var(--dim); font-size: 11px; }
   .mini .tEdit { flex: 1.9; } .mini .del { flex: 2.2; } .mini .tEdit.on { color: var(--purple2); border-color: var(--purple); }
@@ -189,6 +191,9 @@
   .pslot.need { border-color: var(--purple); color: var(--purple2); background: rgba(127,255,210,.10); font-weight: 800; }
   .pslot.has { border-style: solid; padding: 0; }
   .pslot.on { border-color: #35e08a; box-shadow: 0 0 0 1px #35e08a inset, 0 0 16px rgba(53,224,138,.35); }
+  .card.picked .pslot { border: 1px solid #fff; outline: 3px solid #fff; outline-offset: 1px; color: #fff; font-weight: 800; }
+  .card.live.picked .pslot { outline-color: #0B0B0B; }
+  .pslot .pk { display: none; } .card.picked .pslot .pk { display: block; } .card.picked .pslot .pn { display: none; }
   .pslot.dragover { border-color: var(--purple2); border-style: solid; background: rgba(127,255,210,.2); }
   .pslot .pf, .stage .pf { position: absolute; inset: 0; overflow: hidden; }
   .pf .bg { position: absolute; inset: 0; }
@@ -239,6 +244,11 @@
   .rng { display: flex; align-items: center; gap: 8px; }
   .rng input[type=range] { flex: 1; accent-color: var(--purple); }
   .rng output { width: 48px; text-align: right; font-size: 12px; color: var(--dim); }
+  .rng .rl { width: 48px; flex: none; font-size: 12px; color: var(--dim); }
+  .algn { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 6px; }
+  .algn button { padding: 6px 4px; font-size: 13px; }
+  .algn .wide { grid-column: 1 / -1; }
+  .algn button.sel { background: var(--purple); border-color: var(--purple); color: #0B0B0B; }
   .seg input[type=color].sel { outline: 2px solid var(--purple); }
   .ctrl .seg { flex: 1; }
   .seg input[type=color] { width: 40px; height: 32px; border: 1px solid var(--line); border-radius: 6px; background: none; padding: 2px; cursor: pointer; }
@@ -343,7 +353,17 @@
 
       <div class="edgrp"><label>크기</label>
         <div class="rng"><input type="range" id="edS" min="5" max="400" step="1"><output id="edSV"></output></div>
-        <div class="seg" style="margin-top:6px"><button data-fit="cover">꽉 채우기</button><button data-fit="contain">전체 보이기</button><button data-fit="center">가운데로</button></div>
+        <div class="seg" style="margin-top:6px"><button data-fit="cover">꽉 채우기</button><button data-fit="contain">전체 보이기</button></div>
+      </div>
+
+      <div class="edgrp"><label>위치</label>
+        <div class="rng"><span class="rl">위 · 아래</span><input type="range" id="edY" min="-100" max="100" step="0.5"><output id="edYV"></output></div>
+        <div class="rng"><span class="rl">좌 · 우</span><input type="range" id="edX" min="-100" max="100" step="0.5"><output id="edXV"></output></div>
+        <div class="algn" id="edAlign">
+          <button data-al="top">↑ 위로</button><button data-al="mid">세로 센터</button><button data-al="bottom">↓ 아래로</button>
+          <button data-al="left">← 왼쪽</button><button data-al="cen">가로 센터</button><button data-al="right">오른쪽 →</button>
+          <button data-al="center" class="wide">정중앙</button>
+        </div>
       </div>
 
       <div class="edgrp"><label>배경</label>
@@ -734,7 +754,7 @@
       return `<div class="pslot has checker${on ? " on" : ""}" title="눌러서 편집 · 사진을 끌어다 놓으면 바뀜"><div class="pf"><div class="bg"></div><img class="pic" alt=""></div></div>
         <div class="pbtns"><button class="pLive${on ? " on" : ""}">${on ? "내리기" : "올리기"}</button></div>`;
     }
-    return `<div class="pslot${needsPhoto(it) ? " need" : ""}" title="사진 넣기: 클릭 · 끌어놓기 · Ctrl+V"><div>${needsPhoto(it) ? "사진<br>필요" : "사진"}</div></div>`;
+    return `<div class="pslot${needsPhoto(it) ? " need" : ""}" title="클릭해서 고른 뒤 Ctrl+V · 한 번 더 클릭하면 파일 선택 · 끌어놓기도 돼요"><div class="pn">${needsPhoto(it) ? "사진<br>필요" : "사진"}</div><div class="pk">Ctrl+V<br>붙여넣기</div></div>`;
   }
   function paintSlot(el, it) { const pf = el.querySelector(".pslot .pf"); if (pf && it.photo) drawPhoto(pf, it.photo); }
 
@@ -751,9 +771,11 @@
       const prev = it?.photo, d = state.style?.photoDefaults || {};
       const ph = { file: r.file, w: dim.w, h: dim.h, cx: .5, cy: .5, s: Math.max(1, dim.w / dim.h),
         bg: prev?.bg ?? d.bg ?? "none", radius: prev?.radius ?? d.radius ?? 0 };
+      if (picked === id) pick(null);
       await cmd({ type: "update", id, patch: { photo: ph } });
       if (state.liveId === id) await cmd({ type: "photoLive", id });     // 송출 중인 카드면 바로 같이 나감
       if (ed && ed.id === id) { ed.ph = { ...ph }; paintEd(); }
+      else if (!ed) openEditor(id);                                      // 넣자마자 위치를 맞출 수 있게
       toast("사진을 넣었어요");
     } catch { toast("사진을 못 올렸어요"); }
   }
@@ -768,13 +790,25 @@
     document.activeElement?.blur?.();
     requestAnimationFrame(paintEd);
   }
+  function doneEditor() {                                               // 닫기 직전 조정까지 저장하고 닫음
+    if (ed && edSend) { clearTimeout(edSend); edSend = null; cmd({ type: "update", id: ed.id, patch: { photo: { ...ed.ph } } }); }
+    closeEditor();
+  }
   function closeEditor() { ed = null; $("modal").classList.remove("open"); }
+  // 정렬: 사진 가장자리를 화면 가장자리에 맞춤 (화면이 정사각이라 사진 높이 = s ÷ 가로세로비)
+  function alignTo(ph) {
+    const w = ph.s, h = ph.s * ph.h / ph.w;
+    return { top: { cy: h / 2 }, mid: { cy: .5 }, bottom: { cy: 1 - h / 2 }, left: { cx: w / 2 }, cen: { cx: .5 }, right: { cx: 1 - w / 2 }, center: { cx: .5, cy: .5 } };
+  }
   function paintEd() {
     if (!ed) return;
     const it = state.items.find(i => i.id === ed.id);
     $("edSub").textContent = (it?.table ? `[${it.table}] ` : "") + (it?.text || "").replace(/\n/g, " / ");
     drawPhoto(stagePf, ed.ph);
     $("edS").value = Math.round(ed.ph.s * 100); $("edSV").textContent = Math.round(ed.ph.s * 100) + "%";
+    for (const [id, v] of [["edX", ed.ph.cx], ["edY", ed.ph.cy]]) { const p = Math.round((v - .5) * 1000) / 10; $(id).value = p; $(id + "V").textContent = (p > 0 ? "+" : "") + p + "%"; }
+    const at = alignTo(ed.ph), near = (a, b) => Math.abs(a - b) < .0005;
+    $("edAlign").querySelectorAll("button").forEach(b => { const t = at[b.dataset.al]; b.classList.toggle("sel", !(near(t.cx ?? t.cy, .5) && /^(top|bottom|left|right)$/.test(b.dataset.al)) && (t.cx == null || near(t.cx, ed.ph.cx)) && (t.cy == null || near(t.cy, ed.ph.cy))); });
     $("edR").value = ed.ph.radius || 0; $("edRV").textContent = (ed.ph.radius || 0) + "%";
     const bg = ed.ph.bg || "none";
     $("edBg").querySelectorAll("button").forEach(b => b.classList.toggle("sel", b.dataset.bg === bg));
@@ -827,12 +861,15 @@
     if (b.dataset.fit === "contain") ph.s = Math.min(1, a);
     ph.cx = .5; ph.cy = .5;
   }));
+  $("edX").addEventListener("input", () => edChange(ph => { ph.cx = .5 + $("edX").value / 100; }));
+  $("edY").addEventListener("input", () => edChange(ph => { ph.cy = .5 + $("edY").value / 100; }));
+  $("edAlign").addEventListener("click", e => { const b = e.target.closest("button[data-al]"); if (b) { edChange(ph => Object.assign(ph, alignTo(ph)[b.dataset.al])); b.blur(); } });
   $("edBg").addEventListener("click", e => { const b = e.target.closest("button[data-bg]"); if (b) edChange(ph => { ph.bg = b.dataset.bg; }, true); });
   $("edBgColor").addEventListener("input", () => edChange(ph => { ph.bg = $("edBgColor").value; }, true));
   $("edR").addEventListener("input", () => edChange(ph => { ph.radius = +$("edR").value; }, true));
   $("edLive").onclick = () => { if (ed) cmd({ type: "photoLive", id: state.photoLiveId === ed.id ? null : ed.id }); };
-  $("edClose").onclick = closeEditor;
-  $("modal").addEventListener("pointerdown", e => { if (e.target === $("modal")) closeEditor(); });
+  $("edClose").onclick = doneEditor;
+  $("modal").addEventListener("pointerdown", e => { if (e.target === $("modal")) doneEditor(); });
   $("edDelete").onclick = () => { if (!ed) return; cmd({ type: "update", id: ed.id, patch: { photo: null } }); closeEditor(); toast("사진을 뺐어요"); };
   let pickFor = null;
   $("edReplace").onclick = () => { if (ed) { pickFor = ed.id; $("pfile").click(); } };
@@ -851,14 +888,16 @@
   $("list").addEventListener("mousedown", e => { if (e.target.closest(".rtbar button")) e.preventDefault(); });
 
   // 붙여넣기: 편집기가 열려 있으면 그 사진, 아니면 마우스가 올라가 있는 카드에 넣기
-  let hoverCard = null;
+  let hoverCard = null, picked = null;                                  // picked = 클릭해서 고른 사진 칸
+  function pick(id) { picked = id; document.querySelectorAll("#list .card").forEach(c => c.classList.toggle("picked", c.dataset.id === id)); }
+  document.addEventListener("pointerdown", e => { if (picked && !e.target.closest?.(".pslot")) pick(null); });
   $("list").addEventListener("pointerover", e => { hoverCard = e.target.closest(".card")?.dataset.id || null; });
   $("list").addEventListener("pointerleave", () => { hoverCard = null; });
   document.addEventListener("paste", e => {
     const f = [...(e.clipboardData?.files || [])].find(f => /^image\//.test(f.type));
     if (!f) return;
-    const target = ed?.id || hoverCard;
-    if (!target) { toast("사진 넣을 카드 위에 마우스를 올리고 붙여넣으세요"); return; }
+    const target = ed?.id || (state.items.some(i => i.id === picked) ? picked : null) || hoverCard;
+    if (!target) { toast("사진 칸을 클릭한 뒤 붙여넣으세요"); return; }
     e.preventDefault();
     uploadTo(target, f);
   });
@@ -1012,7 +1051,12 @@
     else if (e.target.closest(".iszReset")) { setSizeLabel(card, 100); card.querySelector(".iszR").value = 100; cmd({ type: "update", id, patch: { scale: 1 } }); }
     else if (e.target.closest(".pEdit") || e.target.closest(".pslot.has")) openEditor(id);
     else if (e.target.closest(".pLive")) cmd({ type: "photoLive", id: state.photoLiveId === id ? null : id });
-    else if (e.target.closest(".pslot")) { pickFor = id; $("pfile").click(); }
+    else if (e.target.closest(".pslot")) {
+      // 첫 클릭 = 고르기(획 표시), 한 번 더 = 파일 선택. 폰은 붙여넣기가 어려워서 바로 파일 선택
+      const again = picked === id || e.pointerType === "touch";
+      pick(id);
+      if (again) { pickFor = id; $("pfile").click(); }
+    }
     else if (e.target.closest(".rawToggle")) {
       if (rawDraft.has(id)) return;
       rawOpen.has(id) ? rawOpen.delete(id) : rawOpen.add(id); rerender(id);
@@ -1152,8 +1196,9 @@
 
   document.addEventListener("keydown", e => {
     if (ed) {
-      if (e.key === "Escape") { e.preventDefault(); closeEditor(); return; }
-      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (e.key === "Escape") { e.preventDefault(); doneEditor(); return; }
+      const af = document.activeElement;
+      if (af?.tagName === "TEXTAREA" || (af?.tagName === "INPUT" && af.type !== "range")) return;
       const step = e.shiftKey ? .02 : .004;
       const mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
       if (mv) { e.preventDefault(); edChange(ph => { ph.cx += mv[0]; ph.cy += mv[1]; }); }
@@ -1161,6 +1206,7 @@
       if (e.key === "-") edChange(ph => { ph.s /= 1.05; });
       return;
     }
+    if (e.key === "Escape" && picked) { e.preventDefault(); pick(null); return; }
     const inField = /^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
     if (e.key === "Escape" && document.activeElement?.isContentEditable) { e.preventDefault(); document.activeElement.blur(); return; }
     if (e.key === "Escape") { e.preventDefault(); document.activeElement?.blur?.(); cmd({ type: "off" }); return; }
