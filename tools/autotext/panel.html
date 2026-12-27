@@ -261,7 +261,6 @@
   .seg input[type=color] { width: 40px; height: 32px; border: 1px solid var(--line); border-radius: 6px; background: none; padding: 2px; cursor: pointer; }
   .edfoot { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
   .edfoot .row { margin-top: 0; }
-  #edLive.on { background: #123524; border-color: #2b8f5c; color: #35e08a; }
   .btn-danger:hover { color: var(--red); border-color: var(--red); }
 
   .diag { margin-top: 6px; font-size: 12px; line-height: 1.55; }
@@ -385,7 +384,6 @@
       </div>
 
       <div class="edfoot">
-        <button id="edLive">사진 올리기</button>
         <div class="row"><button id="edReplace">사진 바꾸기</button><button id="edDelete" class="btn-danger">사진 삭제</button></div>
         <button class="primary" id="edClose">닫기 <kbd>Esc</kbd></button>
         <div class="hint">조정한 내용은 바로 저장되고, 송출 중이면 화면에도 실시간으로 반영돼요. 이 창에서 Ctrl+V로 사진을 바로 바꿀 수도 있어요.</div>
@@ -846,9 +844,6 @@
     const bg = ed.ph.bg || "none";
     $("edBg").querySelectorAll("button").forEach(b => b.classList.toggle("sel", b.dataset.bg === bg));
     if (/^#/.test(bg) && !["#000000", "#ffffff"].includes(bg)) $("edBgColor").value = bg;
-    const on = state.photoLiveId === ed.id;
-    $("edLive").classList.toggle("on", on);
-    $("edLive").textContent = on ? "사진 송출 중 · 눌러서 내리기" : "사진 올리기 (송출)";
   }
   let edSend = null, defSend = null;
   function edChange(fn, saveDefaults) {
@@ -900,7 +895,6 @@
   $("edBg").addEventListener("click", e => { const b = e.target.closest("button[data-bg]"); if (b) edChange(ph => { ph.bg = b.dataset.bg; }, true); });
   $("edBgColor").addEventListener("input", () => edChange(ph => { ph.bg = $("edBgColor").value; }, true));
   $("edR").addEventListener("input", () => edChange(ph => { ph.radius = +$("edR").value; }, true));
-  $("edLive").onclick = () => { if (ed) cmd({ type: "photoLive", id: state.photoLiveId === ed.id ? null : ed.id }); };
   $("edClose").onclick = doneEditor;
   $("modal").addEventListener("pointerdown", e => { if (e.target === $("modal")) doneEditor(); });
   $("edDelete").onclick = () => { if (!ed) return; cmd({ type: "update", id: ed.id, patch: { photo: null } }); closeEditor(); toast("사진을 뺐어요"); };
