@@ -74,6 +74,13 @@
   .ctrl input[type=range] { flex: 1; accent-color: var(--purple); }
   .ctrl input[type=color] { width: 44px; height: 30px; border: 1px solid var(--line); border-radius: 6px; background: none; padding: 2px; }
   .ctrl output { width: 52px; text-align: right; font-size: 12px; color: var(--dim); }
+  /* 끌어서 순서 바꾸기 */
+  .list { position: relative; }
+  .card { user-select: none; } .card .detail { user-select: text; }
+  .card.dragging { z-index: 10 !important; transition: box-shadow .2s; cursor: grabbing; box-shadow: 0 0 0 2px var(--purple), 0 18px 40px rgba(0,0,0,.6) !important; }
+  body.reorder, body.reorder * { cursor: grabbing !important; }
+  body.reorder .card:not(.dragging) { transform: none; box-shadow: none; }
+
   /* 왼쪽 창 접기: 제목을 누르면 접힘 */
   .box[data-fold] > h2 { cursor: pointer; user-select: none; margin: -14px; padding: 14px; border-radius: 12px; }
   .box[data-fold] > h2::after { content: ""; margin-left: auto; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .28s cubic-bezier(.2,.8,.2,1); }
@@ -371,7 +378,7 @@
 
   <div class="main-col">
     <div class="listhead"><button id="sideTgl" aria-expanded="true">◀ 설정창 닫기</button><b>문구 목록</b><span id="count"></span><span class="sp"></span>
-      <span>숫자키 <kbd>1</kbd>~<kbd>9</kbd> 송출 · <kbd>Esc</kbd> 내리기</span>
+      <span>끌어서 순서 변경 · 숫자키 <kbd>1</kbd>~<kbd>9</kbd> 송출 · <kbd>Esc</kbd> 내리기</span>
       <button id="clear" style="padding:4px 10px;font-size:12px">송출 외 전체 삭제</button></div>
     <div class="list" id="list"></div>
   </div>
@@ -1004,6 +1011,7 @@
   setInterval(renderStats, 60_000);      // 낮 12시에 오늘 수가 새로 시작되게
 
   const cards = new Map();
+  let drg = null;                      // 순서 바꾸려고 끌고 있는 카드
   function render() {
     const live = !!state.liveText;
     const liveItem = state.items.find(i => i.id === state.liveId);
@@ -1023,6 +1031,7 @@
     }
 
     const list = $("list");
+    if (drg?.on) return;               // 끄는 동안엔 목록을 건드리지 않고, 놓으면 다시 그림
     if (!state.items.length) {
       list.innerHTML = `<div class="empty">왼쪽에 연출사항을 붙여넣고 "목록에 추가"를 누르세요</div>`;
       cards.clear();
@@ -1084,6 +1093,92 @@
     $("tbgColor").classList.toggle("sel", !!tb && tb !== "#000000");
     if (tb && tb !== "#000000" && document.activeElement !== $("tbgColor")) $("tbgColor").value = tb;
   }
+
+  // ---------- 끌어서 순서 바꾸기 (마우스) ----------
+  // 폰은 스크롤과 겹치므로 ↑↓ 버튼을 씀
+  const EASE = "cubic-bezier(.2,.8,.2,1)", calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const listCards = () => [...$("list").children].filter(c => c.classList.contains("card"));
+  $("list").addEventListener("pointerdown", e => {
+    if (drg || ed || e.pointerType === "touch" || e.button !== 0) return;
+    const el = e.target.closest(".card");
+    if (!el || e.target.closest("button, input, textarea, .detail, .pslot")) return;
+    drg = { el, id: el.dataset.id, pid: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false };
+  });
+  function dragStart() {
+    const L = $("list"), r = L.getBoundingClientRect();
+    drg.on = true;
+    drg.gx = drg.x0 - r.left + L.scrollLeft - drg.el.offsetLeft; drg.gy = drg.y0 - r.top + L.scrollTop - drg.el.offsetTop;
+    drg.from = listCards().indexOf(drg.el);
+    selectCard(null); pick(null); getSelection()?.removeAllRanges();
+    try { L.setPointerCapture(drg.pid); } catch { /* ignore */ }
+    drg.el.classList.add("dragging"); document.body.classList.add("reorder");
+    const tick = () => { if (!drg?.on) return; edgeScroll(); dragPaint(); drg.raf = requestAnimationFrame(tick); };
+    tick();
+  }
+  // 위·아래 끝에 가까이 가면 목록이 저절로 스크롤
+  function edgeScroll() {
+    const L = $("list"), own = getComputedStyle(L).overflowY === "auto";
+    const r = own ? L.getBoundingClientRect() : { top: 0, bottom: innerHeight }, Z = 60;
+    const v = drg.y < r.top + Z ? (drg.y - r.top - Z) / Z : drg.y > r.bottom - Z ? (drg.y - r.bottom + Z) / Z : 0;
+    const t = performance.now(), dt = Math.min(100, t - (drg.t || t)); drg.t = t;
+    if (v) (own ? L : document.scrollingElement).scrollTop += Math.max(-1, Math.min(1, v)) * dt * .8;   // 1초에 최대 800px
+  }
+  function dragPaint() {
+    const L = $("list"), el = drg.el, r = L.getBoundingClientRect();
+    const px = drg.x - r.left + L.scrollLeft, py = drg.y - r.top + L.scrollTop;
+    const all = listCards(), cur = all.indexOf(el);
+    let to = cur;
+    all.forEach((c, i) => {
+      if (c === el || px < c.offsetLeft || px > c.offsetLeft + c.offsetWidth || py < c.offsetTop || py > c.offsetTop + c.offsetHeight) return;
+      // 닿으면 바로 자리를 바꿈. 높이가 다르면(펼친 카드) 절반을 넘어야 (왔다갔다하지 않게)
+      if (Math.abs(c.offsetHeight - el.offsetHeight) < 4) { to = i; return; }
+      const past = Math.abs(c.offsetTop - el.offsetTop) < 4 ? (px - c.offsetLeft) / c.offsetWidth : (py - c.offsetTop) / c.offsetHeight;
+      if (i > cur ? past > .5 : past < .5) to = i;
+    });
+    const last = all[all.length - 1];
+    if (last !== el && py > last.offsetTop + last.offsetHeight) to = all.length - 1;
+    if (to !== cur) {
+      const before = new Map(all.map(c => [c, [c.offsetLeft, c.offsetTop]]));
+      const st = L.scrollTop;
+      L.insertBefore(el, to > cur ? all[to].nextSibling : all[to]);
+      L.scrollTop = st;
+      if (!calm.matches) for (const c of all) {                          // 밀려난 카드는 새 자리로 미끄러지듯
+        const [x, y] = before.get(c), dx = x - c.offsetLeft, dy = y - c.offsetTop;
+        if (c !== el && (dx || dy)) c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 260, easing: EASE });
+      }
+    }
+    el.style.transform = `translate(${px - drg.gx - el.offsetLeft}px, ${py - drg.gy - el.offsetTop}px) scale(1.015)`;
+  }
+  function dragEnd(cancel) {
+    const d = drg; if (!d) return;
+    if (!d.on) { drg = null; return; }
+    if (!cancel) dragPaint();
+    cancelAnimationFrame(d.raf);
+    const from = d.el.style.transform, to = listCards().indexOf(d.el);
+    drg = null;
+    try { $("list").releasePointerCapture(d.pid); } catch { /* ignore */ }
+    document.body.classList.remove("reorder");
+    d.el.style.transform = "";
+    if (calm.matches) d.el.classList.remove("dragging");
+    else d.el.animate([{ transform: from }, { transform: "none" }], { duration: 240, easing: EASE }).finished.catch(() => {}).then(() => d.el.classList.remove("dragging"));
+    const now = state.items.findIndex(i => i.id === d.id);
+    if (!cancel && now >= 0 && to !== d.from && to !== now) cmd({ type: "move", id: d.id, dir: Math.min(to, state.items.length - 1) - now });
+    else render();
+    // 놓을 때 생기는 클릭은 무시 (선택·문구 수정이 열리지 않게)
+    const eat = e => { e.stopPropagation(); e.preventDefault(); };
+    addEventListener("click", eat, true); setTimeout(() => removeEventListener("click", eat, true), 0);
+  }
+  addEventListener("pointermove", e => {
+    if (!drg || e.pointerId !== drg.pid) return;
+    if (!(e.buttons & 1)) { dragEnd(true); return; }
+    drg.x = e.clientX; drg.y = e.clientY;
+    if (!drg.on && Math.hypot(drg.x - drg.x0, drg.y - drg.y0) > 6) dragStart();
+    if (drg.on) dragPaint();
+  });
+  addEventListener("pointerup", e => { if (drg && e.pointerId === drg.pid) { drg.x = e.clientX; drg.y = e.clientY; dragEnd(false); } });
+  addEventListener("pointercancel", () => dragEnd(true));
+  addEventListener("blur", () => dragEnd(true));
+  addEventListener("keydown", e => { if (drg?.on) { e.preventDefault(); e.stopPropagation(); if (e.key === "Escape") dragEnd(true); } }, true); // Esc = 끌기 취소 (송출은 그대로)
 
   // ---------- 이벤트 ----------
   $("list").addEventListener("click", e => {
