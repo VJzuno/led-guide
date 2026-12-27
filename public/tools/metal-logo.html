@@ -584,7 +584,7 @@ function loadSrc(url, name){
   };
   img.onerror = () => setStatus('이미지를 읽지 못했어요. PNG·JPG·SVG 파일인지 확인해 주세요.');
   img.src = url;
-  if (name) baseName = name.replace(/\.[^.]+$/, '').replace(/[^\w\-가-힣]+/g, '_') || 'logo';
+  if (name) baseName = name.replace(/\.[^.]+$/, '').replace(/[^\w\-가-힣]+/g, '_').replace(/_3D$/i, '') || 'logo';
 }
 function borderOpaque(img){
   const w = Math.min(400, img.naturalWidth), h = Math.max(2, Math.round(img.naturalHeight * w / img.naturalWidth));
@@ -639,25 +639,25 @@ function lock(on){ busy = on; for (const id of ['expHap','expPng','expHevc','exp
 $('expPng').onclick = async () => {
   if (!mesh) return;
   lock(true);
-  const fps = S.fps, N = DUR*fps, zip = new JSZip(), dir = zip.folder(`${baseName}_${fps}fps`);
+  const fps = S.fps, N = DUR*fps, zip = new JSZip(), dir = zip.folder(`${baseName}_3D`);
   try{
     for (let i=0;i<N;i++){
       renderAt(i/fps);
       const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
-      dir.file(`${baseName}_${String(i).padStart(5,'0')}.png`, blob);
+      dir.file(`${baseName}_3D_${String(i).padStart(5,'0')}.png`, blob);
       setBar((i+1)/N*.85); setStatus(`렌더링 ${i+1}/${N}`);
       if (i % 4 === 0) await new Promise(r => setTimeout(r));
     }
     setStatus('ZIP 묶는 중…');
     const out = await zip.generateAsync({ type:'blob', compression:'STORE' }, m => setBar(.85 + m.percent/100*.15));
-    save(out, `${baseName}_metal_loop_${fps}fps.zip`);
+    save(out, `${baseName}_3D.zip`);
     setStatus(`완료 · ${N}프레임 · ${(out.size/1048576).toFixed(0)}MB`);
   } catch(err){ setStatus('내보내기 실패: ' + err.message); }
   lock(false);
 };
 
 // HAP (윈도우 Resolume) · HEVC (맥/아이폰): 프레임을 바로 넘겨 인코딩
-const exportAlpha = (label, enc, suffix) => async () => {
+const exportAlpha = (label, enc) => async () => {
   if (!mesh) return;
   lock(true);
   const fps = S.fps, N = DUR*fps;
@@ -666,13 +666,13 @@ const exportAlpha = (label, enc, suffix) => async () => {
     const out = await enc.encode({ width:1920, height:1080, rate:fps*1000, tick:1000, frames:N,
       draw: i => { renderAt(i/fps); return canvas; },
       onProgress: (p, k) => { setBar(p); setStatus(`${label} 인코딩 ${k}/${N}`); } });
-    const r = await save(out, `${baseName}_metal_loop_${fps}fps_${suffix}.mov`);
+    const r = await save(out, `${baseName}_3D.mov`);
     setStatus(r === 'cancelled' ? '저장을 취소했어요' : `완료 · ${N}프레임 · ${(out.size/1048576).toFixed(1)}MB`);
   } catch(err){ setStatus('내보내기 실패: ' + err.message); }
   lock(false);
 };
-$('expHap').onclick = exportAlpha('HAP 알파', HapAlpha, 'HAP_Alpha');
-$('expHevc').onclick = exportAlpha('HEVC 알파', HevcAlpha, 'HEVC_Alpha');
+$('expHap').onclick = exportAlpha('HAP 알파', HapAlpha);
+$('expHevc').onclick = exportAlpha('HEVC 알파', HevcAlpha);
 
 $('expWebm').onclick = async () => {
   if (!mesh) return;
@@ -694,7 +694,7 @@ $('expWebm').onclick = async () => {
     await new Promise(r => setTimeout(r, Math.max(0, wait)));
   }
   rec.stop(); await done;
-  save(new Blob(chunks, { type:'video/webm' }), `${baseName}_metal_loop_${fps}fps.webm`);
+  save(new Blob(chunks, { type:'video/webm' }), `${baseName}_3D.webm`);
   setStatus('WebM 저장 완료 (Chrome VP9/VP8 알파)');
   lock(false);
 };
