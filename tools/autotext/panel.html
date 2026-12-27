@@ -95,6 +95,13 @@
     .card { --ph: 54px; grid-template-columns: minmax(0, 1fr) var(--ph) 124px; padding: 6px; }
     .card .num { display: none; } .card .info { grid-column: 1 / -1; grid-row: 2; }
   }
+  /* 마우스를 올리면 살짝 커지고, 빈 곳을 누르면 제자리로 줄면서 박스 전체에 획 */
+  .card { position: relative; cursor: pointer; box-shadow: 0 0 0 0 rgba(255,255,255,0); transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s cubic-bezier(.2,.8,.2,1); }
+  .card .detail { cursor: auto; }
+  @media (hover: hover) { .card:not(.sel):not(:has(.detail)):hover { transform: scale(1.012); z-index: 2; box-shadow: 0 6px 20px rgba(0,0,0,.45); } }
+  .card.sel { transform: scale(1); z-index: 3; box-shadow: 0 0 0 3px #fff; }
+  .card.live.sel { box-shadow: 0 0 0 2px #0B0B0B, 0 0 0 5px #fff; }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none !important; } }
   .card.live { border-color: var(--purple); background: var(--purple); } /* 송출 중 = 박스 전체를 칠 */
   .card.live .tbl, .card.live .smalls, .card.live .small-f span, .card.live .noinfo { color: #0B0B0B; }
   .card.live .detail { background: var(--panel); border-top: 0; border-radius: 8px; padding: 6px 8px; }
@@ -917,13 +924,16 @@
   // 붙여넣기: 편집기가 열려 있으면 그 사진, 아니면 마우스가 올라가 있는 카드에 넣기
   let hoverCard = null, picked = null;                                  // picked = 클릭해서 고른 사진 칸
   function pick(id) { picked = id; document.querySelectorAll("#list .card").forEach(c => c.classList.toggle("picked", c.dataset.id === id)); }
+  let selCard = null;                                                   // 빈 곳을 눌러 고른 박스 (사진을 붙여넣으면 여기로)
+  function selectCard(id) { selCard = id; document.querySelectorAll("#list .card").forEach(c => c.classList.toggle("sel", c.dataset.id === id)); }
+  document.addEventListener("pointerdown", e => { if (selCard && !ed && e.target.closest?.(".card")?.dataset.id !== selCard) selectCard(null); });
   document.addEventListener("pointerdown", e => { if (picked && !e.target.closest?.(".pslot")) pick(null); });
   $("list").addEventListener("pointerover", e => { hoverCard = e.target.closest(".card")?.dataset.id || null; });
   $("list").addEventListener("pointerleave", () => { hoverCard = null; });
   document.addEventListener("paste", e => {
     const f = [...(e.clipboardData?.files || [])].find(f => /^image\//.test(f.type));
     if (!f) return;
-    const target = ed?.id || (state.items.some(i => i.id === picked) ? picked : null) || hoverCard;
+    const target = ed?.id || [picked, selCard].find(x => x && state.items.some(i => i.id === x)) || hoverCard;
     if (!target) { toast("사진 칸을 클릭한 뒤 붙여넣으세요"); return; }
     e.preventDefault();
     uploadTo(target, f);
@@ -1080,6 +1090,7 @@
     else if (e.target.closest(".pslot")) {
       // 첫 클릭 = 고르기(획 표시), 한 번 더 = 편집(사진 있음) · 파일 선택(빈칸). 폰은 붙여넣기가 어려워서 바로
       const again = picked === id || e.pointerType === "touch";
+      selectCard(null);
       pick(id);
       if (again) { if (e.target.closest(".pslot.has")) openEditor(id); else { pickFor = id; $("pfile").click(); } }
     }
@@ -1106,6 +1117,7 @@
     }
     else if (e.target.closest(".up")) cmd({ type: "move", id, dir: -1 });
     else if (e.target.closest(".down")) cmd({ type: "move", id, dir: 1 });
+    else if (!e.target.closest("button, input, textarea, .detail")) { document.activeElement?.blur?.(); selectCard(id); }
   });
 
   const editTimers = {};
@@ -1235,7 +1247,7 @@
     if (e.key === "Escape" && picked) { e.preventDefault(); pick(null); return; }
     const inField = /^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
     if (e.key === "Escape" && document.activeElement?.isContentEditable) { e.preventDefault(); document.activeElement.blur(); return; }
-    if (e.key === "Escape") { e.preventDefault(); document.activeElement?.blur?.(); cmd({ type: "off" }); return; }
+    if (e.key === "Escape") { e.preventDefault(); document.activeElement?.blur?.(); selectCard(null); cmd({ type: "off" }); return; }
     if (inField || e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^[1-9]$/.test(e.key)) { const it = state.items[+e.key - 1]; if (it) cmd({ type: "live", id: it.id }); }
   });
