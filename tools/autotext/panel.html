@@ -630,7 +630,7 @@
     const all = fieldsOf(it).filter(f => !isBlankVal(f.v))
       .slice().sort((a, b) => rank(a.k) - rank(b.k));
     // 연출 칸은 항상 4칸 고정 (없으면 빈칸). 술·처음 보는 항목은 아래에 작게
-    const SLOTS = ["문구폼", "전용전광", "노래", "사진"];
+    const SLOTS = ["노래", "사진", "전용전광", "문구폼"];   // 윗줄 노래·사진, 아랫줄 전용전광·문구폼
     const small = all.filter(f => !SLOTS.includes(f.k)).sort((a, b) => (b.k === "특이사항") - (a.k === "특이사항"))
       .map(f => `<span class="small-f" title="${esc(f.v)}"><span>${esc(f.k)}</span> ${esc(f.v).replace(/\n/g, " ")}</span>`).join("");
     const tiles = SLOTS.map(k => {
