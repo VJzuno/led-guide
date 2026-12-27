@@ -191,9 +191,9 @@
   .pslot.need { border-color: var(--purple); color: var(--purple2); background: rgba(127,255,210,.10); font-weight: 800; }
   .pslot.has { border-style: solid; padding: 0; }
   .pslot.on { border-color: #35e08a; box-shadow: 0 0 0 1px #35e08a inset, 0 0 16px rgba(53,224,138,.35); }
-  .card.picked .pslot { border: 1px solid #fff; outline: 3px solid #fff; outline-offset: 1px; color: #fff; font-weight: 800; }
-  .card.live.picked .pslot { outline-color: #0B0B0B; }
+  .card.picked .pslot { border: 1px solid #fff; outline: 3px solid #fff; outline-offset: 0; color: #fff; font-weight: 800; box-shadow: 0 0 0 5px #0B0B0B; }
   .pslot .pk { display: none; } .card.picked .pslot .pk { display: block; } .card.picked .pslot .pn { display: none; }
+  .card.picked .pslot.has .pk { position: absolute; left: 0; right: 0; top: 0; z-index: 2; padding: 3px 0; background: rgba(0,0,0,.72); font-size: 10px; }
   .pslot.dragover { border-color: var(--purple2); border-style: solid; background: rgba(127,255,210,.2); }
   .pslot .pf, .stage .pf { position: absolute; inset: 0; overflow: hidden; }
   .pf .bg { position: absolute; inset: 0; }
@@ -751,7 +751,7 @@
   function photoColHtml(it) {
     const on = state.photoLiveId === it.id;
     if (it.photo) {
-      return `<div class="pslot has checker${on ? " on" : ""}" title="눌러서 편집 · 사진을 끌어다 놓으면 바뀜"><div class="pf"><div class="bg"></div><img class="pic" alt=""></div></div>
+      return `<div class="pslot has checker${on ? " on" : ""}" title="클릭해서 고른 뒤 Ctrl+V로 바꾸기 · 한 번 더 클릭하면 편집"><div class="pf"><div class="bg"></div><img class="pic" alt=""></div><div class="pk">한 번 더<br>= 편집</div></div>
         <div class="pbtns"><button class="pLive${on ? " on" : ""}">${on ? "내리기" : "올리기"}</button></div>`;
     }
     return `<div class="pslot${needsPhoto(it) ? " need" : ""}" title="클릭해서 고른 뒤 Ctrl+V · 한 번 더 클릭하면 파일 선택 · 끌어놓기도 돼요"><div class="pn">${needsPhoto(it) ? "사진<br>필요" : "사진"}</div><div class="pk">Ctrl+V<br>붙여넣기</div></div>`;
@@ -771,11 +771,9 @@
       const prev = it?.photo, d = state.style?.photoDefaults || {};
       const ph = { file: r.file, w: dim.w, h: dim.h, cx: .5, cy: .5, s: Math.max(1, dim.w / dim.h),
         bg: prev?.bg ?? d.bg ?? "none", radius: prev?.radius ?? d.radius ?? 0 };
-      if (picked === id) pick(null);
       await cmd({ type: "update", id, patch: { photo: ph } });
       if (state.liveId === id) await cmd({ type: "photoLive", id });     // 송출 중인 카드면 바로 같이 나감
       if (ed && ed.id === id) { ed.ph = { ...ph }; paintEd(); }
-      else if (!ed) openEditor(id);                                      // 넣자마자 위치를 맞출 수 있게
       toast("사진을 넣었어요");
     } catch { toast("사진을 못 올렸어요"); }
   }
@@ -1049,13 +1047,12 @@
       if (ed) { const ch = serializeRT(ed).map(x => ({ ...x, s: 1 })); renderRT(ed, ch); onRTEdit(card); showCurSize(card); }
     }
     else if (e.target.closest(".iszReset")) { setSizeLabel(card, 100); card.querySelector(".iszR").value = 100; cmd({ type: "update", id, patch: { scale: 1 } }); }
-    else if (e.target.closest(".pEdit") || e.target.closest(".pslot.has")) openEditor(id);
     else if (e.target.closest(".pLive")) cmd({ type: "photoLive", id: state.photoLiveId === id ? null : id });
     else if (e.target.closest(".pslot")) {
-      // 첫 클릭 = 고르기(획 표시), 한 번 더 = 파일 선택. 폰은 붙여넣기가 어려워서 바로 파일 선택
+      // 첫 클릭 = 고르기(획 표시), 한 번 더 = 편집(사진 있음) · 파일 선택(빈칸). 폰은 붙여넣기가 어려워서 바로
       const again = picked === id || e.pointerType === "touch";
       pick(id);
-      if (again) { pickFor = id; $("pfile").click(); }
+      if (again) { if (e.target.closest(".pslot.has")) openEditor(id); else { pickFor = id; $("pfile").click(); } }
     }
     else if (e.target.closest(".rawToggle")) {
       if (rawDraft.has(id)) return;
