@@ -634,6 +634,22 @@
             color: #000;
         }
 
+        /* 회사 로고 워터마크: 장마다 A4 한가운데 비스듬히, 글을 가리지 않게 아주 연하게 */
+        .pdf-page.active {
+            position: relative;
+        }
+
+        .pdf-watermark {
+            position: absolute;
+            left: 50%;
+            top: 148.5mm;
+            width: 175mm;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            opacity: .035;
+            z-index: 1;
+            pointer-events: none;
+        }
+
         .pdf-header-title {
             background: #000;
             color: #fff;
@@ -1512,6 +1528,7 @@
 
             return `
                 <div class="pdf-page active">
+                    <img class="pdf-watermark" src="supervision-mark.png" alt="">
                     <div class="pdf-header-title">${String(month).padStart(2, '0')}월 VJ근무일지</div>
                     <div class="pdf-supervision-box">
                         <div class="pdf-supervision-label">
@@ -1563,6 +1580,7 @@
 
             return `
                 <div class="pdf-page active">
+                    <img class="pdf-watermark" src="supervision-mark.png" alt="">
                     <div class="pdf-header-title">${String(month).padStart(2, '0')}월 VJ근무일지</div>
                     <div class="pdf-supervision-box">
                         <div class="pdf-supervision-label">
@@ -1614,6 +1632,7 @@
 
             let html = `
                 <div class="pdf-page active">
+                    <img class="pdf-watermark" src="supervision-mark.png" alt="">
                     <div class="pdf-header-title">${String(month).padStart(2, '0')}월 VJ근무일지</div>
                     <div class="pdf-supervision-box">
                         <div class="pdf-supervision-label">
@@ -1684,6 +1703,8 @@
         }
         addEventListener('resize', fitPreview);
         fitPreview();
+
+        new Image().src = 'supervision-mark.png'; // 인쇄 전에 미리 받아 둠
 
         window.onload = init;
     </script>
