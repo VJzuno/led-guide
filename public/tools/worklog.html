@@ -931,7 +931,7 @@
         <h1>VJ 근무일지</h1>
 
         <div class="controls">
-            <button class="btn btn-primary" onclick="window.print()">PDF 저장 (Cmd+P)</button>
+            <button class="btn btn-primary" onclick="printReport()">PDF 저장 (Cmd+P)</button>
             <button class="btn btn-secondary" onclick="exportBackup()">백업 저장 (JSON)</button>
             <button class="btn btn-secondary" onclick="document.getElementById('backupFile').click()">백업 불러오기</button>
             <input type="file" id="backupFile" accept=".json,application/json" hidden onchange="importBackup(this)">
@@ -1654,6 +1654,28 @@
             html += `</div></div>`;
             return html;
         }
+
+        // PDF 파일 이름 = 인쇄할 때의 문서 제목 → 26년_12월_ACE_VJ근무일지
+        // (앱 안에서 열면 브라우저가 바깥 창 제목을 쓰기도 해서 둘 다 바꿨다가 되돌림)
+        const titleDocs = [document];
+        try { if (window.top !== window && window.top.document) titleDocs.push(window.top.document); } catch (e) {}
+        let savedTitles = null;
+        function setReportTitle() {
+            if (!savedTitles) savedTitles = titleDocs.map(d => d.title);
+            const y = String(currentMonth.getFullYear()).slice(-2), m = String(currentMonth.getMonth() + 1).padStart(2, '0');
+            titleDocs.forEach(d => { d.title = `${y}년_${m}월_ACE_VJ근무일지`; });
+        }
+        function restoreTitle() {
+            if (!savedTitles) return;
+            titleDocs.forEach((d, i) => { d.title = savedTitles[i]; });
+            savedTitles = null;
+        }
+        function printReport() {
+            setReportTitle();
+            window.print();
+        }
+        addEventListener('beforeprint', setReportTitle);
+        addEventListener('afterprint', () => setTimeout(restoreTitle, 1000));
 
         // 폰처럼 A4보다 좁은 화면에서는 비율 그대로 줄여서 보여줌
         function fitPreview() {
