@@ -745,21 +745,30 @@
             background: #ccc;
         }
 
+        /* 가로 = 얇은 실선, 세로 = 가는 점선 (제목·총계 줄도 같음)
+           border dotted 는 PDF에서 굵고 거칠게 나와서 배경으로 그림 */
+        .pdf-table th,
+        .pdf-table td {
+            border: 0 solid #000;
+            border-width: 1px 0;
+            background: repeating-linear-gradient(to bottom, #000 0 1.5px, transparent 1.5px 4px) right top / 1px 100% no-repeat;
+        }
+
+        .pdf-table th:last-child,
+        .pdf-table td:last-child {
+            background-image: none;
+        }
+
         .pdf-table th {
-            border: 1px solid #000;
             padding: 10px;
             text-align: center;
             font-weight: bold;
-            background: #ccc;
+            background-color: #ccc;
             color: #000;
             height: 35px;
         }
 
         .pdf-table td {
-            /* 가로 = 얇은 실선, 세로 = 가는 점선 (border dotted 는 PDF에서 굵고 거칠게 나와서 배경으로 그림) */
-            border: 0 solid #000;
-            border-width: 1px 0;
-            background: repeating-linear-gradient(to bottom, #000 0 1.5px, transparent 1.5px 4px) right top / 1px 100% no-repeat;
             padding: 8px;
             text-align: center;
             height: 25px;
@@ -801,14 +810,9 @@
             overflow-wrap: anywhere;
         }
 
-        .pdf-table td:last-child {
-            background: none;
-        }
-
         .pdf-table .total-row td {
-            background: #ccc;
+            background-color: #ccc;
             font-weight: bold;
-            border: 1px solid #000;
         }
 
         /* 보고서 달력 — 앱 달력과 같은 모양 (둥근 칸, 작은 글씨) */
