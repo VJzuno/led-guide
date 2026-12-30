@@ -750,6 +750,11 @@
             width: 44%;
         }
 
+        /* 특이사항이 있는 날은 그 줄 글씨를 굵게 */
+        .pdf-table tr.noted td {
+            font-weight: bold;
+        }
+
         .pdf-date {
             display: grid;
             grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -1484,7 +1489,7 @@
                         </thead>
                         <tbody>
                             ${sorted.map(e => `
-                                <tr style="background: ${e.name === '장민규' ? '#FFE0B2' : '#E1BEE7'}">
+                                <tr${hasNote([e]) ? ' class="noted"' : ''} style="background: ${e.name === '장민규' ? '#FFE0B2' : '#E1BEE7'}">
                                     <td>${e.name}</td>
                                     <td>${e.club}</td>
                                     <td>${e.hours}</td>
@@ -1536,7 +1541,7 @@
                         </thead>
                         <tbody>
                             ${sorted.map(e => `
-                                <tr style="background: ${bgColor}">
+                                <tr${hasNote([e]) ? ' class="noted"' : ''} style="background: ${bgColor}">
                                     <td>${e.name}</td>
                                     <td>${e.club}</td>
                                     <td>${e.hours}</td>
