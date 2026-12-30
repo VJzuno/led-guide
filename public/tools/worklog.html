@@ -745,18 +745,10 @@
             background: #ccc;
         }
 
-        /* 가로 = 얇은 실선, 세로 = 가는 점선 (제목·총계 줄도 같음)
-           border dotted 는 PDF에서 굵고 거칠게 나와서 배경으로 그림 */
+        /* 표 안쪽 선은 모두 얇은 검정 실선 */
         .pdf-table th,
         .pdf-table td {
-            border: 0 solid #000;
-            border-width: 1px 0;
-            background: repeating-linear-gradient(to bottom, #000 0 1.5px, transparent 1.5px 4px) right top / 1px 100% no-repeat;
-        }
-
-        .pdf-table th:last-child,
-        .pdf-table td:last-child {
-            background-image: none;
+            border: 1px solid #000;
         }
 
         .pdf-table th {
