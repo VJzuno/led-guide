@@ -333,6 +333,28 @@
             color: #FFFFFF;
         }
 
+        .entry-row:not(.entry-row-editing) {
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .entry-note {
+            flex: 1 0 100%;
+            min-width: 0;
+            background: #383637;
+            border: 1px solid #4a4a4a;
+            color: #FFFFFF;
+            border-radius: 4px;
+            padding: 7px 8px;
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .entry-note:focus {
+            outline: none;
+            border-color: #7FFFD2;
+        }
+
         .btn-delete-entry {
             padding: 5px 10px;
             border: 1px solid #e34948;
@@ -601,9 +623,14 @@
         .pdf-page.active {
             display: block;
             page-break-after: always;
+            /* A4 실제 크기 — 화면 프리뷰와 PDF가 같게 */
+            width: 210mm;
+            min-height: 297mm;
             padding: 40px;
             background: white;
-            margin-bottom: 20px;
+            margin: 0 auto 20px;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
             color: #000;
         }
 
@@ -718,6 +745,36 @@
             color: #000;
         }
 
+        /* 날짜는 칸 가운데 그대로, 특이사항은 그 오른쪽 빈자리에 (길면 줄바꿈) */
+        .pdf-table.has-note th:last-child {
+            width: 44%;
+        }
+
+        .pdf-date {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            align-items: center;
+        }
+
+        .pdf-date-text {
+            grid-column: 2;
+            white-space: nowrap;
+        }
+
+        .pdf-note {
+            grid-column: 3;
+            width: 0;
+            min-width: 100%;
+            padding-left: 8px;
+            text-align: left;
+            color: #e00000;
+            font-weight: bold;
+            font-size: 10px;
+            line-height: 1.3;
+            word-break: keep-all;
+            overflow-wrap: anywhere;
+        }
+
         .pdf-table .total-row td {
             background: #ccc;
             font-weight: bold;
@@ -726,7 +783,7 @@
 
         .pdf-calendar {
             display: grid;
-            grid-template-columns: repeat(7, 1fr);
+            grid-template-columns: repeat(7, minmax(0, 1fr));
             gap: 2px;
             background: #999;
             padding: 2px;
@@ -766,6 +823,23 @@
             font-size: 17px;
         }
 
+        .pdf-cal-top {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .pdf-cal-note {
+            flex: 1;
+            min-width: 0;
+            color: #e00000;
+            font-size: 11px;
+            font-weight: bold;
+            line-height: 1.25;
+            word-break: keep-all;
+            overflow-wrap: anywhere;
+        }
+
         .pdf-cal-entries {
             font-size: 13px;
             font-weight: bold;
@@ -774,14 +848,21 @@
 
         /* 폰: 7칸이 화면 폭 안에 들어가게 */
         @media (max-width: 600px) {
+            .entry-note { font-size: 16px; } /* 아이폰에서 누를 때 화면이 확대되지 않게 */
             .calendar-day { padding: 2px; min-height: 64px; min-width: 0; overflow: hidden; }
             .day-header { padding: 6px 0; font-size: 12px; }
             .day-number { font-size: 11px; margin-bottom: 2px; }
             .entry-badge { font-size: 8.5px; line-height: 1.25; letter-spacing: -.02em; word-break: keep-all; white-space: normal; }
         }
 
+        #pdfOutput { margin-top: 20px; }
+
+        @page { size: A4 portrait; margin: 0; }
+
         @media print {
+            #pdfOutput { margin: 0; zoom: 1 !important; }
             body {
+                padding: 0;
                 background: white;
                 color: #000;
             }
@@ -800,9 +881,11 @@
                 display: none;
             }
             .pdf-page.active {
-                margin-bottom: 0;
-                padding: 0;
+                margin: 0;
+                min-height: 296mm; /* 반올림 때문에 빈 장이 생기지 않게 1mm 여유 */
             }
+            .pdf-page.active:last-child { page-break-after: auto; }
+            .pdf-table tr { page-break-inside: avoid; }
         }
     </style>
 <meta name="theme-color" content="#000000">
@@ -905,6 +988,15 @@
             return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.time || '').localeCompare(b.time || '');
         }
 
+        const esc = v => String(v || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+        const hasNote = list => list.some(e => (e.note || '').trim());
+
+        function pdfDateCell(e) {
+            const note = (e.note || '').trim();
+            return `<div class="pdf-date"><span class="pdf-date-text">${e.date} (${getWeekdayLabel(e.date)})</span>${note ? `<span class="pdf-note">${esc(note)}</span>` : ''}</div>`;
+        }
+
         function getWeekdayLabel(dateStr) {
             const [y, m, d] = dateStr.split('.').map(Number);
             const date = new Date(y, m - 1, d);
@@ -967,7 +1059,7 @@
                     alert('근무일지 백업 파일(JSON)이 아니에요.');
                     return;
                 }
-                const valid = list.filter(validEntry).map(e => ({ name: e.name, club: e.club || '에이스', hours: e.hours, time: e.time, date: e.date }));
+                const valid = list.filter(validEntry).map(e => ({ name: e.name, club: e.club || '에이스', hours: e.hours, time: e.time, date: e.date, ...(typeof e.note === 'string' && e.note.trim() ? { note: e.note } : {}) }));
                 const have = new Set(entries.map(entryKey));
                 const add = valid.filter(e => !have.has(entryKey(e)) && have.add(entryKey(e)));
                 const skipped = list.length - add.length;
@@ -1238,11 +1330,20 @@
                                     <button class="btn-edit-entry" onclick="startEntryEdit(${idx})">수정</button>
                                     <button class="btn-delete-entry" onclick="deleteEntry(${idx})">삭제</button>
                                 </div>
+                                <input type="text" class="entry-note" value="${esc(entry.note)}" placeholder="특이사항 (선택)" maxlength="60" oninput="setNote(${idx}, this.value)">
                             </div>
                         `;
                     }).join('')}
                 </div>
             `;
+        }
+
+        // 특이사항은 적는 대로 저장 (비우면 지워짐)
+        function setNote(idx, value) {
+            if (value.trim()) entries[idx].note = value;
+            else delete entries[idx].note;
+            saveToStorage();
+            renderPDF();
         }
 
         function startEntryEdit(idx) {
@@ -1371,7 +1472,7 @@
                         <div class="pdf-supervision-sign">(인)</div>
                     </div>
 
-                    <table class="pdf-table">
+                    <table class="pdf-table${hasNote(sorted) ? ' has-note' : ''}">
                         <thead>
                             <tr>
                                 <th>이름</th>
@@ -1388,7 +1489,7 @@
                                     <td>${e.club}</td>
                                     <td>${e.hours}</td>
                                     <td>${e.time}</td>
-                                    <td>${e.date} (${getWeekdayLabel(e.date)})</td>
+                                    <td>${pdfDateCell(e)}</td>
                                 </tr>
                             `).join('')}
                             <tr class="total-row">
@@ -1423,7 +1524,7 @@
                         <div class="pdf-supervision-sign">(인)</div>
                     </div>
 
-                    <table class="pdf-table">
+                    <table class="pdf-table${hasNote(sorted) ? ' has-note' : ''}">
                         <thead>
                             <tr>
                                 <th>이름</th>
@@ -1440,7 +1541,7 @@
                                     <td>${e.club}</td>
                                     <td>${e.hours}</td>
                                     <td>${e.time}</td>
-                                    <td>${e.date} (${getWeekdayLabel(e.date)})</td>
+                                    <td>${pdfDateCell(e)}</td>
                                 </tr>
                             `).join('')}
                             <tr class="total-row">
@@ -1494,7 +1595,7 @@
 
                 html += `
                     <div class="pdf-cal-day" style="background: ${dayBg};">
-                        <div class="pdf-cal-number">${day}</div>
+                        <div class="pdf-cal-top"><div class="pdf-cal-number">${day}</div>${hasNote(dayEntries) ? `<div class="pdf-cal-note">${dayEntries.filter(e => (e.note || '').trim()).map(e => esc(e.note.trim())).join('<br/>')}</div>` : ''}</div>
                         <div class="pdf-cal-entries">${dayEntries.map(e => `${e.name}<br/>${e.time}`).join('<br/>')}</div>
                     </div>
                 `;
@@ -1503,6 +1604,14 @@
             html += `</div></div>`;
             return html;
         }
+
+        // 폰처럼 A4보다 좁은 화면에서는 비율 그대로 줄여서 보여줌
+        function fitPreview() {
+            const room = document.documentElement.clientWidth - 40;
+            document.getElementById('pdfOutput').style.zoom = Math.min(1, room / (210 / 25.4 * 96));
+        }
+        addEventListener('resize', fitPreview);
+        fitPreview();
 
         window.onload = init;
     </script>
