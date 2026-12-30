@@ -786,69 +786,96 @@
             border: 1px solid #999;
         }
 
+        /* 보고서 달력 — 앱 달력과 같은 모양 (둥근 칸, 작은 글씨) */
         .pdf-calendar {
             display: grid;
             grid-template-columns: repeat(7, minmax(0, 1fr));
-            gap: 2px;
-            background: #999;
-            padding: 2px;
+            gap: 5px;
             margin-bottom: 20px;
-            border: 3px solid #000;
         }
 
         .pdf-cal-header {
-            background: #ccc;
+            background: #2b2b2b;
+            color: #fff;
             text-align: center;
             font-weight: bold;
-            padding: 10px;
-            border: 1px solid #999;
-            height: 40px;
-            font-size: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #000;
+            font-size: 12px;
+            padding: 8px 0;
+            border-radius: 6px;
+        }
+
+        .pdf-cal-header.weekend {
+            color: #ff8a8a;
         }
 
         .pdf-cal-day {
-            background: white;
-            padding: 10px;
-            min-height: 110px;
-            border: 1px solid #999;
-            font-size: 13px;
-            color: #000;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            padding: 8px;
+            min-height: 96px;
+            color: #222;
             display: flex;
             flex-direction: column;
         }
 
-        .pdf-cal-number {
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: #d61e5c;
-            font-size: 17px;
+        .pdf-cal-day.empty {
+            background: transparent;
+            border-color: transparent;
+        }
+
+        .pdf-cal-day.jang {
+            background: #FFE0B2;
+            border-color: #F0C080;
+        }
+
+        .pdf-cal-day.kim {
+            background: #E1BEE7;
+            border-color: #C99AD3;
         }
 
         .pdf-cal-top {
             display: flex;
             align-items: baseline;
-            gap: 6px;
+            gap: 5px;
+        }
+
+        .pdf-cal-number {
+            font-weight: bold;
+            font-size: 12px;
+            line-height: 1.2;
+            color: #999;
+        }
+
+        .pdf-cal-day.jang .pdf-cal-number,
+        .pdf-cal-day.kim .pdf-cal-number {
+            color: #222;
         }
 
         .pdf-cal-note {
             flex: 1;
             min-width: 0;
             color: #e00000;
-            font-size: 11px;
+            font-size: 9px;
             font-weight: bold;
             line-height: 1.25;
             word-break: keep-all;
             overflow-wrap: anywhere;
         }
 
+        /* 날짜 아래부터 칸 맨 아래까지의 한가운데 */
         .pdf-cal-entries {
-            font-size: 13px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            text-align: center;
+            font-size: 10.5px;
             font-weight: bold;
-            line-height: 1.5;
+            line-height: 1.4;
+            white-space: nowrap;
         }
 
         /* 폰: 7칸이 화면 폭 안에 들어가게 */
@@ -1583,25 +1610,23 @@
                     <div class="pdf-calendar">
             `;
 
-            dayNames.forEach(day => {
-                html += `<div class="pdf-cal-header">${day}</div>`;
+            dayNames.forEach((day, idx) => {
+                html += `<div class="pdf-cal-header${idx === 0 || idx === 6 ? ' weekend' : ''}">${day}</div>`;
             });
 
             for (let i = 0; i < firstDay; i++) {
-                html += `<div class="pdf-cal-day" style="background: #f5f5f5;"></div>`;
+                html += `<div class="pdf-cal-day empty"></div>`;
             }
 
             for (let day = 1; day <= daysInMonth; day++) {
                 const dateStr = `${year}.${String(month).padStart(2, '0')}.${String(day).padStart(2, '0')}`;
                 const dayEntries = monthEntries.filter(e => e.date === dateStr);
-                const dayBg = dayEntries.length > 0
-                    ? (dayEntries[0].name === '장민규' ? '#FFE0B2' : '#E1BEE7')
-                    : 'white';
+                const who = !dayEntries.length ? '' : dayEntries[0].name === '장민규' ? ' jang' : ' kim';
 
                 html += `
-                    <div class="pdf-cal-day" style="background: ${dayBg};">
+                    <div class="pdf-cal-day${who}">
                         <div class="pdf-cal-top"><div class="pdf-cal-number">${day}</div>${hasNote(dayEntries) ? `<div class="pdf-cal-note">${dayEntries.filter(e => (e.note || '').trim()).map(e => esc(e.note.trim())).join('<br/>')}</div>` : ''}</div>
-                        <div class="pdf-cal-entries">${dayEntries.map(e => `${e.name}<br/>${e.time}`).join('<br/>')}</div>
+                        <div class="pdf-cal-entries">${dayEntries.map(e => `<div>${e.name}<br/>${e.time}</div>`).join('')}</div>
                     </div>
                 `;
             }

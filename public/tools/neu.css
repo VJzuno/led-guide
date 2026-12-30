@@ -55,10 +55,10 @@ html, body { max-width: 100%; overflow-x: hidden; overflow-x: clip; }
   .calendar-day.jang-min-gyu { background: #8A4A1C !important; border-color: #C26A2C !important; }
   .calendar-day.kim-jun-ho { background: #5A3590 !important; border-color: #8A5CD0 !important; }
   /* 칸 안 이름·시간은 칸 정중앙 (날짜 숫자는 왼쪽 위에 띄움) */
-  .calendar-day { position: relative; justify-content: center; }
+  .calendar-day { position: relative; justify-content: center; padding: 28px 6px 8px !important; } /* 이름·시간은 날짜 아래 공간의 한가운데 */
   .calendar-day .day-number { position: absolute; top: 10px; left: 10px; margin: 0; }
   .calendar-day .day-entries { flex: 0 0 auto; justify-content: center; align-items: center; text-align: center; }
-  @media (max-width: 600px) { .calendar-day .day-number { top: 5px; left: 6px; } .calendar-day { padding-top: 18px !important; } }
+  @media (max-width: 600px) { .calendar-day .day-number { top: 5px; left: 6px; } .calendar-day { padding: 18px 2px 2px !important; } }
 
   /* 버튼: 유리 */
   button, .btn, .chip {
