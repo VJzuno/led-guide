@@ -683,13 +683,9 @@
         }
 
         .pdf-supervision-logo {
-            font-family: Impact, 'Arial Narrow Bold', 'Haettenschweiler', 'Franklin Gothic Heavy', sans-serif;
-            font-weight: 900;
-            font-size: 26px;
-            letter-spacing: -1.5px;
-            color: white;
-            white-space: nowrap;
-            line-height: 1;
+            display: block;
+            width: 78%;
+            height: auto;
         }
 
         .pdf-supervision-content {
@@ -1532,7 +1528,7 @@
                     <div class="pdf-header-title">${String(month).padStart(2, '0')}월 VJ근무일지</div>
                     <div class="pdf-supervision-box">
                         <div class="pdf-supervision-label">
-                            <div class="pdf-supervision-logo">SUPERVISION</div>
+                            <img class="pdf-supervision-logo" src="supervision-white.png" alt="SUPERVISION">
                         </div>
                         <div class="pdf-supervision-content">
                             <div class="pdf-supervision-item full">SUPERVISION</div>
@@ -1584,7 +1580,7 @@
                     <div class="pdf-header-title">${String(month).padStart(2, '0')}월 VJ근무일지</div>
                     <div class="pdf-supervision-box">
                         <div class="pdf-supervision-label">
-                            <div class="pdf-supervision-logo">SUPERVISION</div>
+                            <img class="pdf-supervision-logo" src="supervision-white.png" alt="SUPERVISION">
                         </div>
                         <div class="pdf-supervision-content">
                             <div class="pdf-supervision-item border-r">SUPERVISION</div>
@@ -1636,7 +1632,7 @@
                     <div class="pdf-header-title">${String(month).padStart(2, '0')}월 VJ근무일지</div>
                     <div class="pdf-supervision-box">
                         <div class="pdf-supervision-label">
-                            <div class="pdf-supervision-logo">SUPERVISION</div>
+                            <img class="pdf-supervision-logo" src="supervision-white.png" alt="SUPERVISION">
                         </div>
                         <div class="pdf-supervision-content">
                             <div class="pdf-supervision-item border-r">SUPERVISION</div>
@@ -1705,6 +1701,7 @@
         fitPreview();
 
         new Image().src = 'supervision-mark.png'; // 인쇄 전에 미리 받아 둠
+        new Image().src = 'supervision-white.png';
 
         window.onload = init;
     </script>
