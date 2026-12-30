@@ -818,6 +818,7 @@
             /* 이름·시간은 칸 정중앙. 특이사항이 길면 겹치지 않게 아래로 밀림 */
             display: grid;
             grid-template-rows: minmax(auto, 1fr) auto minmax(0, 1fr);
+            grid-template-columns: minmax(0, 1fr);
         }
 
         .pdf-cal-day.empty {
@@ -1484,7 +1485,26 @@
             });
 
             output.innerHTML += generateCalendarPage(monthEntries, year, month);
+            fitNotes();
         }
+
+        // 특이사항이 한 줄을 넘으면 글씨를 줄여서 맞춤 (6px까지 줄여도 넘치면 그때만 줄바꿈)
+        function fitNotes() {
+            document.querySelectorAll('.pdf-note, .pdf-cal-note').forEach(el => {
+                el.style.fontSize = '';
+                el.style.whiteSpace = 'nowrap';
+                let size = parseFloat(getComputedStyle(el).fontSize);
+                while (el.scrollWidth > el.clientWidth && size > 6) {
+                    size = Math.max(6, size - 0.25);
+                    el.style.fontSize = size + 'px';
+                }
+                if (el.scrollWidth > el.clientWidth) el.style.whiteSpace = '';
+            });
+        }
+        // 글꼴이 늦게 들어오면 폭이 달라지므로 다시 맞춤
+        document.fonts.addEventListener('loadingdone', fitNotes);
+        addEventListener('load', fitNotes);
+        addEventListener('beforeprint', fitNotes);
 
         function generateMainPage(monthEntries, year, month) {
             const sorted = [...monthEntries].sort(byDate);
@@ -1625,7 +1645,7 @@
 
                 html += `
                     <div class="pdf-cal-day${who}">
-                        <div class="pdf-cal-top"><div class="pdf-cal-number">${day}</div>${hasNote(dayEntries) ? `<div class="pdf-cal-note">${dayEntries.filter(e => (e.note || '').trim()).map(e => esc(e.note.trim())).join('<br/>')}</div>` : ''}</div>
+                        <div class="pdf-cal-top"><div class="pdf-cal-number">${day}</div>${hasNote(dayEntries) ? `<div class="pdf-cal-note">${dayEntries.filter(e => (e.note || '').trim()).map(e => esc(e.note.trim())).join(' · ')}</div>` : ''}</div>
                         <div class="pdf-cal-entries">${dayEntries.map(e => `<div>${e.name}<br/>${e.time}</div>`).join('')}</div>
                     </div>
                 `;
