@@ -31,7 +31,7 @@ export const GUIDE_COLORS = {
 /* ============ 모션 설정 ============ */
 export const MOTION = {
   fps: 30,
-  burst: 2,           // 마법이 한 번 퍼지는 시간 (초). 루프 길이에 딱 맞게 반올림
+  burst: 4,           // 마법이 한 번 퍼지는 시간 (초). 루프 길이에 딱 맞게 반올림
   pngTime: 0.9,       // PNG 정지 프레임 시점
 };
 

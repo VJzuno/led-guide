@@ -1,5 +1,5 @@
-/** 가운데 원의 마법: 원에서 팡 터져 나가는 초록 폭발. 돌지 않고 곧게 퍼짐.
- *  바깥은 뭉게뭉게한 불길, 안쪽은 바깥으로 뻗은 살. 검은 안개·철가루 덩어리·불씨가 같이 튐.
+/** 가운데 원의 마법: 원에서 피어나 천천히 밀려 나가는 초록 안개. 돌지 않음.
+ *  뭉게뭉게 말리는 연기 고리 두 겹 (직선 결 없음). 검은 안개·철가루 덩어리·불씨가 같이 튐.
  *  중간에 흐려지지 않고 같은 진하기로 면 밖까지 완전히 빠져나감 → 지나간 가운데는 비어서 픽셀 가이드가 보임.
  *  그림은 한 번만 만들어 두고, 매 프레임에는 키우고 겹치기만 함 (가벼움).
  *  한 번의 폭발이 완전히 빠져나간 뒤 다음 것이 나오므로 루프가 끊기지 않음 */
@@ -28,10 +28,10 @@ function tarMass(v: number, ramp: RGB[]) {
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
     const a = ((i + 0.5) / S) * 2 - 1, b = ((j + 0.5) / S) * 2 - 1, r = Math.hypot(a, b);
     if (r > 1 || r < 0.3) { F[j * S + i] = -1; continue; }
-    const th = Math.atan2(b, a), s = 2.4 + r * 0.7, ux = Math.cos(th) * s + 90, uy = Math.sin(th) * s + 90;
+    const ux = a * 2.5 + 90, uy = b * 2.5 + 90;                             // 어느 쪽으로도 늘어나지 않은 덩어리
     const w = fbm(ux * 1.6 + o, uy * 1.6, 3) - 0.5, z = fbm(ux * 1.6 + 44, uy * 1.6 + o, 3) - 0.5;
     // 원에서 멀어질수록 줄어드는 덩어리. 가장자리는 잘게 너덜너덜
-    F[j * S + i] = fbm(ux * 2 + w * 2.2 + o, uy * 2 + z * 2.2, 4) + (fbm(a * 26 + o, b * 26 + 70, 2) - 0.5) * 0.09 - 0.53 - 0.2 * smooth(0.55, 0.95, r) - 0.25 * (1 - smooth(0.4, 0.5, r));
+    F[j * S + i] = fbm(ux * 2 + w * 2.2 + o, uy * 2 + z * 2.2, 4) + (fbm(a * 26 + o, b * 26 + 70, 2) - 0.5) * 0.09 - 0.575 - 0.2 * smooth(0.55, 0.95, r) - 0.25 * (1 - smooth(0.4, 0.5, r));
   }
   for (let j = 1; j < S - 1; j++) for (let i = 1; i < S - 1; i++) {
     const k = j * S + i, f = F[k]; if (f < -0.02) continue;
@@ -70,21 +70,19 @@ function build(tint: string): Magic {
       const x = ((i + 0.5) / N) * 2 - 1, y = ((j + 0.5) / N) * 2 - 1, r = Math.hypot(x, y), q = (j * N + i) * 4;
       if (r > 1 || r < 0.14) continue;
       const cx = x / r, cy = y / r;
-      // 울퉁불퉁한 폭발 윤곽. u = 윤곽까지의 비율
-      const wx = fbm(x * 4 + o, y * 4 + 60, 3) - 0.5, wy = fbm(x * 4 + 90, y * 4 + o, 3) - 0.5;
-      const puff = fbm(x * 7.5 + wx * 2.6 + o + 20, y * 7.5 + wy * 2.6 + 20, 5);
-      const u = r / (EDGE + (fbm(cx * 1.7 + o + 40, cy * 1.7 + 40, 2) - 0.5) * 0.22 + (puff - 0.5) * 0.16);
-      if (u > 1.3) continue;
-      // 바깥으로 곧게 뻗은 살: 각도로만 갈라지고 반지름으로는 길게 이어짐
-      const ray = fbm(cx * 15 + o + 120, cy * 15 + 120 + r * 1.6, 3), jag = fbm(cx * 7 + o + 200, cy * 7 + 200, 2) - 0.5;
-      const fold = smooth(0.72, 0.98, 1 - Math.abs(2 * puff - 1)), soot = smooth(0.5, 0.62, fbm(x * 5 + wx * 2 + 150, y * 5 + wy * 2 + o, 4));
+      // 크게 휘저어서 뭉게뭉게 말리는 연기 결 (방향 없이 고르게)
+      const wx = fbm(x * 2.6 + o, y * 2.6 + 60, 3) - 0.5, wy = fbm(x * 2.6 + 90, y * 2.6 + o, 3) - 0.5;
+      const px = x * 4.2 + wx * 4.4, py = y * 4.2 + wy * 4.4, puff = fbm(px + o + 20, py + 20, 5);
+      const u = r / (EDGE + (fbm(cx * 1.5 + o + 40, cy * 1.5 + 40, 2) - 0.5) * 0.26 + (puff - 0.5) * 0.34);                  // u = 울퉁불퉁한 연기 윤곽까지의 비율
+      if (u > 1.4) continue;
+      const curl = 1 - Math.abs(2 * fbm(px * 1.3 + 80, py * 1.3 + o + 40, 4) - 1), fold = smooth(0.66, 1, curl);
+      const soot = smooth(0.46, 0.6, fbm(px * 0.9 + 150, py * 0.9 + o, 4)), veil = smooth(0.3, 0.62, fbm(px * 0.6 + 170, py * 0.6 + o, 3));
       const grit = (rnd(i + j * 1.37, v + 3) - 0.5) * 0.5 + (fbm(x * 95 + 200, y * 95 + 200, 2) - 0.5) * 0.9;           // 거친 알갱이 노이즈
-      const inside = 1 - smooth(0.96, 1.03, u), fog = 0.7 * smooth(0.86, 1, u) * (1 - smooth(1, 1.28, u)) * smooth(0.3, 0.6, puff);   // 가장자리 밖의 검은 안개
-      // 바깥은 꽉 찬 불길, 안쪽은 뾰족한 살과 한 겹 더 뒤따르는 고리
-      const shell = smooth(0.74, 0.88, u + (ray - 0.5) * 0.5), ring2 = 1 - smooth(0.02, 0.11, Math.abs(u - 0.58 - jag * 0.12));
-      const spike = smooth(0.5, 0.64, ray + 0.12 * ring2) * smooth(0.36, 0.62, u);
-      const heat = (0.42 + 0.34 * fold + 0.3 * smooth(0.45, 0.7, ray) + 0.18 * smooth(0.8, 0.98, u) + grit * 0.24) * (1 - 0.88 * soot * smooth(0.5, 0.8, u));
-      const a = inside * Math.max(shell * (0.72 + 0.28 * fold), spike * (0.5 + 0.4 * ring2));
+      const fog = 0.72 * smooth(0.8, 1, u) * (1 - smooth(0.98, 1.36, u)) * veil;                                        // 가장자리 밖의 검은 안개
+      // 앞쪽은 짙고 안쪽으로 갈수록 성기게 풀리는 연기
+      const body = smooth(0.52 - 0.26 * smooth(0.42, 0.8, u), 0.78 - 0.26 * smooth(0.42, 0.8, u), puff + 0.1 * fold) * smooth(0.4, 0.66, u) * (1 - smooth(0.9, 1.08, u));
+      const heat = (0.2 + 0.42 * fold + 0.42 * smooth(0.38, 0.7, puff) + grit * 0.2) * (1 - 0.88 * soot) * (1 - 0.6 * smooth(0.86, 1.04, u));
+      const a = body * (0.72 + 0.28 * fold);
       put(D.data, q, heat * Math.min(1, a / (fog + 0.001) * 0.8), Math.max(a * (1 + grit * 0.3), fog));
     }
     X.putImageData(D, 0, 0);
@@ -105,7 +103,7 @@ export function drawMagic(ctx: CanvasRenderingContext2D, cx: number, cy: number,
   const at = phase * bursts, n0 = Math.floor(at) % bursts, p0 = at % 1;                        // 지금 몇 번째, 얼마나 퍼졌는지
   const M = build(tint), base = ctx.getTransform();
   ctx.save();
-  const boom = (p: number) => 0.17 * (1 - Math.exp(-14 * p)) + 0.83 * Math.pow(p, 1.35);      // 팡 터진 뒤 멈추지 않고 끝까지 밀고 나감
+  const boom = (p: number) => 0.04 * (1 - Math.exp(-9 * p)) + 0.96 * Math.pow(p, 1.35);       // 천천히 피어나 약 1.5초에 면 끝에 닿고(4초 주기), 그대로 밀려 나감
   const put = (img: HTMLCanvasElement, rot: number, size: number, al: number, op: GlobalCompositeOperation) => {
     if (al <= 0.01) return;
     ctx.setTransform(base); ctx.translate(cx, cy); ctx.rotate(rot);
@@ -115,7 +113,7 @@ export function drawMagic(ctx: CanvasRenderingContext2D, cx: number, cy: number,
 
   const p = Math.min(1, p0 / 0.92);           // 마지막 8%는 비어 있는 틈
   if (p < 1) {
-    const v = n0 % KINDS, turn = n0 * 2.1 + seed, born = smooth(0, 0.03, p);                    // turn = 폭발마다 다른 방향 (도는 것이 아님)
+    const v = n0 % KINDS, turn = n0 * 2.1 + seed, born = smooth(0, 0.06, p);                    // turn = 폭발마다 다른 방향 (도는 것이 아님)
     // 터지는 순간 원 둘레에 번쩍이는 빛. 금방 꺼짐
     const flash = born * (1 - smooth(0.04, 0.24, p));
     if (flash > 0.01) {
@@ -124,8 +122,10 @@ export function drawMagic(ctx: CanvasRenderingContext2D, cx: number, cy: number,
       halo.addColorStop(0, css(M.glow, 0.5)); halo.addColorStop(0.35, css(M.glow, 0.18)); halo.addColorStop(1, css(M.glow, 0));
       ctx.fillStyle = halo; ctx.fillRect(cx - r0 * 2.2, cy - r0 * 2.2, r0 * 4.4, r0 * 4.4);
     }
-    // 안쪽 살까지 모두 면 밖으로 나가도록 면 반지름의 2.7배까지 커짐. 진하기는 처음부터 끝까지 그대로
-    const size = (r0 * 0.9 + boom(p) * (rMax * 2.7 - r0 * 0.9)) / EDGE;
+    // 안쪽 연기까지 모두 면 밖으로 나가도록 면 반지름의 2.4배까지 커짐. 진하기는 처음부터 끝까지 그대로
+    const size = (r0 * 0.9 + boom(p) * (rMax * 2.4 - r0 * 0.9)) / EDGE;
+    // 뒤따르는 겹은 조금 느리게 커져서 두 겹이 서로 미끄러지며 뭉게뭉게 움직임
+    put(M.blast[(v + 1) % KINDS], turn + 2.2, size * (0.92 - 0.12 * p), alpha * born * 0.8, 'source-over');
     put(M.blast[v], turn, size, alpha * born, 'source-over');
     put(M.tar[v], turn + 0.8, size * 0.96, alpha * born, 'source-over');
   }
@@ -133,13 +133,13 @@ export function drawMagic(ctx: CanvasRenderingContext2D, cx: number, cy: number,
   // 불씨
   ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < EMBERS; i++) {
-    const n = i + seed * 131 + n0 * 977, q = (p0 - rnd(n, 1) * 0.1) / (0.42 + rnd(n, 7) * 0.4);     // 조금씩 시차를 두고 출발
+    const n = i + seed * 131 + n0 * 977, q = (p0 - rnd(n, 1) * 0.1) / (0.5 + rnd(n, 7) * 0.38);     // 조금씩 시차를 두고 출발
     if (q <= 0 || q >= 1) continue;
-    const e = 1 - Math.pow(1 - q, 1.5), rr = r0 + e * (1.2 * rMax - r0), th = rnd(n, 3) * Math.PI * 2;
+    const e = 1 - Math.pow(1 - q, 1.15), rr = r0 + e * (1.2 * rMax - r0), th = rnd(n, 3) * Math.PI * 2;
     const size = r0 * (0.015 + rnd(n, 6) ** 2 * 0.045);
     ctx.setTransform(base); ctx.translate(cx + Math.cos(th) * rr, cy + Math.sin(th) * rr); ctx.rotate(th);
     ctx.globalAlpha = Math.min(1, alpha * smooth(0, 0.08, q) * (0.5 + 0.5 * Math.sin(q * 34 + i * 2.4) ** 2));
-    ctx.drawImage(M.ember, -size * (1 + 1.6 * (1 - q)), -size, size * 2 * (1 + 1.6 * (1 - q)), size * 2);   // 빠를수록 길게
+    ctx.drawImage(M.ember, -size, -size, size * 2, size * 2);
   }
   ctx.restore();
 }
