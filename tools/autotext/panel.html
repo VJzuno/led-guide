@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZUNO AutoText</title>
 <link rel="stylesheet" href="/tools/pretendard.css">
-<script src="render.js?v=2"></script>
+<script src="render.js?v=3"></script>
 <script type="module" src="/src/autotext/cloud.ts"></script>
 <style>
   :root {
@@ -717,6 +717,9 @@
         <div class="isz" title="줄과 줄 사이 간격 (두 줄 이상일 때)"><span>행간</span><input type="range" class="iszR" data-p="lead" min="70" max="200" step="1" value="${Math.round((it.lead ?? 1) * 100)}">
           <output class="${(it.lead ?? 1) !== 1 ? "changed" : ""}">${Math.round((it.lead ?? 1) * 100)}%</output>
           <button class="iszReset"${(it.lead ?? 1) === 1 ? " disabled" : ""}>기본</button></div>
+        <div class="isz" title="글자와 글자 사이 간격"><span>자간</span><input type="range" class="iszR" data-p="track" min="90" max="160" step="1" value="${Math.round((it.track ?? 1) * 100)}">
+          <output class="${(it.track ?? 1) !== 1 ? "changed" : ""}">${Math.round((it.track ?? 1) * 100)}%</output>
+          <button class="iszReset"${(it.track ?? 1) === 1 ? " disabled" : ""}>기본</button></div>
         ${rawHtml(it)}</div>
       </div>` : ""}`;
   }
@@ -735,17 +738,17 @@
     if (ed) { const r = normRich(charsToRich(serializeRT(ed))); text = ZR.plainOf(r); rich = hasSizes(r) ? r : null; }
     else { text = ZR.clean(it.text); rich = it.rich; }
     const sc = override.scale ?? (it.scale ?? 1);
-    const lead = override.lead ?? (it.lead ?? 1);
+    const lead = override.lead ?? (it.lead ?? 1), track = override.track ?? (it.track ?? 1);
     const st = state.style || {};
     fitTpv(tpv);
     tpv.style.background = st.textBg || "#000";
     z.dataset.color = st.color || "#fff";
     const tok = {}; paintTok.set(z, tok);
-    ZR.layoutText(z, text, 1200, 369, (st.scale || 1) * sc, rich, lead);     // 바로 한 번 그리고
+    ZR.layoutText(z, text, 1200, 369, (st.scale || 1) * sc, rich, lead, track);     // 바로 한 번 그리고
     z.dataset.text = text; z.dataset.rsig = ZR.renderSig(text);
     ZR.ready(text).then(() => {                                          // 폰트·이모지 준비되면 다시
       if (paintTok.get(z) !== tok) return;
-      ZR.layoutText(z, text, 1200, 369, (st.scale || 1) * sc, rich, lead);
+      ZR.layoutText(z, text, 1200, 369, (st.scale || 1) * sc, rich, lead, track);
       z.dataset.rsig = ZR.renderSig(text);
     });
   }

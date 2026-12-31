@@ -188,17 +188,18 @@ window.ZR = (() => {
 
   // lead: 행간 배율 (1 = 기본). 줄과 줄 사이만 벌리거나 좁힘
   const leadOf = v => Math.min(3, Math.max(.5, +v || 1));
-  function paintLines(c, text, F, ox, oy, color, rich, lead = 1) {
+  function paintLines(c, text, F, ox, oy, color, rich, lead = 1, track = 1) {
+    const trk = TRACK / BASE + (track - 1);      // track: 자간 배율 (1 = 기본)
     const hasLS = "letterSpacing" in c;
     c.textBaseline = "alphabetic"; c.textAlign = "left"; c.fillStyle = color;
-    const setF = (f, han) => { c.font = `700 ${f}px ${han ? HAN_FAMILY : FAMILY}`; if (hasLS) c.letterSpacing = f * (TRACK / BASE) + "px"; };
-    const tw = (t, f) => c.measureText(t).width + (hasLS ? 0 : f * (TRACK / BASE) * [...t].length);
+    const setF = (f, han) => { c.font = `700 ${f}px ${han ? HAN_FAMILY : FAMILY}`; if (hasLS) c.letterSpacing = f * trk + "px"; };
+    const tw = (t, f) => c.measureText(t).width + (hasLS ? 0 : f * trk * [...t].length);
     const R = toRich(text, rich);
     // 줄마다: 크기별 조각 → 이모지/글자 조각으로 나눔
     const L = R.map(line => {
       const runs = [];
       for (const seg of line) {
-        const f = F * (seg.s || 1), ls = f * (TRACK / BASE);
+        const f = F * (seg.s || 1), ls = f * trk;
         setF(f);
         let buf = "";
         const flush = () => { if (buf) { runs.push({ t: buf, f, w: tw(buf, f) }); buf = ""; } };
@@ -214,7 +215,7 @@ window.ZR = (() => {
         }
         flush();
       }
-      const w = runs.reduce((a, r) => a + r.w, 0);
+      const w = runs.reduce((a, r) => a + r.w, 0) - (runs.length ? (track - 1) * runs[runs.length - 1].f : 0);   // 줄 끝에 남는 자간은 뺌
       const lh = Math.max(F * 0.3, ...line.map(sg => F * (sg.s || 1)));      // 줄 높이 = 그 줄에서 가장 큰 글자
       return { runs, w, lh };
     });
@@ -229,7 +230,7 @@ window.ZR = (() => {
           setF(r.f, !!r.b);
           if (r.b) { c.strokeStyle = color; c.lineWidth = r.b; c.lineJoin = "miter"; c.miterLimit = 2; c.strokeText(r.t, x + r.dx, base); }
           if (hasLS) c.fillText(r.t, x + (r.dx || 0), base);
-          else { let xx = x + (r.dx || 0); for (const ch of r.t) { c.fillText(ch, xx, base); xx += c.measureText(ch).width + r.f * (TRACK / BASE); } }
+          else { let xx = x + (r.dx || 0); for (const ch of r.t) { c.fillText(ch, xx, base); xx += c.measureText(ch).width + r.f * trk; } }
         }
         x += r.w;
       }
@@ -240,20 +241,21 @@ window.ZR = (() => {
 
   // 실제로 칠해진 픽셀 범위 (기준 크기 F에서)
   const bboxCache = new Map();
-  function inkBox(text, rich, lead = 1) {
+  function inkBox(text, rich, lead = 1, track = 1) {
     const R = toRich(text, rich);
-    const key = JSON.stringify(R) + "\u0000" + lead + "\u0000" + renderSig(text);
+    const key = JSON.stringify(R) + "\u0000" + lead + "/" + track + "\u0000" + renderSig(text);
     if (bboxCache.has(key)) return bboxCache.get(key);
     const F = 160;
     const maxS = Math.max(1, ...R.flat().map(r => r.s || 1));
     wctx.font = `700 ${F * maxS}px ${FAMILY}`;
     if ("letterSpacing" in wctx) wctx.letterSpacing = "0px";
-    const guessW = Math.max(...R.map(l => wctx.measureText(l.map(r => r.t).join("")).width)) * 1.15 + F * maxS * 3;
+    const guessW = Math.max(...R.map(l => wctx.measureText(l.map(r => r.t).join("")).width)) * 1.15 + F * maxS * 3
+      + Math.max(0, track - 1) * F * maxS * Math.max(...R.map(l => l.map(r => r.t).join("").length));
     const guessH = R.reduce((a, l) => a + F * Math.max(...l.map(r => r.s || 1)), 0) * Math.max(1, lead) + F * maxS * 2;
     work.width = Math.min(16000, Math.ceil(guessW)); work.height = Math.min(16000, Math.ceil(guessH));
     wctx.clearRect(0, 0, work.width, work.height);
     const ox = work.width / 2, oy = F * maxS;
-    paintLines(wctx, text, F, ox, oy, "#fff", R, lead);
+    paintLines(wctx, text, F, ox, oy, "#fff", R, lead, track);
     const { data, width: w, height: h } = wctx.getImageData(0, 0, work.width, work.height);
     let x0 = w, y0 = h, x1 = -1, y1 = -1;
     for (let y = 0; y < h; y++) {
@@ -269,27 +271,30 @@ window.ZR = (() => {
   }
 
   // canvas에 문구를 W x H에 꽉 차게 그림. ratio: 1 = 꽉 참
-  function drawText(cv, text, W, H, ratio = 1, color = "#fff", rich, lead) {
+  function drawText(cv, text, W, H, ratio = 1, color = "#fff", rich, lead, track) {
     if (cv.width !== W) cv.width = W;
     if (cv.height !== H) cv.height = H;
     cv.style.width = W + "px"; cv.style.height = H + "px";
     const c = cv.getContext("2d");
     c.clearRect(0, 0, cv.width, cv.height);
     if (!text) return;
-    lead = leadOf(lead);
-    const b = inkBox(text, rich, lead); if (!b) return;
+    lead = leadOf(lead); track = Math.min(2, Math.max(.8, +track || 1));
+    const b = inkBox(text, rich, lead, track); if (!b) return;
     const pad = Math.max(4, H * EDGE);
     const r = Math.min(1, Math.max(.2, ratio || 1));
     const bw = b.x1 - b.x0, bh = b.y1 - b.y0;
-    const s = Math.min((W - pad * 2) / bw, (H - pad * 2) / bh) * r;
+    const fit = (w, h) => Math.min((W - pad * 2) / w, (H - pad * 2) / h);
+    // 글자 크기는 기본 간격일 때 크기로 고정하고 간격만 움직임. 넓혀서 화면을 넘칠 때만 줄임
+    const n = lead === 1 && track === 1 ? b : inkBox(text, rich);
+    const s = Math.min(fit(n.x1 - n.x0, n.y1 - n.y0) * r, fit(bw, bh));
     // 잉크 박스 중심이 캔버스 중심에 오도록 원점 위치 계산
     const ox = W / 2 - (b.x0 + bw / 2) * s, oy = H / 2 - (b.y0 + bh / 2) * s;
-    paintLines(c, text, b.F * s, ox, oy, color, rich, lead);
+    paintLines(c, text, b.F * s, ox, oy, color, rich, lead, track);
   }
 
   // el(.zr-text)에 문구를 W x H 캔버스에 꽉 차게 배치. ratio: 1 = 꽉 참
-  function layoutText(el, text, W, H, ratio = 1, rich, lead) {
-    if (el.tagName === "CANVAS") return drawText(el, text, W, H, ratio, el.dataset.color || "#fff", rich, lead);
+  function layoutText(el, text, W, H, ratio = 1, rich, lead, track) {
+    if (el.tagName === "CANVAS") return drawText(el, text, W, H, ratio, el.dataset.color || "#fff", rich, lead, track);
     if (!text) { el.textContent = ""; return; }
     const pad = Math.max(4, H * EDGE), REF = 100;
     const m = ink(text, REF);
