@@ -69,9 +69,11 @@ if (stateRef) {
     else if (!d && (existed || !loaded)) { state = fresh(); existed = false; }
     if (!loaded && !snap.metadata.fromCache) {
       loaded = true;
+      if (state.stats) loadedStats = { ...state.stats };
       if (early.length) { early.splice(0).forEach(apply); void write(); }
     }
     notify();
+    checkDays();
   }, () => setConn(false));
 }
 
@@ -108,6 +110,63 @@ function statsOf(S: State) {
   const year = yr(was) !== yr(day) ? 0
     : S.stats.year ?? (yr(day) === '2026' ? total : Math.min(total, Math.max(today, used.filter((d) => yr(d) === yr(day)).length)));
   return { total, day, today, year };
+}
+
+/* ---------- 연출 수 백업: users/{uid}/autotextDays/{YYYY-MM-DD} ----------
+ * 송출 상태와 다른 문서라, 상태가 통째로 지워지거나 방이 바뀌어도 남음. 열 때 백업보다 수가 적으면 자동으로 되살림 */
+type Day = { today: number; year: number; total: number; at: number; edited?: boolean };
+let loadedStats: State['stats'];           // 처음 받은 그대로 (날이 바뀌기 전 수)
+let days = new Map<string, Day>(), daysReady = false, checked = false, editedEarly = false;
+const daySubs = new Set<(d: { day: string; n: number }[]) => void>();
+const dayId = (d: string) => d.split('-').map((x) => x.padStart(2, '0')).join('-');
+const emitDays = () => { const l = [...days].map(([day, d]) => ({ day, n: d.today })).sort((a, b) => (a.day < b.day ? 1 : -1)); daySubs.forEach((f) => f(l)); };
+function saveDay(s: NonNullable<State['stats']>, edited = false) {
+  if (!user) return;
+  const id = dayId(s.day), rec: Day = { today: s.today, year: s.year ?? s.today, total: s.total, at: Date.now() };
+  if (edited || days.get(id)?.edited) rec.edited = true;
+  days.set(id, rec); emitDays();
+  setDoc(doc(db, 'users', user.uid, 'autotextDays', id), rec).catch((e) => console.warn('연출 수 백업 실패', e));
+}
+/** 백업 기준으로 최소한 있어야 하는 수. 직접 고친 날이 있으면 그날부터만 봄 */
+function floorStats(s: NonNullable<State['stats']>) {
+  const ids = [...days.keys()].sort(), from = ids.filter((d) => days.get(d)!.edited).pop() ?? '';
+  const out = { ...s, year: s.year ?? 0 }, now = dayId(s.day);
+  for (const id of ids) {
+    if (id < from) continue;
+    const d = days.get(id)!;
+    out.total = Math.max(out.total, d.total);
+    if (id.slice(0, 4) === now.slice(0, 4)) out.year = Math.max(out.year, d.year);
+    if (id === now) out.today = Math.max(out.today, d.today);
+  }
+  return out;
+}
+/** 상태의 수가 백업보다 적으면 되살림 */
+function heal() {
+  const s = statsOf(state), f = floorStats(s);
+  if (f.total === s.total && f.year === s.year && f.today === s.today) return false;
+  state.stats = f; return true;
+}
+function checkDays() {
+  if (checked || !loaded || !daysReady || !user) return;
+  checked = true;
+  const was = loadedStats;
+  if (was && was.total > 0) {                // 아직 백업 안 된 날(백업이 생기기 전·오프라인) 채우기
+    const old = days.get(dayId(was.day)), top = floorStats({ ...was, year: was.year ?? 0 });
+    if ((!old || was.today > old.today) && was.total >= top.total) saveDay({ ...was, year: was.year ?? (was.day.startsWith('2026-') ? was.total : was.today) });
+  }
+  // 백업을 받기 전에 직접 고친 숫자는 그대로 인정, 아니면 백업보다 적을 때 되살림
+  if (editedEarly) saveDay(statsOf(state), true);
+  else if (heal()) { notify(); void write(); }
+  const cur = statsOf(state);
+  if (cur.today > (days.get(dayId(cur.day))?.today ?? 0)) saveDay(cur);
+}
+function watchDays() {
+  if (!user) return;
+  onSnapshot(collection(db, 'users', user.uid, 'autotextDays'), { includeMetadataChanges: true }, (snap) => {
+    days = new Map(snap.docs.map((d) => [d.id, d.data() as Day]));
+    emitDays();
+    if (!snap.metadata.fromCache) { daysReady = true; checkDays(); }
+  }, (e) => console.warn('연출 수 백업을 못 읽음', e));
 }
 
 /** 예전 server.js 의 apply() 그대로 + 연출 수 */
@@ -177,7 +236,13 @@ async function cmd(c: any) {
   if (!user) toastNeedLogin(); // 로그인 전에도 조작판에서는 바로 보이게 (송출 화면으로는 안 나감)
   if (c.type === 'add') c = { type: 'add', items: (Array.isArray(c.items) ? c.items : [c.item]).filter(Boolean).map((i: any) => ({ ...i, id: uid() })) };
   if (!loaded) early.push(c);
+  const n0 = state.stats?.total;
   apply(c);
+  if (!checked && c.type === 'stats') editedEarly = true;
+  if (checked && (c.type === 'stats' || (c.type === 'live' && state.stats!.total !== n0))) {
+    if (c.type === 'live') heal();
+    saveDay(state.stats!, c.type === 'stats');
+  }
   notify();
   await write();
 }
@@ -273,6 +338,7 @@ const api = {
   room, cmd, uploadPhoto, photo, report, onReports, statsOf,
   photoSync: (file: string) => photoCache.get(file) || '',
   isLoggedIn: () => !!user,
+  onDays(cb: (d: { day: string; n: number }[]) => void) { daySubs.add(cb); emitDays(); },
   outputUrl: () => `${base}output.html?room=${room}`,
   photoUrl: () => `${base}photo.html?room=${room}`,
   subscribe(cb: (s: State) => void, conn?: (ok: boolean) => void) {
@@ -289,6 +355,6 @@ if (isPanel) {
   onAuthStateChanged(auth, (u) => {
     user = u;
     if (!u) toastNeedLogin();
-    if (first) { first = false; ready(); }
+    if (first) { first = false; watchDays(); ready(); }
   });
 } else ready();
