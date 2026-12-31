@@ -1,15 +1,17 @@
-/** 가운데 원의 마법: 원에서 피어나 천천히 밀려 나가는 초록 안개. 돌지 않음.
+/** 가운데 원의 마법. 불꽃은 flame.ts(WebGL)가 그리고, 여기서는 시간과 불씨를 맡음.
+ *  아래 그림 방식의 안개는 WebGL 을 못 쓰는 기기에서만 대신 나옴:
  *  뭉게뭉게 말리는 연기 고리 두 겹 (직선 결 없음). 검은 안개·철가루 덩어리·불씨가 같이 튐.
  *  중간에 흐려지지 않고 같은 진하기로 면 밖까지 완전히 빠져나감 → 지나간 가운데는 비어서 픽셀 가이드가 보임.
  *  그림은 한 번만 만들어 두고, 매 프레임에는 키우고 겹치기만 함 (가벼움).
  *  한 번의 폭발이 완전히 빠져나간 뒤 다음 것이 나오므로 루프가 끊기지 않음 */
 import { fbm, smooth } from './metal';
+import { drawFlame } from './flame';
 
 const N = 1024, KINDS = 3, EMBERS = 90;
 const EDGE = 0.8;                     // 그림 안에서 폭발 가장자리의 평균 반지름
 type RGB = [number, number, number];
-interface Magic { blast: HTMLCanvasElement[]; tar: HTMLCanvasElement[]; ember: HTMLCanvasElement; glow: RGB }
-const cache = new Map<string, Magic>();
+interface Magic { blast: HTMLCanvasElement[]; tar: HTMLCanvasElement[]; glow: RGB }
+const cache = new Map<string, Magic>(), embers = new Map<string, HTMLCanvasElement>();
 const mix = (a: RGB, b: RGB, k: number) => a.map((v, i) => Math.round(v + (b[i] - v) * k)) as RGB;
 const css = (c: RGB, a: number) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const rnd = (i: number, k: number) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -54,10 +56,20 @@ function tarMass(v: number, ramp: RGB[]) {
   return c;
 }
 
+function ember(tint: string) {
+  const hit = embers.get(tint);
+  if (hit) return hit;
+  const ramp = heatRamp(tint), c = canvas(64), e = c.getContext('2d')!, g = e.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, css(ramp[4], 1)); g.addColorStop(0.2, css(ramp[3], 0.9)); g.addColorStop(0.45, css(ramp[2], 0.3)); g.addColorStop(1, css(ramp[2], 0));
+  e.fillStyle = g; e.fillRect(0, 0, 64, 64);
+  embers.set(tint, c);
+  return c;
+}
+
 function build(tint: string): Magic {
   const hit = cache.get(tint);
   if (hit) return hit;
-  const ramp = heatRamp(tint), out: Magic = { blast: [], tar: [], ember: canvas(64), glow: ramp[2] };
+  const ramp = heatRamp(tint), out: Magic = { blast: [], tar: [], glow: ramp[2] };
   const put = (d: Uint8ClampedArray, q: number, heat: number, a: number) => {
     const u = Math.min(3.999, Math.max(0, heat * 4)), k = u | 0;
     for (let c = 0; c < 3; c++) d[q + c] = ramp[k][c] + (ramp[k + 1][c] - ramp[k][c]) * (u - k);
@@ -88,9 +100,6 @@ function build(tint: string): Magic {
     X.putImageData(D, 0, 0);
     out.blast.push(c); out.tar.push(tarMass(v, ramp));
   }
-  const e = out.ember.getContext('2d')!, g = e.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, css(ramp[4], 1)); g.addColorStop(0.2, css(ramp[3], 0.9)); g.addColorStop(0.45, css(ramp[2], 0.3)); g.addColorStop(1, css(ramp[2], 0));
-  e.fillStyle = g; e.fillRect(0, 0, 64, 64);
   if (cache.size > 3) cache.delete(cache.keys().next().value!);
   cache.set(tint, out);
   return out;
@@ -98,10 +107,10 @@ function build(tint: string): Magic {
 
 /** phase = 루프 안에서 지금 위치 (0..1), bursts = 루프 한 번에 몇 번 퍼지는지, seed = 면마다 다른 배치.
  *  한 번에 하나씩: 팡 터져서 같은 진하기로 면 밖까지 나가고, 다 빠져나간 뒤 다음 것 → 가운데에는 아무것도 남지 않음 */
-export function drawMagic(ctx: CanvasRenderingContext2D, cx: number, cy: number, r0: number, rMax: number, phase: number, bursts: number, alpha: number, tint: string, seed: number) {
+export function drawMagic(ctx: CanvasRenderingContext2D, cx: number, cy: number, r0: number, rMax: number, phase: number, bursts: number, alpha: number, tint: string, seed: number, face: { x: number; y: number; w: number; h: number }, scale: number) {
   if (alpha <= 0.01) return;
   const at = phase * bursts, n0 = Math.floor(at) % bursts, p0 = at % 1;                        // 지금 몇 번째, 얼마나 퍼졌는지
-  const M = build(tint), base = ctx.getTransform();
+  const spark = ember(tint), base = ctx.getTransform();
   ctx.save();
   const boom = (p: number) => 0.04 * (1 - Math.exp(-9 * p)) + 0.96 * Math.pow(p, 1.35);       // 천천히 피어나 약 1.5초에 면 끝에 닿고(4초 주기), 그대로 밀려 나감
   const put = (img: HTMLCanvasElement, rot: number, size: number, al: number, op: GlobalCompositeOperation) => {
@@ -112,7 +121,8 @@ export function drawMagic(ctx: CanvasRenderingContext2D, cx: number, cy: number,
   };
 
   const p = Math.min(1, p0 / 0.92);           // 마지막 8%는 비어 있는 틈
-  if (p < 1) {
+  if (p < 1 && !drawFlame(ctx, face.x, face.y, face.w, face.h, cx, cy, r0, rMax, p, alpha, heatRamp(tint), seed + n0 * 1.7, scale)) {
+    const M = build(tint);
     const v = n0 % KINDS, turn = n0 * 2.1 + seed, born = smooth(0, 0.06, p);                    // turn = 폭발마다 다른 방향 (도는 것이 아님)
     // 터지는 순간 원 둘레에 번쩍이는 빛. 금방 꺼짐
     const flash = born * (1 - smooth(0.04, 0.24, p));
@@ -139,7 +149,7 @@ export function drawMagic(ctx: CanvasRenderingContext2D, cx: number, cy: number,
     const size = r0 * (0.015 + rnd(n, 6) ** 2 * 0.045);
     ctx.setTransform(base); ctx.translate(cx + Math.cos(th) * rr, cy + Math.sin(th) * rr); ctx.rotate(th);
     ctx.globalAlpha = Math.min(1, alpha * smooth(0, 0.08, q) * (0.5 + 0.5 * Math.sin(q * 34 + i * 2.4) ** 2));
-    ctx.drawImage(M.ember, -size, -size, size * 2, size * 2);
+    ctx.drawImage(spark, -size, -size, size * 2, size * 2);
   }
   ctx.restore();
 }

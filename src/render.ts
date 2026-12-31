@@ -277,7 +277,7 @@ function drawRings(ctx: CanvasRenderingContext2D, L: Layers, t: number, master: 
     const { f } = g;
     ctx.save();
     ctx.beginPath(); ctx.rect(f.x, f.y, f.w, f.h); ctx.clip();
-    drawMagic(ctx, g.cx, g.cy, g.r0, g.rMax, (((t / T) % 1) + 1) % 1, K, master, L.accent, f.index + 1);
+    drawMagic(ctx, g.cx, g.cy, g.r0, g.rMax, (((t / T) % 1) + 1) % 1, K, master, L.accent, f.index + 1, f, s);
     ctx.restore();
   }
   ctx.restore();
@@ -462,7 +462,9 @@ function drawCenter(ctx: CanvasRenderingContext2D, l: Led, lay: Layout, g: FaceG
   const x0 = cx - (ink.left + ink.right) / 2;          // 잉크 가로 중앙 = cx
   const base = nameCy + (ink.ascent - ink.descent) / 2; // 잉크 세로 중앙 = nameCy
   ctx.fillStyle = '#FFFFFF'; // 블럭 없이 생화이트 텍스트
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = ns * 0.22 * ctx.getTransform().a;   // 밝은 불꽃이 지나가도 읽히게
   fillTrackedLeft(ctx, name, x0, base, nTrack);
+  ctx.restore();
   // 로고 없애기: 아래 정보는 이름 바로 아래부터
   if (l.noLogo) r = (ink.ascent + ink.descent) / 2 + ns * 0.3;
 
