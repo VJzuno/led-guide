@@ -235,7 +235,8 @@ const PREVIEW_MAX_W = 1600;
 
 /** 가이드 프리뷰 (상단 고정용)
  *  - 루프/빌드업/PNG 모양 미리보기
- *  - 위치 편집: 면을 마우스·터치로 끌어서 배치, 자석 스냅 on/off
+ *  - 마우스: 면을 바로 잡아서 이동. 빈 곳부터 끌면 여러 개 선택, Shift+클릭으로 더하고 빼기, 선택한 것 한 번에 이동
+ *  - 터치: 위치 편집을 켜면 끌어서 배치. 자석 스냅 on/off
  *  - 꾹 누르기 또는 ⤢ 버튼 = 원본 해상도 전체화면 */
 type Box = { x: number; y: number; w: number; h: number };
 
@@ -259,6 +260,14 @@ export function GuidePreview({ led, kind, motion = true }: { led: Led; kind: Gui
   const t0 = useRef(performance.now());
   const drag = useRef<{ id: string; ox: number; oy: number; px: number; py: number; w: number; h: number; rs?: 'br' | 'r' | 'b' } | null>(null);
   const raf = useRef(0);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [multi, setMulti] = useState(false);
+  const [mq, setMq] = useState<Box | null>(null);
+  const mqRef = useRef<{ x: number; y: number; base: string[]; box: Box | null } | null>(null);
+  const move = useRef<{ px: number; py: number; b: Box; fs: { id: string; x: number; y: number }[]; ids: string[]; moved: boolean; only: string | null } | null>(null);
+  const [mouse] = useState(() => matchMedia('(hover: hover) and (pointer: fine)').matches);
+  const undo = useRef<string[]>([]);
+  const [undoN, setUndoN] = useState(0);
 
   const lay = layoutFor(led, kind);
   const key = kind === 'IN' ? 'input' : 'output';
@@ -278,7 +287,7 @@ export function GuidePreview({ led, kind, motion = true }: { led: Led; kind: Gui
         setErr('');
       } catch (e: any) { if (alive) setErr(e.message); }
     };
-    const tm = setTimeout(run, drag.current ? 0 : 60);
+    const tm = setTimeout(run, drag.current || move.current ? 0 : 60);
     return () => { alive = false; clearTimeout(tm); };
   }, [led, kind, s.settings.accent, s.settings.logoTint, s.fontsReady]);
 
@@ -325,26 +334,122 @@ export function GuidePreview({ led, kind, motion = true }: { led: Led; kind: Gui
     const r = ref.current!.getBoundingClientRect();
     return { x: ((e.clientX - r.left) / r.width) * lay.W, y: ((e.clientY - r.top) / r.height) * lay.H, k: lay.W / r.width };
   };
-  const onFaceDown = (e: PointerEvent, id: string) => {
-    if (!edit) return;
-    e.stopPropagation(); e.preventDefault();
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    const f = lay.faces.find((x) => x.face.id === id)!;
-    // 처음 끌 때 현재 배치를 전부 고정 (다른 면이 다시 흐르지 않게)
-    if (!manual) updateLed(led.id, (x) => {
-      x[key].manual = Object.fromEntries(lay.faces.map((fr) => [fr.face.id, { x: fr.x, y: fr.y }]));
+  const canGrab = edit || mouse;
+  const sel = picked.filter((id) => lay.faces.some((f) => f.face.id === id));
+  const selFaces = lay.faces.filter((f) => sel.includes(f.face.id));
+  const boxOf = (fs: Box[]): Box => {
+    const x = Math.min(...fs.map((f) => f.x)), y = Math.min(...fs.map((f) => f.y));
+    return { x, y, w: Math.max(...fs.map((f) => f.x + f.w)) - x, h: Math.max(...fs.map((f) => f.y + f.h)) - y };
+  };
+  /** 되돌리기: 움직이기 직전의 위치(·크기)를 쌓아 둠 */
+  const remember = () => {
+    undo.current = [...undo.current.slice(-49), JSON.stringify({ m: led[key].manual ?? null, s: kind === 'OUT' ? led.output.size ?? null : null })];
+    setUndoN(undo.current.length);
+  };
+  const goBack = () => {
+    const j = undo.current.pop(); setUndoN(undo.current.length);
+    if (!j) return;
+    const { m, s: sz } = JSON.parse(j);
+    updateLed(led.id, (x) => {
+      if (m) x[key].manual = m; else delete x[key].manual;
+      if (kind === 'OUT') { if (sz) x.output.size = sz; else delete x.output.size; }
       return x;
     });
-    const p = toLayout(e);
-    drag.current = { id, ox: f.x, oy: f.y, px: p.x, py: p.y, w: f.w, h: f.h };
+  };
+  /** 여러 면을 한 번에 놓기. 처음 옮길 때 현재 배치를 전부 고정 (다른 면이 다시 흐르지 않게) */
+  const place = (fs: { id: string; x: number; y: number }[]) => updateLed(led.id, (x) => {
+    x[key].manual = {
+      ...(x[key].manual || Object.fromEntries(lay.faces.map((fr) => [fr.face.id, { x: fr.x, y: fr.y }]))),
+      ...Object.fromEntries(fs.map((f) => [f.id, { x: f.x, y: f.y }])),
+    };
+    return x;
+  });
+  const shift = (dx: number, dy: number) => { if (!dx && !dy) return; remember(); place(selFaces.map((f) => ({ id: f.face.id, x: f.x + dx, y: f.y + dy }))); };
+
+  const onFaceDown = (e: PointerEvent, id: string) => {
+    if (!canGrab || e.button > 0 || (!edit && e.pointerType === 'touch')) return;
+    e.stopPropagation(); e.preventDefault();
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    const add = e.shiftKey || e.ctrlKey || e.metaKey || multi, had = sel.includes(id);
+    const ids = add ? (had ? sel.filter((k) => k !== id) : [...sel, id]) : had ? sel : [id];
+    setPicked(ids);
+    if (add && had) return;
+    const fs = lay.faces.filter((f) => ids.includes(f.face.id)), p = toLayout(e);
+    move.current = { px: p.x, py: p.y, b: boxOf(fs), fs: fs.map((f) => ({ id: f.face.id, x: f.x, y: f.y })), ids, moved: false, only: !add && had && ids.length > 1 ? id : null };
     setActive(id);
   };
+  const onPickMove = (e: PointerEvent) => {
+    const m = move.current;
+    if (!m) return;
+    const p = toLayout(e);
+    if (!m.moved) {
+      if (Math.hypot(p.x - m.px, p.y - m.py) < 3 * p.k) return;
+      m.moved = true; remember();
+    }
+    let nx = Math.round(m.b.x + p.x - m.px), ny = Math.round(m.b.y + p.y - m.py);
+    if (snap) ({ x: nx, y: ny } = snapPos({ ...lay, faces: lay.faces.filter((f) => !m.ids.includes(f.face.id)) }, '', nx, ny, m.b.w, m.b.h, 12 * p.k));
+    const dx = nx - m.b.x, dy = ny - m.b.y;
+    cancelAnimationFrame(raf.current);
+    raf.current = requestAnimationFrame(() => place(m.fs.map((f) => ({ id: f.id, x: f.x + dx, y: f.y + dy }))));
+  };
+  const onPickUp = () => {
+    const m = move.current;
+    move.current = null;
+    if (m && !m.moved && m.only) setPicked([m.only]);   // 묶음 중 하나를 그냥 클릭 = 그것만 선택
+    setActive(null);
+  };
+
+  /* 빈 곳부터 끌기 = 사각형에 닿은 면 모두 선택 */
+  const onAreaDown = (e: PointerEvent) => {
+    if (!canGrab || e.button > 0 || e.pointerType === 'touch') return false;
+    e.preventDefault();
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    const p = toLayout(e);
+    mqRef.current = { x: p.x, y: p.y, base: e.shiftKey || e.ctrlKey || e.metaKey ? sel : [], box: null };
+    return true;
+  };
+  const onAreaMove = (e: PointerEvent) => {
+    const q = mqRef.current;
+    if (!q) return;
+    const p = toLayout(e);
+    if (!q.box && Math.hypot(p.x - q.x, p.y - q.y) < 4 * p.k) return;
+    const cx = Math.max(0, Math.min(lay.W, p.x)), cy = Math.max(0, Math.min(lay.H, p.y));
+    const b = { x: Math.min(q.x, cx), y: Math.min(q.y, cy), w: Math.abs(cx - q.x), h: Math.abs(cy - q.y) };
+    q.box = b; setMq(b);
+    const hit = lay.faces.filter((f) => f.x < b.x + b.w && f.x + f.w > b.x && f.y < b.y + b.h && f.y + f.h > b.y).map((f) => f.face.id);
+    setPicked([...new Set([...q.base, ...hit])]);
+  };
+  const onAreaUp = () => {
+    const q = mqRef.current;
+    if (!q) return;
+    if (!q.box) setPicked(q.base);      // 빈 곳 클릭 = 선택 해제
+    mqRef.current = null; setMq(null);
+  };
+
+  /* 키보드: 방향키 1px (Shift 10px) · Ctrl+A 전체 · Esc 해제 · Ctrl+Z 되돌리기 */
+  const keys = useRef<(e: KeyboardEvent) => void>(() => {});
+  keys.current = (e) => {
+    const t = e.target as HTMLElement | null;
+    if (view || !canGrab || (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable))) return;
+    const on = edit || sel.length > 0, cmd = e.ctrlKey || e.metaKey;
+    if (cmd && e.code === 'KeyZ' && !e.shiftKey && undo.current.length) { e.preventDefault(); goBack(); return; }
+    if (!on) return;
+    if (cmd && e.code === 'KeyA') { e.preventDefault(); setPicked(lay.faces.map((f) => f.face.id)); return; }
+    if (e.key === 'Escape') { setPicked([]); return; }
+    const d = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, [number, number]>)[e.key];
+    if (d && sel.length && !cmd && !e.altKey) { e.preventDefault(); const n = e.shiftKey ? 10 : 1; shift(d[0] * n, d[1] * n); }
+  };
+  useEffect(() => { const f = (e: KeyboardEvent) => keys.current(e); addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, []);
+
   /** 아웃풋: 모서리·변 핸들로 면 크기 늘이기 (Shift = 비율 유지) */
   const onHandleDown = (e: PointerEvent, id: string, rs: 'br' | 'r' | 'b') => {
-    if (!edit || kind !== 'OUT') return;
+    if (!canGrab || kind !== 'OUT') return;
     e.stopPropagation(); e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const f = lay.faces.find((x) => x.face.id === id)!;
+    remember(); setPicked([id]);
     updateLed(led.id, (x) => {
       if (!x.output.manual) x.output.manual = Object.fromEntries(lay.faces.map((fr) => [fr.face.id, { x: fr.x, y: fr.y }]));
       x.output.size = { ...(x.output.size || {}), [id]: { w: f.w, h: f.h } };
@@ -374,15 +479,7 @@ export function GuidePreview({ led, kind, motion = true }: { led: Led; kind: Gui
         x.output.size = { ...(x.output.size || {}), [d.id]: { w: nw, h: nh } };
         return x;
       }));
-      return;
     }
-    let nx = Math.round(d.ox + p.x - d.px), ny = Math.round(d.oy + p.y - d.py);
-    if (snap) ({ x: nx, y: ny } = snapPos(lay, d.id, nx, ny, d.w, d.h, 12 * p.k));
-    cancelAnimationFrame(raf.current);
-    raf.current = requestAnimationFrame(() => updateLed(led.id, (x) => {
-      x[key].manual = { ...(x[key].manual || {}), [d.id]: { x: nx, y: ny } };
-      return x;
-    }));
   };
   const onFaceUp = () => { drag.current = null; setActive(null); };
 
@@ -407,6 +504,7 @@ export function GuidePreview({ led, kind, motion = true }: { led: Led; kind: Gui
     e.stopPropagation(); e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const p = toLayout(e);
+    remember();
     group.current = { px: p.x, py: p.y, b: bbox(), fs: snapshot(), rs };
     setActive('__all');
   };
@@ -441,26 +539,30 @@ export function GuidePreview({ led, kind, motion = true }: { led: Led; kind: Gui
     <div class="preview-wrap">
       <div
         class={'preview' + (pressing ? ' pressing' : '') + (edit ? ' editing' : '')}
-        onPointerDown={(e) => { if (edit) return; start.current = [e.clientX, e.clientY]; setPressing(true); timer.current = window.setTimeout(open, 420); }}
-        onPointerMove={(e) => { if (Math.hypot(e.clientX - start.current[0], e.clientY - start.current[1]) > 10) cancel(); }}
-        onPointerUp={cancel} onPointerCancel={cancel} onPointerLeave={cancel}
+        onPointerDown={(e) => { if (onAreaDown(e as any) || edit) return; start.current = [e.clientX, e.clientY]; setPressing(true); timer.current = window.setTimeout(open, 420); }}
+        onPointerMove={(e) => { onAreaMove(e as any); if (Math.hypot(e.clientX - start.current[0], e.clientY - start.current[1]) > 10) cancel(); }}
+        onPointerUp={() => { onAreaUp(); cancel(); }} onPointerCancel={() => { onAreaUp(); cancel(); }} onPointerLeave={cancel}
         onContextMenu={(e) => e.preventDefault()}
         onDblClick={() => !edit && open()}
       >
         <canvas ref={ref} />
         {kind === 'IN' && mapOn && <MapOverlay led={led} W={lay.W} H={lay.H} opacity={mapAlpha} />}
-        {edit && lay.faces.map((f) => (
-          <div key={f.face.id} class={'face-box' + (active === f.face.id ? ' on' : '') + (f.overflow ? ' over' : '') + (groupAll ? ' in-group' : '')}
+        {canGrab && lay.faces.map((f) => (
+          <div key={f.face.id} class={'face-box' + (active === f.face.id ? ' on' : '') + (sel.includes(f.face.id) ? ' sel' : '') + (edit ? '' : ' ghost') + (f.overflow ? ' over' : '') + (groupAll ? ' in-group' : '')}
             style={{ left: (f.x / lay.W) * 100 + '%', top: (f.y / lay.H) * 100 + '%', width: (f.w / lay.W) * 100 + '%', height: (f.h / lay.H) * 100 + '%' }}
-            onPointerDown={(e) => onFaceDown(e as any, f.face.id)} onPointerMove={(e) => onFaceMove(e as any)}
-            onPointerUp={onFaceUp} onPointerCancel={onFaceUp}>
-            <span>{f.face.name} · {f.x},{f.y}{kind === 'OUT' ? ` · ${f.w}×${f.h}` : ''}</span>
-            {kind === 'OUT' && (['r', 'b', 'br'] as const).map((h) => (
+            onPointerDown={(e) => onFaceDown(e as any, f.face.id)} onPointerMove={(e) => onPickMove(e as any)}
+            onPointerUp={onPickUp} onPointerCancel={onPickUp}>
+            <span>{f.face.name} · X {f.x} Y {f.y} · {f.w}×{f.h}</span>
+            {kind === 'OUT' && (edit || (sel.length === 1 && sel[0] === f.face.id)) && (['r', 'b', 'br'] as const).map((h) => (
               <i key={h} class={'face-h ' + h} onPointerDown={(e) => onHandleDown(e as any, f.face.id, h)}
                 onPointerMove={(e) => onFaceMove(e as any)} onPointerUp={onFaceUp} onPointerCancel={onFaceUp} />
             ))}
           </div>
         ))}
+        {mq && <div class="mq" style={{ left: (mq.x / lay.W) * 100 + '%', top: (mq.y / lay.H) * 100 + '%', width: (mq.w / lay.W) * 100 + '%', height: (mq.h / lay.H) * 100 + '%' }} />}
+        {sel.length > 1 && !groupAll && (() => { const b = boxOf(selFaces); return (
+          <div class="sel-out" style={{ left: (b.x / lay.W) * 100 + '%', top: (b.y / lay.H) * 100 + '%', width: (b.w / lay.W) * 100 + '%', height: (b.h / lay.H) * 100 + '%' }}>
+          </div>); })()}
         {groupAll && (() => { const b = bbox(); return (
           <div class={'face-box group' + (active === '__all' ? ' on' : '')}
             style={{ left: (b.x / lay.W) * 100 + '%', top: (b.y / lay.H) * 100 + '%', width: (b.w / lay.W) * 100 + '%', height: (b.h / lay.H) * 100 + '%' }}
@@ -477,9 +579,12 @@ export function GuidePreview({ led, kind, motion = true }: { led: Led; kind: Gui
         {motion && <Seg<'loop' | 'build' | 'pause'> value={mode} onChange={setMode}
           options={[['loop', '▶ 루프'], ['build', '▶ 빌드업'], ['pause', 'PNG']]} />}
         <button class={'chip' + (edit ? ' on' : '')} onClick={() => setEdit(!edit)}>✥ 위치 편집</button>
-        {edit && <button class={'chip' + (snap ? ' on' : '')} onClick={() => setSnap(!snap)}>자석 스냅 {snap ? 'ON' : 'OFF'}</button>}
-        {edit && manual && <button class="chip" onClick={() => updateLed(led.id, (x) => { delete x[key].manual; if (kind === 'OUT') delete x.output.size; return x; })}>자동 배치</button>}
-        {edit && kind === 'OUT' && <button class={'chip' + (all ? ' on' : '')} onClick={() => setAll(!all)}>▣ 전체 선택</button>}
+        {(edit || sel.length > 0) && <button class={'chip' + (snap ? ' on' : '')} onClick={() => setSnap(!snap)}>자석 스냅 {snap ? 'ON' : 'OFF'}</button>}
+        {canGrab && <button class="chip" onClick={() => setPicked(sel.length === lay.faces.length ? [] : lay.faces.map((f) => f.face.id))}>{sel.length === lay.faces.length ? '선택 해제' : '모두 선택'}</button>}
+        {edit && !mouse && <button class={'chip' + (multi ? ' on' : '')} onClick={() => setMulti(!multi)}>여러 개 고르기</button>}
+        {undoN > 0 && <button class="chip" onClick={goBack}>↶ 되돌리기</button>}
+        {edit && manual && <button class="chip" onClick={() => { remember(); updateLed(led.id, (x) => { delete x[key].manual; if (kind === 'OUT') delete x.output.size; return x; }); }}>자동 배치</button>}
+        {edit && kind === 'OUT' && <button class={'chip' + (all ? ' on' : '')} onClick={() => { setAll(!all); setPicked([]); }}>▣ 전체 크기 조절</button>}
         {edit && kind === 'OUT' && !groupAll && <span class="small muted">모서리 □를 끌면 크기 조절 · Shift = 비율 유지</span>}
         {kind === 'IN' && led.input.map && <button class={'chip' + (mapOn ? ' on' : '')} onClick={() => setMapOn(!mapOn)}>◧ 인풋맵 겹쳐보기</button>}
         {kind === 'IN' && led.input.map && mapOn && (
@@ -490,6 +595,22 @@ export function GuidePreview({ led, kind, motion = true }: { led: Led; kind: Gui
           </>
         )}
       </div>
+      {sel.length > 0 && !groupAll && (() => { const b = boxOf(selFaces); const one = sel.length === 1; return (
+        <div class="pick-info">
+          <div class="pick-t">{one ? selFaces[0].face.name : `${sel.length}개 선택`}<span class="muted"> · {b.w}×{b.h}</span></div>
+          <div class="pick-g">
+            <label><i>X (왼쪽)</i><NumInput value={b.x} min={-99999} aria="선택 X" onChange={(v) => shift(v - b.x, 0)} /></label>
+            <label><i>Y (위)</i><NumInput value={b.y} min={-99999} aria="선택 Y" onChange={(v) => shift(0, v - b.y)} /></label>
+            <div><i>가로</i><b class="num">{b.w}</b></div>
+            <div><i>세로</i><b class="num">{b.h}</b></div>
+            <div><i>오른쪽 여백</i><b class="num">{lay.W - b.x - b.w}</b></div>
+            <div><i>아래 여백</i><b class="num">{lay.H - b.y - b.h}</b></div>
+          </div>
+          {!one && <div class="pick-l">{selFaces.map((f) => (
+            <button key={f.face.id} onClick={() => setPicked([f.face.id])}><span>{f.face.name}</span><b class="num">X {f.x}</b><b class="num">Y {f.y}</b><b class="num">{f.w}×{f.h}</b></button>
+          ))}</div>}
+          <div class="small muted">{mouse ? '방향키 1px · Shift+방향키 10px · Shift+클릭 더하기/빼기 · Ctrl+Z 되돌리기' : '선택한 면을 끌면 같이 움직여요'}</div>
+        </div>); })()}
       {groupAll && (() => { const b = bbox(); const W = Math.round(b.w), H = Math.round(b.h); const f0 = lay.faces[0]; const k0 = f0.w / Math.max(1, f0.face.w); /* 원래 면 크기 대비 배율 */ return (
         <div class="pv-bar group-bar">
           <span class="small muted">전체 크기</span>
