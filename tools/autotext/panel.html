@@ -678,7 +678,7 @@
             <button data-szm="0.9" title="조금 작게">−</button><button data-szm="1.1" title="조금 크게">+</button>
             <output class="rtcur"></output><span class="sp"></span><button class="rtReset">모두 같게</button></div>
           <div class="rt" contenteditable="true" spellcheck="false"></div>
-          <div class="rthint">글자를 드래그해서 고른 뒤 크기를 누르세요. 안 고르면 커서가 있는 줄 전체에 적용돼요.</div>` : ""}
+          <div class="rthint">글자를 드래그해서 고른 뒤 크기를 누르세요. 안 고르면 커서가 있는 줄 전체에 적용돼요. <kbd>Ctrl+Enter</kbd> 닫기</div>` : ""}
         <div class="tfoot"><div class="isz"><span>크기</span><input type="range" class="iszR" min="30" max="100" step="1" value="${Math.round((it.scale ?? 1) * 100)}">
           <output class="${(it.scale ?? 1) < 1 ? "changed" : ""}">${Math.round((it.scale ?? 1) * 100)}%</output>
           <button class="iszReset"${(it.scale ?? 1) >= 1 ? " disabled" : ""}>꽉 차게</button></div>
@@ -1283,6 +1283,11 @@
     if (f) uploadTo(card.dataset.id, f);
   });
   $("list").addEventListener("keydown", e => {
+    // 문구 수정 창: Ctrl+Enter = 저장하고 닫기 (글자 크기·크기 조절을 만지던 중에도)
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.target.matches(".rawTa") && e.target.closest(".detail")) {
+      const card = e.target.closest(".card"); if (!txtOpen.has(card.dataset.id)) return;
+      e.preventDefault(); e.stopPropagation(); e.target.blur(); card.querySelector(".tEdit").click(); return;
+    }
     if (!e.target.matches(".rawTa")) return;
     const id = e.target.closest(".card").dataset.id;
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); saveRaw(id); }
