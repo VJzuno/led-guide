@@ -120,6 +120,8 @@ export interface Led {
   /** 속한 공연. 없거나 공연이 없어졌으면 첫 공연 */
   showId?: string;
   order: number;
+  /** ACE 인풋맵 배치 버전 (acemap.ts) */
+  aceV?: number;
   number: string;
   name: string;
   header: string;
@@ -189,6 +191,8 @@ export interface BorderLayer {
   invert: boolean;
 }
 export interface BorderSet {
+  /** ACE 인풋맵 배치 버전 (acemap.ts) */
+  aceV?: number;
   id: string;
   projectId: string;
   showId?: string;
