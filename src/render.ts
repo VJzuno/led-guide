@@ -1,23 +1,29 @@
 import { DEFAULT_TYPO, DEFAULT_MOTION, type Led, type GuideOptions, type MotionCfg } from './types';
 import { meters, totalCabinets, fmtCab, type Layout, type FaceRect, type GapRect } from './layout';
+import { drawMetal, metalStud } from './metal';
+import { drawMagic } from './mist';
+import { armorPlates } from './armor';
 import logoUrl from './assets/zuno-logo.png';
 
 /* ============ 가이드 이미지 컬러 (여기만 바꾸면 PNG·영상 색이 바뀜) ============ */
 export const GUIDE_COLORS = {
   bg: '#000000',            // 캔버스 빈 영역
   // 픽셀맵(캐비닛 체커)은 포인트 컬러로 물들인 어두운 2톤. 값 = 포인트 컬러를 블랙(+)/화이트(-)와 섞는 비율
-  checkerDark: 0.9,         // 어두운 칸: 거의 블랙에 보라 기운
-  checkerLight: 0.73,       // 밝은 칸: 어두운 보라 (대비를 키우려면 이 값을 낮추기)
+  checkerDark: 0.9,         // 어두운 칸: 거의 블랙에 포인트 컬러 기운
+  checkerLight: 0.73,       // 밝은 칸: 어두운 포인트 컬러 (대비를 키우려면 이 값을 낮추기)
+  // 갑옷 판 색 = 위와 같은 방식 + 회색을 섞어 가죽·금속처럼 차분하게
+  plateDark: 0.76, plateLight: 0.47, plateGray: 0.62,
   gridMix: 0.3,             // 그리드 라인
   cabNumberMix: -0.5,       // 캐비닛 번호 (음수 = 화이트 쪽으로)
+  shineMix: -0.78,          // 갑옷 판 반사광
   faceBorder: '#FFFFFF',    // 면 테두리
-  // accent(퍼플)은 설정의 포인트 컬러를 사용 (기본 #5613C8)
-  disc: 'rgba(0,0,0,0.5)',  // 로고 원 안쪽 (PNG). 살짝 투명해서 픽셀맵이 비침
+  // accent 는 설정의 포인트 컬러를 사용 (기본 둠스데이 그린 #1A9314)
+  numBg: 'rgba(0,0,0,0.72)', // 캐비닛 번호 뒤
   textBg: 'rgba(0,0,0,0.62)',
   labelText: '#FFFFFF',
-  labelSub: '#C9C2E3',
+  labelSub: '#C5D6C6',
   gapBg: '#0B0912',
-  gapText: '#C9C2E3',
+  gapText: '#C5D6C6',
   tagBg: '#000000',       // 하단 코너 태그 배경 (글자는 포인트 컬러)
   overflow: '#FF4D6D',
 };
@@ -25,7 +31,7 @@ export const GUIDE_COLORS = {
 /* ============ 모션 설정 ============ */
 export const MOTION = {
   fps: 30,
-  ringCount: 3,       // 동시에 퍼지는 링 개수
+  burst: 2,           // 마법이 한 번 퍼지는 시간 (초). 루프 길이에 딱 맞게 반올림
   pngTime: 0.9,       // PNG 정지 프레임 시점
 };
 
@@ -72,13 +78,15 @@ function tintedLogo(img: HTMLImageElement, color: string) {
 }
 
 /* ---------- 레이어 ---------- */
-interface FaceGeo { f: FaceRect; cx: number; cy: number; r0: number; rMax: number; bw: number }
+interface FaceGeo { f: FaceRect; cx: number; cy: number; r0: number; rMax: number }
 export interface Layers {
   l: Led; lay: Layout; opt: GuideOptions; accent: string; scale: number;
   W: number; H: number;           // 레이어 픽셀 크기 (= lay * scale)
   base: HTMLCanvasElement;        // 픽셀맵, 갭, 캔버스 외곽선
   top: HTMLCanvasElement;         // 테두리·브래킷·로고 원·라벨·헤더 바
   geo: FaceGeo[];
+  /** 유광 철로 돌출시킬 기본 로고 (LED에 첨부한 로고는 원래 색 그대로 위에 그림) */
+  emboss: HTMLImageElement | null; tintLogo: boolean;
 }
 
 export interface RenderStyle { accent: string; logoTint: 'white' | 'accent'; logo: HTMLImageElement | null }
@@ -86,7 +94,7 @@ export interface RenderStyle { accent: string; logoTint: 'white' | 'accent'; log
 /** r0 = 로고 원 반지름. 모든 면이 같은 크기를 쓰도록 바깥에서 받음 */
 function faceGeo(f: FaceRect, r0: number): FaceGeo {
   const m = Math.min(f.w, f.h);
-  return { f, cx: f.x + f.w / 2, cy: f.y + f.h / 2, r0, rMax: Math.hypot(f.w, f.h) / 2 + m * 0.2, bw: Math.max(10, m * 0.16) };
+  return { f, cx: f.x + f.w / 2, cy: f.y + f.h / 2, r0, rMax: Math.hypot(f.w, f.h) / 2 + m * 0.2 };
 }
 
 function mk(w: number, h: number) {
@@ -119,14 +127,14 @@ export function buildLayers(l: Led, lay: Layout, opt: GuideOptions, st: RenderSt
 
   const t = top.getContext('2d')!;
   t.setTransform(scale, 0, 0, scale, 0, 0);
-  for (const g of geo) drawFaceMarks(t, g, opt, u, st.accent, !!(opt.logo || l.noLogo));
+  for (const g of geo) drawFaceMarks(t, g, opt, u, st.accent, !!(opt.logo || l.noLogo), tagHeight(lay));
   for (const g of geo) drawCenter(t, l, lay, g, opt, u, st);
   if (lay.kind === 'OUT') for (const f of lay.faces) if (f.overflow) {
     t.strokeStyle = C.overflow; t.lineWidth = 6 * u; t.setLineDash([20 * u, 10 * u]);
     t.strokeRect(f.x, f.y, f.w, f.h); t.setLineDash([]);
   }
 
-  return { l, lay, opt, accent: st.accent, scale, W, H, base, top, geo };
+  return { l, lay, opt, accent: st.accent, scale, W, H, base, top, geo, emboss: l.logo ? null : st.logo, tintLogo: st.logoTint === 'accent' };
 }
 
 /** 아웃풋 늘이기(FULL 등): 면을 원래 크기(인풋 위치)로 한 장에 그린 뒤, 면마다 지정한 크기로 늘려서 붙임.
@@ -167,7 +175,7 @@ function buildStretched(l: Led, lay: Layout, opt: GuideOptions, st: RenderStyle,
     t.strokeRect(f.x, f.y, f.w, f.h); t.setLineDash([]);
   }
   // 원·로고·링은 시트에 이미 그려짐 → 합성 단계에서는 끔
-  return { l, lay, opt: { ...opt, fitCircle: false, logo: false, rings: false }, accent: st.accent, scale, W, H, base, top, geo: [] };
+  return { l, lay, opt: { ...opt, fitCircle: false, logo: false, rings: false }, accent: st.accent, scale, W, H, base, top, geo: [], emboss: null, tintLogo: false };
 }
 
 /* ---------- 프레임 합성 ---------- */
@@ -252,35 +260,17 @@ export function drawFrame(ctx: CanvasRenderingContext2D, L: Layers, t: number, m
   }
 }
 
-/** 로고 원에서 바깥으로 퍼지는 링. 면 밖은 잘림. t 초, 주기 = 루프 길이 */
+/** 로고 원에서 바깥으로 퍼지는 마법 불꽃·연기·불씨. 면 밖은 잘림. t 초, 주기 = 루프 길이 */
 function drawRings(ctx: CanvasRenderingContext2D, L: Layers, t: number, master: number) {
   const s = L.scale;
-  const T = motionOf(L.l).loop, K = MOTION.ringCount;
+  const T = motionOf(L.l).loop, K = Math.max(1, Math.round(T / MOTION.burst));
   ctx.save();
   ctx.setTransform(s, 0, 0, s, 0, 0);
   for (const g of L.geo) {
     const { f } = g;
     ctx.save();
     ctx.beginPath(); ctx.rect(f.x, f.y, f.w, f.h); ctx.clip();
-    for (let k = 0; k < K; k++) {
-      const p = (((t / T) + k / K) % 1 + 1) % 1;
-      const R = g.r0 + Math.pow(p, 0.85) * (g.rMax - g.r0);
-      const a = master * Math.min(1, p * 12) * Math.pow(1 - p, 0.55);
-      if (a <= 0.01) continue;
-      const inner = Math.max(g.r0, R - g.bw);
-      const grad = ctx.createRadialGradient(g.cx, g.cy, inner, g.cx, g.cy, R);
-      // 진하고 쨍한 링: 안쪽 글로우 + 선명한 바깥 엣지 + 밝은 하이라이트
-      grad.addColorStop(0, hexA(L.accent, 0));
-      grad.addColorStop(0.45, hexA(L.accent, 0.38 * a));
-      grad.addColorStop(0.84, hexA(L.accent, 1 * a));
-      grad.addColorStop(0.93, hexA(mixHex(L.accent, '#FFFFFF', 0.35), 1 * a));
-      grad.addColorStop(1, hexA(L.accent, 0));
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(g.cx, g.cy, R, 0, Math.PI * 2);
-      ctx.arc(g.cx, g.cy, inner, 0, Math.PI * 2, true);
-      ctx.fill('evenodd');
-    }
+    drawMagic(ctx, g.cx, g.cy, g.r0, g.rMax, (((t / T) % 1) + 1) % 1, K, master, L.accent, f.index + 1);
     ctx.restore();
   }
   ctx.restore();
@@ -302,26 +292,11 @@ function drawFitCircles(ctx: CanvasRenderingContext2D, L: Layers) {
   ctx.restore();
 }
 
-/** 로고 원 배경. 정지 = 살짝 투명한 블랙(픽셀맵이 비침), 영상 = 어두운 보라+블랙 그라데이션이 돌며 숨쉼 */
+/** 로고 원 배경: 유광 철 테두리·로고 + 스테인드글라스. 정지 = 왼쪽 위에서 빛, 영상 = 빛이 루프 길이에 맞춰 한 바퀴 → 끊김 없음 */
 function drawDisc(ctx: CanvasRenderingContext2D, L: Layers, g: FaceGeo, t: number, animated: boolean) {
   const s = L.scale;
-  const cx = g.cx * s, cy = g.cy * s, r = g.r0 * s;
-  ctx.save();
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  if (!animated) {
-    ctx.fillStyle = GUIDE_COLORS.disc;
-  } else {
-    const ang = (t / motionOf(L.l).loop) * Math.PI * 2;       // 루프 길이에 맞춰 한 바퀴 → 끊김 없음
-    const ox = cx + Math.cos(ang) * r * 0.42, oy = cy + Math.sin(ang) * r * 0.42;
-    const pulse = 0.5 + 0.5 * Math.sin(ang * 2);
-    const grad = ctx.createRadialGradient(ox, oy, 0, cx, cy, r);
-    grad.addColorStop(0, hexA(mixHex(L.accent, '#000000', 0.45), 0.92));
-    grad.addColorStop(0.35 + 0.2 * pulse, hexA(mixHex(L.accent, '#000000', 0.78), 0.88));
-    grad.addColorStop(1, 'rgba(0,0,0,0.9)');
-    ctx.fillStyle = grad;
-  }
-  ctx.fill();
-  ctx.restore();
+  const ang = -Math.PI * 0.75 + (animated ? (t / motionOf(L.l).loop) * Math.PI * 2 : 0);
+  drawMetal(ctx, g.cx * s, g.cy * s, g.r0 * s, ang, L.accent, L.emboss, L.tintLogo);
 }
 
 /** a 와 b 를 k(0..1) 비율로 섞음 */
@@ -346,21 +321,32 @@ export function drawGuide(canvas: HTMLCanvasElement, l: Led, lay: Layout, opt: G
 }
 
 /* ---------- 그리기 요소 ---------- */
-/** 포인트 컬러에서 픽셀맵 색 4개 만들기 */
+/** 포인트 컬러에서 픽셀맵 색 만들기 */
 function pixelColors(accent: string) {
   const C = GUIDE_COLORS;
   const m = (k: number) => (k >= 0 ? mixHex(accent, '#000000', k) : mixHex(accent, '#FFFFFF', -k));
-  return { a: m(C.checkerDark), b: m(C.checkerLight), grid: m(C.gridMix), num: m(C.cabNumberMix) };
+  const plate = (k: number) => mixHex(mixHex(accent, '#5E6B63', C.plateGray), '#000000', k);
+  return { a: m(C.checkerDark), b: m(C.checkerLight), grid: m(C.gridMix), num: m(C.cabNumberMix), shine: m(C.shineMix), plateA: plate(C.plateDark), plateB: plate(C.plateLight) };
 }
 
 function drawFaceBase(ctx: CanvasRenderingContext2D, l: Led, f: FaceRect, opt: GuideOptions, pm: ReturnType<typeof pixelColors>) {
-  const cw = l.cabinet.pxW, ch = l.cabinet.pxH;
+  const C = GUIDE_COLORS, cw = l.cabinet.pxW, ch = l.cabinet.pxH;
+  const px = Math.max(cw, ch) * ctx.getTransform().a, plates = [armorPlates(px, pm.plateA, pm.shine), armorPlates(px, pm.plateB, pm.shine)];
   ctx.save();
+  ctx.imageSmoothingQuality = 'high';
   ctx.beginPath(); ctx.rect(f.x, f.y, f.w, f.h); ctx.clip(); // 픽셀 기준이라 마지막 캐비닛은 잘릴 수 있음
   for (let r = 0; r < f.rows - 1e-6; r++) for (let c = 0; c < f.cols - 1e-6; c++) {
-    ctx.fillStyle = (r + c) % 2 ? pm.b : pm.a;
-    ctx.fillRect(f.x + c * cw, f.y + r * ch, cw, ch);
+    const x = f.x + c * cw, y = f.y + r * ch, light = (r + c) % 2;
+    ctx.fillStyle = light ? pm.b : pm.a;
+    ctx.fillRect(x, y, cw, ch);
+    // 갑옷 판: 캐비닛 하나에 무늬 하나 (길쭉한 캐비닛이면 무늬도 같이 늘어남)
+    const k = Math.floor(Math.abs(Math.sin(c * 12.9898 + r * 78.233) * 43758.5453)) % plates[0].length;
+    ctx.drawImage(plates[light][k], x, y, cw, ch);
   }
+  // 갑옷이 휘어 보이게 면 전체에 은은한 명암
+  const g = ctx.createLinearGradient(f.x, f.y, f.x + f.w, f.y + f.h);
+  g.addColorStop(0, 'rgba(0,0,0,0.3)'); g.addColorStop(0.3, 'rgba(0,0,0,0)'); g.addColorStop(0.62, 'rgba(0,0,0,0.16)'); g.addColorStop(1, 'rgba(0,0,0,0.42)');
+  ctx.fillStyle = g; ctx.fillRect(f.x, f.y, f.w, f.h);
   ctx.strokeStyle = pm.grid; ctx.lineWidth = 1;
   ctx.beginPath();
   for (let c = 1; c < f.cols - 1e-6; c++) { const x = f.x + c * cw + 0.5; ctx.moveTo(x, f.y); ctx.lineTo(x, f.y + f.h); }
@@ -368,16 +354,20 @@ function drawFaceBase(ctx: CanvasRenderingContext2D, l: Led, f: FaceRect, opt: G
   ctx.stroke();
   if (opt.panelNumbers) {
     const fs = clamp(Math.min(cw, ch) * 0.1, 7, 48);
-    ctx.font = `500 ${fs}px ${F_MONO}`; ctx.fillStyle = pm.num;
+    ctx.font = `500 ${fs}px ${F_MONO}`;
     ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     const pad = Math.max(2, fs * 0.45);
-    for (let r = 0; r < f.rows - 1e-6; r++) for (let c = 0; c < f.cols - 1e-6; c++)
-      ctx.fillText(`${r + 1}-${c + 1}`, f.x + c * cw + pad, f.y + r * ch + pad);
+    for (let r = 0; r < f.rows - 1e-6; r++) for (let c = 0; c < f.cols - 1e-6; c++) {
+      // 무늬 위에서도 읽히게 번호 뒤에 검은 판
+      const s = `${r + 1}-${c + 1}`, x = f.x + c * cw, y = f.y + r * ch;
+      ctx.fillStyle = C.numBg; ctx.fillRect(x + 1, y + 1, ctx.measureText(s).width + pad * 2 - 1, fs + pad * 1.5);
+      ctx.fillStyle = pm.num; ctx.fillText(s, x + pad, y + pad);
+    }
   }
   ctx.restore();
 }
 
-function drawFaceMarks(ctx: CanvasRenderingContext2D, g: FaceGeo, opt: GuideOptions, u: number, accent: string, center: boolean) {
+function drawFaceMarks(ctx: CanvasRenderingContext2D, g: FaceGeo, opt: GuideOptions, u: number, accent: string, center: boolean, tagH: number) {
   const C = GUIDE_COLORS;
   const { x, y, w, h } = g.f;
   const { cx, cy } = g;
@@ -411,6 +401,11 @@ function drawFaceMarks(ctx: CanvasRenderingContext2D, g: FaceGeo, opt: GuideOpti
     ctx.fillRect(sx > 0 ? px : px - L, sy > 0 ? py : py - T, L, T);
     ctx.fillRect(sx > 0 ? px : px - T, sy > 0 ? py : py - L, T, L);
   }
+  // 네 귀퉁이 철 리벳: 캐비닛 번호와 하단 태그를 피해 안쪽에 하나씩
+  const R = clamp(m * 0.017, 4, 60), inset = Math.max(m * 0.036, clamp(u * 12.8, 7, 48) * 2 + R, tagH + R * 1.6), k = ctx.getTransform().a, stud = metalStud(R * 2 * k);
+  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = R * 0.5 * k; ctx.shadowOffsetY = R * 0.18 * k;
+  for (const [px, py, sx, sy] of corners) ctx.drawImage(stud, px + sx * inset - R, py + sy * inset - R, R * 2, R * 2);
+  ctx.restore();
   // 가로·세로 중앙 표시: 가늘고 날카로운 삼각형 (밑변 좁고 길게)
   const s = clamp(m * 0.02, 4, 60), b = s * 0.5, len = s * 2.4;
   ctx.beginPath();
@@ -429,16 +424,16 @@ function drawCenter(ctx: CanvasRenderingContext2D, l: Led, lay: Layout, g: FaceG
   let r = showLogo ? g.r0 : 0;
 
   if (showLogo) {
-    ctx.strokeStyle = st.accent; ctx.lineWidth = Math.max(2, r * 0.035);
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-    ctx.globalAlpha = 0.55; ctx.lineWidth = Math.max(1, r * 0.015);
-    ctx.beginPath(); ctx.arc(cx, cy, r * 0.86, 0, Math.PI * 2); ctx.stroke();
-    ctx.globalAlpha = 1;
-    if (st.logo) {
+    if (st.logo && l.logo) {   // 기본 로고는 원에 유광 철로 돌출됨 (drawDisc)
       const src: CanvasImageSource = st.logoTint === 'accent' ? tintedLogo(st.logo, st.accent) : st.logo;
       const lw = r * 1.32;
       const lh = lw * (st.logo.naturalHeight / st.logo.naturalWidth);
+      // 판 위에 떠 있는 것처럼 오른쪽 아래로 그림자 (그림자 값은 배율을 따라가지 않아 직접 곱함)
+      const k = ctx.getTransform().a;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = r * 0.07 * k; ctx.shadowOffsetX = r * 0.02 * k; ctx.shadowOffsetY = r * 0.03 * k;
       ctx.drawImage(src, cx - lw / 2, cy - lh / 2, lw, lh);
+      ctx.restore();
     }
   }
   if (!opt.faceLabels) return;
@@ -534,13 +529,14 @@ function drawGap(ctx: CanvasRenderingContext2D, g: GapRect, gapPx: number, u: nu
   ctx.restore();
 }
 
+const tagHeight = (lay: Layout) => Math.round(clamp(Math.min(lay.H, lay.W * 0.5) * 0.04, 16, 80));
 /** 하단 코너 태그: 좌하단 = 헤더(번호·헤더 문구·이름·가이드 종류), 우하단 = 정보. 각각 on/off.
  *  매 프레임 직접 그림 (작아서 가벼움). p = 등장 진행도 0..1 */
 function drawTags(ctx: CanvasRenderingContext2D, L: Layers, p = 1) {
   const { l, lay, opt, accent, scale: s } = L;
   if ((!opt.headerBars && !opt.infoTag) || p <= 0) return;
   const C = GUIDE_COLORS;
-  const th = Math.round(clamp(Math.min(lay.H, lay.W * 0.5) * 0.04, 16, 80));
+  const th = tagHeight(lay);
   const fs = th * 0.62;
   const pad = th * 0.45;
   ctx.save();

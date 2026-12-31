@@ -1,4 +1,4 @@
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 /** 공연: 프로젝트 안의 묶음. 안의 LED 가이드·보더가 같은 LED 해상도를 씀
  *  size 가 없으면 첫 LED(기준 LED)의 인풋 크기를 자동으로 사용 */
@@ -222,7 +222,7 @@ export interface Settings {
   logoTint: 'white' | 'accent';
 }
 
-export const DEFAULT_SETTINGS: Settings = { accent: '#5613C8', defaultPreset: 'UHD', logoTint: 'white' };
+export const DEFAULT_SETTINGS: Settings = { accent: '#1A9314', defaultPreset: 'UHD', logoTint: 'white' };
 
 export const DEFAULT_OPTIONS: GuideOptions = {
   panelNumbers: true,

@@ -69,6 +69,10 @@ const migrations: Record<number, (d: Data) => void> = {
   6: (d) => {
     if (!d.settings.accent || String(d.settings.accent).toUpperCase() === '#A855F7') d.settings.accent = '#5613C8';
   },
+  // v7: 기본 포인트 컬러 #5613C8 → 둠스데이 그린 #1A9314 (직접 바꾼 색은 유지)
+  7: (d) => {
+    if (!d.settings.accent || String(d.settings.accent).toUpperCase() === '#5613C8') d.settings.accent = '#1A9314';
+  },
 };
 
 export function migrate(d: Data, from: number): Data {
