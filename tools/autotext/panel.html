@@ -501,6 +501,9 @@
   // 문구 아래에 붙는 "특이사항 :" 줄. 여기부터는 송출 문구가 아니라 참고용 (카드에 작게 표시)
   const NOTE_LINE = /^[\s\-*·•※▶■\[(【<]*특이\s*사항[\s\])】>]*(?:[:：]\s*(.*))?$/;
 
+  // "ㅡ"만 있는 값·줄은 없는 것으로 (비슷하게 생긴 줄표도 같이)
+  const DASH = /^[ㅡᅳ\-–—―−ー一_]+$/;
+  const isDash = v => DASH.test(String(v ?? "").replace(/\s+/g, ""));
   function parseOne(chunk, A) {
     const raw = chunk.replace(/\r/g, "").trim();
     const lines = raw.split("\n");
@@ -512,7 +515,7 @@
       if (m && !/^https?$/i.test(m[1].trim())) {
         const label = m[1].trim();
         const name = keyOf(label, A) || label;
-        const v = m[2].trim();
+        const v = isDash(m[2]) ? "" : m[2].trim();
         found = true;
         if (name === "문구") {
           let rest = lines.slice(i + 1);
@@ -522,7 +525,10 @@
             if (note) it.fields.push({ k: "특이사항", v: note });
             rest = rest.slice(0, n);
           }
-          const body = [m[2], ...rest].map(s => s.trim()).join("\n").trim();
+          const bl = [m[2], ...rest].map(s => s.trim()), skip = l => !l || isDash(l);
+          while (bl.length && skip(bl[0])) bl.shift();               // 앞뒤에 "ㅡ"만 있는 줄은 뺌 (문구 중간은 그대로)
+          while (bl.length && skip(bl[bl.length - 1])) bl.pop();
+          const body = bl.join("\n");
           const r = richFromHints(body);
           it.text = r.text; if (r.rich) it.rich = r.rich;
           return it;
@@ -530,11 +536,11 @@
         if (name === "테이블") { it.table = v; last = null; continue; }
         last = { k: name, v };
         it.fields.push(last);
-      } else if (last && line.trim()) {
+      } else if (last && line.trim() && !isDash(line)) {
         last.v = (last.v ? last.v + "\n" : "") + line.trim();
       }
     }
-    if (!found) it.text = raw;                 // 형식 없이 문구만 붙여넣은 경우
+    if (!found && !isDash(raw)) it.text = raw;                 // 형식 없이 문구만 붙여넣은 경우
     return it;
   }
 
@@ -560,7 +566,7 @@
     return old.filter(([, v]) => v).map(([k, v]) => ({ k, v }));
   }
 
-  const isBlankVal = v => /^(|ㅡ+|-+|—+|–+|x|X|없음|無|해당없음|n\/a)$/i.test(String(v ?? "").trim());
+  const isBlankVal = v => isDash(v) || /^(|x|없음|無|해당없음|n\/a)$/i.test(String(v ?? "").trim());
 
   // ---------- 글자별 크기 ----------
   // 문구 줄 끝(또는 앞)에 "(가장크게)", "(작게)" 같은 표시가 있으면 그 줄 크기로 바꾸고 표시는 지움
@@ -675,7 +681,7 @@
       const fx = !f ? "" : k === "문구폼" ? formCss(String(f.v)) : k === "전용전광" && isVip(String(f.v)) ? "background:#fff;--fg:#111" : "";
       return `<div class="f k-${KIND[k]}${f ? "" : " blank"}${fx ? " fx" : ""}"${fx ? ` style="${fx}"` : ""}><dt>${esc(k)}</dt><dd${f ? ` title="${esc(f.v)}"` : ""}>${!f ? "" : k === "전용전광" && fx ? "VVIP" : esc(f.v.replace(/\s+/g, " "))}</dd></div>`;
     }).join("");
-    return `<div class="ihead"><div class="tbl" title="${esc(it.table)}">${esc(it.table || "—")}</div>${small ? `<div class="smalls">${small}</div>` : ""}</div>` +
+    return `<div class="ihead"><div class="tbl" title="${esc(it.table)}">${esc(isDash(it.table) ? "—" : it.table || "—")}</div>${small ? `<div class="smalls">${small}</div>` : ""}</div>` +
       `<dl class="fields" style="margin:0">${tiles}</dl>`;
   }
 
@@ -855,7 +861,7 @@
   // ---------- 사진 ----------
   const drawPhoto = ZR.drawPhoto;
 
-  const needsPhoto = it => fieldsOf(it).some(f => f.k === "사진" && String(f.v || "").trim() && !/^(없음|x|-|no|n)$/i.test(String(f.v).trim()));
+  const needsPhoto = it => fieldsOf(it).some(f => f.k === "사진" && !isBlankVal(f.v) && !/^(no|n)$/i.test(String(f.v).trim()));
 
   function photoColHtml(it) {
     const on = state.photoLiveId === it.id;
