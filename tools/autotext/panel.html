@@ -657,8 +657,8 @@
     // 국기 전체가 칸 높이에 맞게 들어가고, 위에 나라색을 옅게 덮음
     return { re, css: `background:linear-gradient(90deg, ${bg} calc(100% - 42px), ${bg}38 calc(100% - 30px)), url(${url}) right center / auto 100% no-repeat, ${bg};--fg:${fg}` };
   });
-  // 전용전광: VVIP = 하얀색
-  const boardCss = v => /v\s*v\s*i\s*p|브이\s*브이\s*아이\s*피/i.test(v) ? "background:#fff;--fg:#111" : "";
+  // 전용전광: VIP·VVIP가 들어가면 표기는 모두 "VVIP", 하얀색 (원래 적힌 글은 마우스를 올리면 보임)
+  const isVip = v => /v\s*i\s*p|브이\s*아이\s*피/i.test(v);
   const formCss = v => FORMS.find(f => f.re.test(v))?.css || "";
 
   function infoHtml(it) {
@@ -672,8 +672,8 @@
       .map(f => `<span class="small-f" title="${esc(f.v)}"><span>${esc(f.k)}</span> ${esc(f.v).replace(/\n/g, " ")}</span>`).join("");
     const tiles = SLOTS.map(k => {
       const f = all.find(x => x.k === k);
-      const fx = !f ? "" : k === "문구폼" ? formCss(String(f.v)) : k === "전용전광" ? boardCss(String(f.v)) : "";
-      return `<div class="f k-${KIND[k]}${f ? "" : " blank"}${fx ? " fx" : ""}"${fx ? ` style="${fx}"` : ""}><dt>${esc(k)}</dt><dd${f ? ` title="${esc(f.v)}"` : ""}>${f ? esc(f.v.replace(/\s+/g, " ")) : ""}</dd></div>`;
+      const fx = !f ? "" : k === "문구폼" ? formCss(String(f.v)) : k === "전용전광" && isVip(String(f.v)) ? "background:#fff;--fg:#111" : "";
+      return `<div class="f k-${KIND[k]}${f ? "" : " blank"}${fx ? " fx" : ""}"${fx ? ` style="${fx}"` : ""}><dt>${esc(k)}</dt><dd${f ? ` title="${esc(f.v)}"` : ""}>${!f ? "" : k === "전용전광" && fx ? "VVIP" : esc(f.v.replace(/\s+/g, " "))}</dd></div>`;
     }).join("");
     return `<div class="ihead"><div class="tbl" title="${esc(it.table)}">${esc(it.table || "—")}</div>${small ? `<div class="smalls">${small}</div>` : ""}</div>` +
       `<dl class="fields" style="margin:0">${tiles}</dl>`;
