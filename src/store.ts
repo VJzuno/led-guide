@@ -6,6 +6,7 @@ import {
 } from './types';
 import { newLayer } from './border';
 import { inputLayout } from './layout';
+import { ACE_ID, viewLed, viewBorder } from './acemap';
 
 export interface State {
   ready: boolean;
@@ -85,31 +86,7 @@ export function toast(msg: string) {
 
 /* ---------- 조회 ---------- */
 /** ACE 탭 전용 프로젝트 (행사 목록에는 안 보임). 내용은 ace.ts */
-export const ACE_ID = 'ace-input';
-/** ACE 인풋맵에서 뺀 서클 면 6개 (f10~f15). 저장된 데이터는 건드리지 않고 꺼낼 때만 빼서, 기기끼리 덮어쓸 일이 없음 */
-const ACE_CIRCLES: Record<string, string> = {
-  'ace-input-f10': '0,1488,4416,96', 'ace-input-f11': '672,1604,3072,96', 'ace-input-f12': '1248,1721,1920,96',
-  'ace-input-f13': '10,1841,4406,90', 'ace-input-f14': '672,1955,3072,90', 'ace-input-f15': '1248,2074,1920,90',
-};
-/** 남은 면에 맞춘 캔버스. 왼쪽 dx 만큼 잘라냄. 내용은 3097×1399 인데 영상은 짝수 크기여야 해서 1px 올림 */
-export const ACE_FIT = { dx: 684, w: 3098, h: 1400 };
-const circleRects = new Set(Object.values(ACE_CIRCLES));
-const trimmed = new WeakMap<object, any>();
-const trim = <T extends object>(o: T, make: () => T): T => { let v = trimmed.get(o); if (!v) trimmed.set(o, v = make()); return v; };
-const viewLed = (l: Led): Led => l.id !== ACE_ID + '-led' || !l.faces.some((f) => ACE_CIRCLES[f.id]) ? l
-  : trim(l, () => ({
-    ...l, faces: l.faces.filter((f) => !ACE_CIRCLES[f.id]),
-    input: {
-      ...l.input, canvas: { mode: 'custom', w: ACE_FIT.w, h: ACE_FIT.h },
-      manual: l.input.manual && Object.fromEntries(Object.entries(l.input.manual).filter(([k]) => !ACE_CIRCLES[k]).map(([k, v]) => [k, { x: v.x - ACE_FIT.dx, y: v.y }])),
-    },
-  }));
-const isCircleWin = (w: { x: number; y: number; w: number; h: number }) => circleRects.has([w.x, w.y, w.w, w.h].join());
-const viewBorder = (b: BorderSet): BorderSet => b.id !== ACE_ID + '-border' || !b.layers.some((l) => l.wins.some(isCircleWin)) ? b
-  : trim(b, () => ({
-    ...b, W: ACE_FIT.w, H: ACE_FIT.h,
-    layers: b.layers.map((l) => ({ ...l, wins: l.wins.filter((w) => !isCircleWin(w)).map((w) => ({ ...w, x: w.x - ACE_FIT.dx })) })),
-  }));
+export { ACE_ID };
 export const liveProjects = () =>
   state.projects.filter((p) => !p.deletedAt && p.id !== ACE_ID).sort((a, b) => a.order - b.order || a.createdAt - b.createdAt);
 export const ledsOf = (projectId: string) =>

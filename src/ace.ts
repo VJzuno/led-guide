@@ -1,22 +1,9 @@
 /** CLUB ACE 고정 인풋맵: ACE 탭에서 바로 여는 프로젝트 하나 (LED 1개 · 면 9개 + Border)
  *  - id 와 시각이 고정이라 기기마다 만들어도 하나로 합쳐지고, 이미 고친 값(클라우드)이 있으면 그쪽이 이김 */
-import { emit, getProject, getLed, getBorder, newLed, addLed, addBorder, saveProject, restoreProject, ACE_ID, ACE_FIT } from './store';
+import { emit, getProject, getLed, getBorder, newLed, addLed, addBorder, saveProject, restoreProject } from './store';
+import { ACE_ID, ACE_FACES as FACES, ACE_W as W, ACE_H as H } from './acemap';
 import { facesToWins, newLayer } from './border';
 import { inputLayout } from './layout';
-
-const { w: W, h: H } = ACE_FIT;
-/** ACE_Input_261220_Ver.Z1 에서 서클을 빼고 남은 면에 맞춰 자름 (원본 x − 684) : 이름, x, y, 가로, 세로 */
-const FACES: [string, number, number, number, number][] = [
-  ['Main_L', 0, 129, 766, 254],
-  ['MAIN', 788, 0, 1472, 512],
-  ['Main_R', 2280, 129, 766, 254],
-  ['Side_L', 234, 532, 1280, 160],
-  ['Side_R', 1535, 532, 1280, 160],
-  ['BAR_L', 234, 711, 1280, 160],
-  ['BAR_R', 1535, 711, 1280, 160],
-  ['DJ_Back', 788, 892, 1472, 507],
-  ['Sub_Bar', 2267, 1054, 830, 251],
-];
 
 export function ensureAce() {
   const p = getProject(ACE_ID);
