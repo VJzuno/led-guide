@@ -29,6 +29,7 @@ import { InputGuide } from './ui/InputGuide';
 import { OutputGuide } from './ui/OutputGuide';
 import { Recent } from './ui/Recent';
 import { Menu } from './ui/Menu';
+import { Favs } from './ui/Favs';
 
 /* ---------- 서비스 워커: 새 버전이 있으면 배너 ---------- */
 let updateSW: ((reload?: boolean) => Promise<void>) | undefined;
@@ -164,6 +165,7 @@ function App() {
         {tabs.map(([k, href, ic, label]) => (
           <a key={k} href={'#' + href} class={tab === k ? 'on' : ''}><span class="tab-ic"><Icon name={ic} />{k === 'menu' && !onFirebaseHost() && !isLinked() && needsBackup() && <i class="dot" />}</span>{label}</a>
         ))}
+        <Favs route={route} />
       </nav>
       {s.updateReady && (
         /* 하단 토스트 (상단은 다이내믹 아일랜드 근처라 잘 안 눌림). 토스트 전체를 눌러도 새로고침 */

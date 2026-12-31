@@ -1229,3 +1229,17 @@ button.proj-desc:hover { background: rgba(255,255,255,.05); }
 .proj-desc-in { background: #111; outline: none; box-shadow: inset 0 0 0 2px var(--ar-mint); resize: none; overflow: hidden; }
 @media (max-width: 599px) { .proj-desc { font-size: 16px; } }
 .show-desc { width: calc(100% + 8px); margin: 2px 0 2px -8px; padding: 4px 8px; }
+
+/* 즐겨찾기 (컴퓨터 왼쪽 바, 더보기 아래). 폰에서는 안 보임 */
+.favs, .fav-menu { display: none; }
+@media (min-width: 1024px) {
+  .tabbar { overflow-y: auto; scrollbar-width: none; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .favs { display: flex; flex-direction: column; gap: 2px; flex: none; margin: 6px 4px 0; padding-top: 10px; border-top: 1px solid var(--sep, rgba(255,255,255,.12)); }
+  .tabbar .favs a { min-height: 58px; font-size: 10.5px; }
+  .tabbar .favs .tab-ic svg { width: 20px; height: 20px; }
+  .favs .fav-name { max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fav-menu { display: block; position: fixed; z-index: 200; min-width: 190px; padding: 6px; border-radius: 8px; background: #2c2c2c; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 12px 32px rgba(0,0,0,.6); text-align: left; }
+  .fav-menu-t { padding: 6px 10px 4px; font-size: 11px; color: #9a9a9a; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fav-menu button { display: block; width: 100%; padding: 10px; border: 0; border-radius: 5px; background: transparent; color: #eee; font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+  .fav-menu button:hover { background: color-mix(in srgb, var(--ar-mint, #7FFFD2) 22%, transparent); }
+}
