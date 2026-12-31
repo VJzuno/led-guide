@@ -13,8 +13,8 @@ type Item = { id: string; text?: string; photo?: { file: string } | null; usedAt
 type State = {
   items: Item[]; liveId: string | null; liveText: string;
   style: Record<string, unknown>; aliases: string | null; photoLiveId: string | null;
-  /** 연출(송출한 카드) 수. day = 영업일, today = 그날 수 */
-  stats?: { total: number; day: string; today: number };
+  /** 연출(송출한 카드) 수. day = 영업일, today = 그날 수, year = 그 영업일이 속한 해의 수 */
+  stats?: { total: number; day: string; today: number; year?: number };
   /** 붙여넣어 두고 보는 연출 순서 메모 (송출과 무관) */
   order?: string;
 };
@@ -55,13 +55,22 @@ let connected = false;
 const setConn = (ok: boolean) => { connected = ok; connSubs.forEach((f) => f(ok)); };
 const notify = () => { const s = JSON.parse(JSON.stringify(state)); subs.forEach((f) => f(s)); };
 
+/* 서버 기록을 받기 전(loaded=false)에 누른 건 화면에만 먼저 보이고 모아 둠 → 받은 뒤 그 위에 다시 적용해서 올림.
+ * (예전엔 빈 상태가 그대로 올라가 목록·누적이 통째로 지워질 수 있었음) */
+let loaded = false, existed = false;
+const early: any[] = [];
 if (stateRef) {
   onSnapshot(stateRef, { includeMetadataChanges: true }, (snap) => {
     if (!snap.metadata.fromCache) setConn(true);
     if (snap.metadata.hasPendingWrites) return; // 내가 방금 보낸 것
     const d = snap.data();
-    if (d?.json) { try { state = { ...fresh(), ...JSON.parse(d.json) }; } catch { /* ignore */ } }
-    else if (!snap.exists()) state = fresh();
+    if (!d && snap.metadata.fromCache) return; // 오프라인이라 아직 모름: '없음'으로 보지 않음
+    if (d?.json) { try { state = { ...fresh(), ...JSON.parse(d.json) }; } catch { return; } existed = true; } // 못 읽으면 덮어쓰지 않게 그대로 둠
+    else if (!d && (existed || !loaded)) { state = fresh(); existed = false; }
+    if (!loaded && !snap.metadata.fromCache) {
+      loaded = true;
+      if (early.length) { early.splice(0).forEach(apply); void write(); }
+    }
     notify();
   }, () => setConn(false));
 }
@@ -69,7 +78,7 @@ if (stateRef) {
 /* 쓰기: 한 번에 하나만 보내고, 보내는 동안 바뀐 건 끝나자마자 최신 상태로 한 번 더 (빠른 슬라이더도 밀리지 않게) */
 let writing = false, dirty = false;
 async function write() {
-  if (!stateRef || !user) return;
+  if (!stateRef || !user || !loaded) return;
   if (writing) { dirty = true; return; }
   writing = true;
   try {
@@ -91,11 +100,14 @@ const bizDay = (t: number) => { const d = new Date(t - 12 * 3600_000); return `$
 /** 지금까지의 수. 처음이면 목록에 남아 있는 송출 기록(usedAt)으로 시작 */
 function statsOf(S: State) {
   const day = bizDay(Date.now());
-  if (!S.stats) {
-    const used = S.items.filter((i) => i.usedAt);
-    return { total: used.length, day, today: used.filter((i) => bizDay(i.usedAt!) === day).length };
-  }
-  return S.stats.day === day ? { ...S.stats } : { total: S.stats.total, day, today: 0 };
+  const yr = (d: string) => d.split('-')[0];
+  const used = S.items.filter((i) => i.usedAt).map((i) => bizDay(i.usedAt!));
+  if (!S.stats) return { total: used.length, day, today: used.filter((d) => d === day).length, year: used.filter((d) => yr(d) === yr(day)).length };
+  const { total, day: was } = S.stats, today = was === day ? S.stats.today : 0;
+  // 올해 수가 없던 예전 기록: 2026년에 세기 시작했으니 2026년이면 전부 올해 것
+  const year = yr(was) !== yr(day) ? 0
+    : S.stats.year ?? (yr(day) === '2026' ? total : Math.min(total, Math.max(today, used.filter((d) => yr(d) === yr(day)).length)));
+  return { total, day, today, year };
 }
 
 /** 예전 server.js 의 apply() 그대로 + 연출 수 */
@@ -105,7 +117,7 @@ function apply(cmd: any) {
   switch (cmd.type) {
     case 'add': {
       const list = Array.isArray(cmd.items) ? cmd.items : [cmd.item];
-      for (const it of list) if (it) S.items.push({ ...it, id: uid(), createdAt: Date.now() });
+      for (const it of list) if (it) S.items.push({ ...it, id: it.id || uid(), createdAt: Date.now() });
       break;
     }
     case 'update': {
@@ -134,7 +146,7 @@ function apply(cmd: any) {
     }
     case 'live': {
       const it = S.items.find((i) => i.id === cmd.id);
-      if (it) { S.liveId = it.id; S.liveText = it.text || ''; if (!it.usedAt) { S.stats.total++; S.stats.today++; } it.usedAt = Date.now(); S.photoLiveId = it.photo ? it.id : null; }
+      if (it) { S.liveId = it.id; S.liveText = it.text || ''; if (!it.usedAt) { S.stats.total++; S.stats.today++; S.stats.year!++; } it.usedAt = Date.now(); S.photoLiveId = it.photo ? it.id : null; }
       break;
     }
     case 'liveText': S.liveId = null; S.liveText = String(cmd.text || ''); break;
@@ -148,6 +160,14 @@ function apply(cmd: any) {
       break;
     }
     case 'aliases': S.aliases = cmd.aliases == null ? null : String(cmd.aliases); break;
+    case 'orderAdd': S.order = [S.order, ...(cmd.lines || [])].filter(Boolean).join('\n'); break;
+    // 숫자 직접 고치기 (총 누적은 올해보다, 올해는 오늘보다 작을 수 없음)
+    case 'stats': {
+      const n = Math.max(0, Math.floor(+cmd.value || 0)), t = S.stats;
+      if (cmd.key === 'total') t.total = Math.max(n, t.year!);
+      if (cmd.key === 'year') { t.year = Math.max(n, t.today); t.total = Math.max(t.total, t.year); }
+      break;
+    }
     case 'order': S.order = String(cmd.text || ''); break;
     case 'style': S.style = { ...S.style, ...(cmd.style || {}) }; break;
   }
@@ -155,6 +175,8 @@ function apply(cmd: any) {
 
 async function cmd(c: any) {
   if (!user) toastNeedLogin(); // 로그인 전에도 조작판에서는 바로 보이게 (송출 화면으로는 안 나감)
+  if (c.type === 'add') c = { type: 'add', items: (Array.isArray(c.items) ? c.items : [c.item]).filter(Boolean).map((i: any) => ({ ...i, id: uid() })) };
+  if (!loaded) early.push(c);
   apply(c);
   notify();
   await write();
