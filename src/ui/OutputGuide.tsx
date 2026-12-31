@@ -2,7 +2,7 @@ import { useStore, getLed, getProject, updateLed } from '../store';
 import { outputLayout, coordsText, fullFit } from '../layout';
 import { copyText } from '../export';
 import type { Led, OutputPreset, Flow, Align } from '../types';
-import { TopBar, NumInput, Seg, Section, OptionToggles, TypoControls, GuidePreview, ExportButtons, LogoPicker, go } from './common';
+import { TopBar, NumInput, FaceGeo, Seg, Section, OptionToggles, TypoControls, GuidePreview, ExportButtons, LogoPicker, go } from './common';
 import { FrameTestExport } from './FrameTest';
 
 export function OutputGuide({ id }: { id: string }) {
@@ -18,7 +18,7 @@ export function OutputGuide({ id }: { id: string }) {
       <TopBar title={`${l.number} ${l.name}`} rename={{ value: l.name, prefix: `${l.number} `, save: (v) => updateLed(l.id, (x) => ({ ...x, name: v })) }} sub={`${getProject(l.projectId)?.name ?? ''} · ② 아웃풋 가이드`} back={`/led/${id}/in`}
         right={<button class="btn" onClick={() => go(`/led/${id}/in`)}>← ① 인풋</button>} />
 
-<div class="ed">
+<div class="ed geo-first">
       <div class="ed-main">
       {/* 1. 출력 캔버스 크기 먼저 */}
       <div class="canvas-row">
@@ -55,7 +55,18 @@ export function OutputGuide({ id }: { id: string }) {
 
       </div>
       <div class="ed-side">
-      {/* 3. 자동 배치 규칙 */}
+      {/* 3. 사이즈·위치 먼저 */}
+      <Section title="LED 사이즈 · 위치" sub={`${lay.faces.length}개 · 픽셀`} open>
+        {lay.faces.map((f, i) => (
+          <div class="face-row geo-row out" key={f.face.id}>
+            <span class="idx">{i + 1}</span>
+            <span class="fname">{f.face.name || '—'}</span>
+            <FaceGeo led={l} kind="OUT" id={f.face.id} />
+          </div>
+        ))}
+      </Section>
+
+      {/* 자동 배치 규칙 */}
       <Section title="자동 배치" sub={o.manual ? '수동 배치 중' : undefined} open>
         <div class="opt-grid">
           <span class="lbl">갭</span>
@@ -72,7 +83,7 @@ export function OutputGuide({ id }: { id: string }) {
       </Section>
 
       {/* 4. 접힌 섹션 */}
-      <Section title="센터 로고" sub="켜기 · 끄기 · LED별 크기" open>
+      <Section title="센터 로고" sub="켜기 · 끄기 · LED별 크기">
         <LogoPicker led={l} kind="output" />
       </Section>
       <Section title="표시 옵션" sub="원 · 라벨 · 태그">

@@ -198,6 +198,37 @@ export function TextField({ label, value, onChange, full, placeholder }: {
   );
 }
 
+/** LED 면 하나의 크기·위치 칸 (W · H · X · Y). 위치를 바꾸면 지금 배치를 전부 고정한 뒤 그 면만 옮김 */
+export function FaceGeo({ led, kind, id }: { led: Led; kind: GuideKind; id: string }) {
+  const lay = layoutFor(led, kind), key = kind === 'IN' ? 'input' : 'output';
+  const f = lay.faces.find((x) => x.face.id === id);
+  if (!f) return null;
+  const setPos = (p: { x?: number; y?: number }) => updateLed(led.id, (x) => {
+    x[key].manual = {
+      ...(x[key].manual || Object.fromEntries(lay.faces.map((fr) => [fr.face.id, { x: fr.x, y: fr.y }]))),
+      [id]: { x: f.x, y: f.y, ...p },
+    };
+    return x;
+  });
+  const setSize = (p: { w?: number; h?: number }) => updateLed(led.id, (x) => {
+    if (kind === 'IN') Object.assign(x.faces.find((y) => y.id === id)!, p);
+    else {
+      // 크기를 바꿔도 다른 면이 밀리지 않게 배치 고정
+      if (!x.output.manual) x.output.manual = Object.fromEntries(lay.faces.map((fr) => [fr.face.id, { x: fr.x, y: fr.y }]));
+      x.output.size = { ...(x.output.size || {}), [id]: { w: f.w, h: f.h, ...p } };
+    }
+    return x;
+  });
+  return (
+    <div class="geo">
+      <label><i>W</i><NumInput value={kind === 'IN' ? f.face.w : f.w} min={1} aria={`${f.face.name} W`} onChange={(v) => setSize({ w: v })} /></label>
+      <label><i>H</i><NumInput value={kind === 'IN' ? f.face.h : f.h} min={1} aria={`${f.face.name} H`} onChange={(v) => setSize({ h: v })} /></label>
+      <label><i>X</i><NumInput value={f.x} min={-99999} aria={`${f.face.name} X`} onChange={(v) => setPos({ x: v })} /></label>
+      <label><i>Y</i><NumInput value={f.y} min={-99999} aria={`${f.face.name} Y`} onChange={(v) => setPos({ y: v })} /></label>
+    </div>
+  );
+}
+
 export function Seg<T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
     <div class="seg" role="tablist">

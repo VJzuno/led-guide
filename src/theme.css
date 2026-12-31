@@ -1262,3 +1262,32 @@ button.proj-desc:hover { background: rgba(255,255,255,.05); }
 .pick-l button:hover { background: rgba(255,255,255,.1); }
 .pick-l b { font-weight: 600; text-align: right; }
 .pick-l span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* LED 사이즈·위치: 이름 줄 + W H X Y 줄 */
+.face-row.geo-row, .ed-side .face-row.geo-row { grid-template-columns: 18px minmax(0, 1fr) auto auto; grid-template-areas: "i n c b" ". s s g"; gap: 6px 8px; padding: 9px 0; }
+.face-row.geo-row.out, .ed-side .face-row.geo-row.out { grid-template-areas: "i n n n" ". s s s"; }
+.geo-row .idx { grid-area: i; }
+.geo-row .fname { grid-area: n; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.geo-row .cab { grid-area: c; padding: 0 !important; }
+.geo-row .fbtn { grid-area: b; align-self: center !important; }
+.geo-row .fgap { grid-area: g; }
+.geo { grid-area: s; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.geo label { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.geo i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--ar-mint, #7FFFD2); flex: none; }
+.geo .num-wrap { flex: 1; min-width: 0; }
+.geo .input { width: 100%; min-height: 38px; padding: 0 8px; font-size: 14px; }
+@media (max-width: 560px) {
+  .ed-side .face-row.geo-row { grid-template-columns: 18px minmax(0, 1fr) auto; grid-template-areas: "i n b" ". s s" ". c g"; }
+  .ed-side .face-row.geo-row.out { grid-template-areas: "i n n" ". s s"; }
+  .geo-row .cab { text-align: left; }
+  .geo .input { padding: 0 5px; }
+}
+/* 폰·태블릿: 미리보기 → LED 사이즈·위치 → 추출 버튼 → 나머지 설정 순서 */
+@media (max-width: 1023.98px) {
+  .ed.geo-first { display: flex; flex-direction: column; align-items: stretch; }
+  .ed.geo-first > .ed-side { display: contents; }
+  .ed.geo-first .preview-wrap ~ *, .ed.geo-first .ed-side > * { order: 3; }
+  .ed.geo-first .ed-side > .sec:first-child { order: 1; }
+  .ed.geo-first .ed-main > .preview-wrap ~ * { order: 2; }
+  .ed.geo-first .ed-main > .stat, .ed.geo-first .ed-main > .warn { order: 0; }
+}

@@ -3,7 +3,7 @@ import { inputLayout, coordsText, totalCabinets, cabCount, fmtCab, meters } from
 import { copyText } from '../export';
 import type { Led } from '../types';
 import {
-  TopBar, NumField, NumInput, PairField, TextField, Seg, Section, OptionToggles, TypoControls,
+  TopBar, NumField, NumInput, FaceGeo, PairField, TextField, Seg, Section, OptionToggles, TypoControls,
   GuidePreview, ExportButtons, LogoPicker, MotionControls, go,
 } from './common';
 import { ImportMapButton } from './ImportMap';
@@ -24,7 +24,7 @@ export function InputGuide({ id }: { id: string }) {
       <TopBar title={`${l.number} ${l.name}`} rename={{ value: l.name, prefix: `${l.number} `, save: (v) => updateLed(l.id, (x) => ({ ...x, name: v })) }} sub={`${getProject(l.projectId)?.name ?? ''} · ① 인풋 가이드`} back={`/project/${l.projectId}`}
         right={<button class="btn" onClick={() => go(`/led/${id}/out`)}>② 아웃풋 →</button>} />
 
-<div class="ed">
+<div class="ed geo-first">
       <div class="ed-main">
       {/* 1. 인풋 캔버스 크기 먼저 (Resolume 컴포지션처럼) */}
       <div class="canvas-row">
@@ -59,42 +59,17 @@ export function InputGuide({ id }: { id: string }) {
 
       </div>
       <div class="ed-side">
-      {/* 3. 입력 */}
-      <Section title="LED 정보 · 캐비닛" open>
-        <div class="fields auto">
-          <TextField label="번호" value={l.number} onChange={(v) => up((x) => { x.number = v; })} />
-          <TextField label="LED 이름" value={l.name} onChange={(v) => up((x) => { x.name = v; })} />
-          <TextField label="헤더 문구" value={l.header} placeholder="공연명" onChange={(v) => up((x) => { x.header = v; })} />
-          <TextField label="피치 / 모델" value={l.pitchModel} placeholder="P3.9" onChange={(v) => up((x) => { x.pitchModel = v; })} />
-          <PairField label="캐비닛" unit="PX" a={l.cabinet.pxW} b={l.cabinet.pxH}
-            onA={(v) => up((x) => { x.cabinet.pxW = v; })} onB={(v) => up((x) => { x.cabinet.pxH = v; })} />
-          <PairField label="캐비닛" unit="MM" a={l.cabinet.mmW} b={l.cabinet.mmH} int={false}
-            onA={(v) => up((x) => { x.cabinet.mmW = v; })} onB={(v) => up((x) => { x.cabinet.mmH = v; })} />
-          <NumField label="갭 PX" value={l.gapPx} min={0} onChange={(v) => up((x) => { x.gapPx = v; })} />
-        </div>
-      </Section>
-
-      <Section title="센터 로고" sub="켜기 · 끄기 · LED별 크기" open>
-        <LogoPicker led={l} kind="input" />
-      </Section>
-
-      <Section title="LED 면" sub={`${l.faces.length}개 · 픽셀 기준 · 왼쪽 → 오른쪽`} open>
-        <div class="face-head"><span>#</span><span>LED 명</span><span>W × H (PX)</span><span>앞 갭</span><span /></div>
+      {/* 3. 사이즈·위치 먼저 → LED 정보 → 로고(접힘) */}
+      <Section title="LED 사이즈 · 위치" sub={`${l.faces.length}개 · 픽셀`} open>
         {l.faces.map((f, i) => {
           const cc = cabCount(l, f);
           return (
-            <div class="face-row" key={f.id}>
+            <div class="face-row geo-row" key={f.id}>
               <span class="idx">{i + 1}</span>
               <input class="input fname" value={f.name} autoCapitalize="characters" aria-label="LED 명"
                 onInput={(e) => up((x) => { x.faces[i].name = (e.target as HTMLInputElement).value; })} />
-              <div class="fsize">
-                <div class="pair-row">
-                  <NumInput value={f.w} min={1} aria="W 픽셀" onChange={(v) => up((x) => { x.faces[i].w = v; })} />
-                  <span class="x">×</span>
-                  <NumInput value={f.h} min={1} aria="H 픽셀" onChange={(v) => up((x) => { x.faces[i].h = v; })} />
-                </div>
-                <span class="cab">{fmtCab(cc.c)}×{fmtCab(cc.r)} CAB</span>
-              </div>
+              <span class="cab">{fmtCab(cc.c)}×{fmtCab(cc.r)} CAB</span>
+              <FaceGeo led={l} kind="IN" id={f.id} />
               <button class={'chip fgap' + (f.gapBefore && i > 0 ? ' on' : '')} disabled={i === 0}
                 onClick={() => up((x) => { x.faces[i].gapBefore = !x.faces[i].gapBefore; })}>{f.gapBefore && i > 0 ? '갭 ON' : '갭 OFF'}</button>
               <div class="row fbtn" style="gap:2px">
@@ -114,7 +89,25 @@ export function InputGuide({ id }: { id: string }) {
         })}>+ 면 추가</button>
       </Section>
 
+      <Section title="LED 정보 · 캐비닛" open>
+        <div class="fields auto">
+          <TextField label="번호" value={l.number} onChange={(v) => up((x) => { x.number = v; })} />
+          <TextField label="LED 이름" value={l.name} onChange={(v) => up((x) => { x.name = v; })} />
+          <TextField label="헤더 문구" value={l.header} placeholder="공연명" onChange={(v) => up((x) => { x.header = v; })} />
+          <TextField label="피치 / 모델" value={l.pitchModel} placeholder="P3.9" onChange={(v) => up((x) => { x.pitchModel = v; })} />
+          <PairField label="캐비닛" unit="PX" a={l.cabinet.pxW} b={l.cabinet.pxH}
+            onA={(v) => up((x) => { x.cabinet.pxW = v; })} onB={(v) => up((x) => { x.cabinet.pxH = v; })} />
+          <PairField label="캐비닛" unit="MM" a={l.cabinet.mmW} b={l.cabinet.mmH} int={false}
+            onA={(v) => up((x) => { x.cabinet.mmW = v; })} onB={(v) => up((x) => { x.cabinet.mmH = v; })} />
+          <NumField label="갭 PX" value={l.gapPx} min={0} onChange={(v) => up((x) => { x.gapPx = v; })} />
+        </div>
+      </Section>
+
       {/* 4. 접힌 섹션 */}
+      <Section title="센터 로고" sub="켜기 · 끄기 · LED별 크기">
+        <LogoPicker led={l} kind="input" />
+      </Section>
+
       <Section title="표시 옵션" sub="원 · 라벨 · 태그">
         <OptionToggles opt={l.input.options} onChange={(o) => up((x) => { x.input.options = o; })} />
       </Section>
