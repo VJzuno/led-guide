@@ -640,8 +640,17 @@
     [/태국|타이(?!완)|thai/i, "#29235c", "#fff", box(0, 0, 60, 40, "#a51931") + box(0, 6.7, 60, 26.6, "#fff") + box(0, 13.3, 60, 13.4, "#2d2a4a")],
     [/한국|대한민국|태극|korea/i, "#f1f1f1", "#111", box(0, 0, 60, 40, "#fff") + `<g transform="rotate(33.7 30 20)"><circle cx="30" cy="20" r="10" fill="#0047a0"/><path fill="#cd2e3a" d="M20 20A10 10 0 0 1 40 20 5 5 0 0 1 30 20 5 5 0 0 0 20 20Z"/></g>` + trig(13, 8.7, -56.3, [1, 1, 1]) + trig(47, 31.3, -56.3, [0, 0, 0]) + trig(47, 8.7, 56.3, [0, 1, 0]) + trig(13, 31.3, 56.3, [1, 0, 1])],
     [/홍콩|hong\s*kong/i, "#cc1224", "#fff", box(0, 0, 60, 40, "#de2910") + [0, 72, 144, 216, 288].map(a => `<path fill="#fff" transform="rotate(${a} 30 20)" d="M30 20C24 15 25 8 31 7 36 9 35 15 30 20Z"/>`).join("")],
+    // 술 문구폼 (ACE 문구폼 영상의 키컬러). 띄어쓰기·"알망" 유무와 상관없이 이름만 있으면 맞춤. 좁은 이름부터
+    [/(돔|동페|dom).*(로[제재젠]|핑크|ros[eé]|pink)|(로[제재젠]|핑크|ros[eé]|pink).*(돔|dom)/i, "linear-gradient(90deg, #7d0f5e, #d42a9c 55%, #96136f)", "#fff"],   // 돔페 로제
+    [/루이(?!비)|louis/i, "linear-gradient(90deg, #7a0f18, #cf2b34 55%, #8f131c)", "#fff"],
+    [/[드데]미\s*[섹색쎅섿쌕세]|demi/i, "linear-gradient(90deg, #96143f, #e63a70 55%, #a8184a)", "#fff"],
+    [/[누느]\s*[아와]|noir/i, "linear-gradient(90deg, #36435a, #7486a3 55%, #3f4d66)", "#fff"],   // 블랑 드 누아도 여기
+    [/블[랑랭란]|blanc/i, "linear-gradient(90deg, #bdbdbd, #ffffff 55%, #cfcfcf)", "#111"],
+    [/로[제재젠]|ros[eé]|핑크|pink/i, "linear-gradient(90deg, #b45f86, #f0a6c6 55%, #c06f94)", "#2a0a1a"],
+    [/^(?!.*돔).*(그린|green)/i, "linear-gradient(90deg, #0b7350, #22b383 55%, #0e8560)", "#fff"],
+    [/골드|gold/i, "linear-gradient(90deg, #b8860b, #f6d365 55%, #c9971c)", "#1a1200"],
     [/알(?!아서|잘)/, "linear-gradient(90deg, #b8860b, #f6d365 55%, #c9971c)", "#1a1200"],   // "알아서"는 제외
-    [/돔/, "#0f7a3d", "#fff"],
+    [/돔|dom/i, "#0f7a3d", "#fff"],
   ].map(([re, bg, fg, svg]) => {
     if (!svg) return { re, css: `background:${bg};--fg:${fg}` };
     const url = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40" viewBox="0 0 60 40">${svg}</svg>`).replace(/'/g, "%27").replace(/\(/g, "%28").replace(/\)/g, "%29");
