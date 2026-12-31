@@ -13,7 +13,7 @@ window.ZR = (() => {
     font-weight: 700; color: #fff; text-align: center; white-space: nowrap; line-height: 1; position: relative;
   }
   .zr-text > div { line-height: 1; }
-  .zr-text .emo { height: .95em; width: .95em; vertical-align: -0.1em; object-fit: contain; display: inline-block; }
+  .zr-text .emo { height: .9em; width: .9em; vertical-align: -0.14em; object-fit: contain; display: inline-block; }
   .pf { position: absolute; inset: 0; overflow: hidden; }
   .pf .bg { position: absolute; inset: 0; }
   .pf .bg img { position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(28px) brightness(.8); }
@@ -27,7 +27,7 @@ window.ZR = (() => {
   const TEXT_W = 1200, TEXT_H = 369, PHOTO = 510;
 
   // ---------- iOS 이모지 ----------
-  const E_H = 0.95, E_DROP = 0.1;
+  const E_H = 0.9, E_DROP = 0.14;
   const seg = new Intl.Segmenter("ko", { granularity: "grapheme" });
   const EMOJI_RE = /\p{Extended_Pictographic}|\p{Regional_Indicator}|⃣/u;
   const emo = new Map();
