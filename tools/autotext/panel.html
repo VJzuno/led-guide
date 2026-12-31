@@ -137,6 +137,12 @@
   .card.live .pslot:not(.has) { background: var(--panel); color: var(--text); }
   .num { font-weight: 900; color: var(--dim); font-size: 16px; text-align: center; align-self: center; }
   .card.live .num { color: #0B0B0B; }
+  /* 신청곡 있는 연출: 바 맨 앞(번호 칸)을 노래 포인트 컬러로 칠하고 "신청곡" 세로 표기 */
+  .card.song::before { content: "신청곡"; position: absolute; left: 0; top: 0; bottom: 0; width: 25px; padding: 27px 0 0; border-radius: 9px 0 0 9px; background: #ff5fa2; color: #1a0009;
+    writing-mode: vertical-rl; text-orientation: upright; font-size: 12px; font-weight: 900; line-height: 25px; letter-spacing: 1px; }
+  .card.song .num { position: relative; z-index: 1; align-self: start; color: #1a0009; }
+  .card.song .detail { margin-left: 26px; }
+  @media (max-width: 600px) { .card.song .detail { margin-left: 0; } .card.song { padding-left: 32px; } .card.song::before { padding-top: 9px; } }
 
   .textcol { display: flex; flex-direction: column; min-width: 0; }
   .card textarea.txt { font-size: 20px; font-weight: 800; line-height: 1.25; min-height: 64px; resize: vertical; padding: 10px 12px; margin-top: 8px; }
@@ -861,6 +867,7 @@
   // ---------- 사진 ----------
   const drawPhoto = ZR.drawPhoto;
 
+  const hasSong = it => fieldsOf(it).some(f => f.k === "노래" && !isBlankVal(f.v) && !/^(no|n)$/i.test(String(f.v).trim()));   // 신청곡
   const needsPhoto = it => fieldsOf(it).some(f => f.k === "사진" && !isBlankVal(f.v) && !/^(no|n)$/i.test(String(f.v).trim()));
 
   function photoColHtml(it) {
@@ -1137,6 +1144,7 @@
           }
           c.paint = true;
           c.el.classList.toggle("live", it.id === state.liveId);
+          c.el.classList.toggle("song", hasSong(it));
           c.sig = sig;
         }
         if (list.children[idx] !== c.el) list.insertBefore(c.el, list.children[idx] || null);
