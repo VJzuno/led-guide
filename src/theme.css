@@ -1348,3 +1348,27 @@ button.proj-desc:hover { background: rgba(255,255,255,.05); }
 }
 /* 크게 보기: 왼쪽 칸이 통째로 맨 위로 (오른쪽 숫자 칸·메뉴가 비치지 않게) */
 .ed-main:has(.viewer) { z-index: 300; }
+
+/* 숫자 칸: 4~5자리에 맞는 폭만 쓰고 남는 여백 없앰 */
+.geo-first { --nw: 46px; }
+.geo-first .geo .num-wrap, .geo-first .pickset .pair-row .num-wrap, .geo-first .pick-g .num-wrap { flex: none; width: var(--nw); }
+.geo-first .geo .input.num, .geo-first .pickset .input.num, .geo-first .pick-g .input.num { width: 100%; padding: 0 6px; text-align: center; }
+.geo-first .geo { width: max-content; max-width: none; }
+.geo-first .geo-g { grid-template-columns: auto auto auto; justify-content: start; gap: 8px; }
+.geo-first .geo-g em { width: 32px; }
+.geo-first .ed-side .face-row.geo-row.out { grid-template-columns: 18px minmax(0, 1fr) auto; }
+@media (min-width: 1240px) { .geo-first .ed-side .face-row.geo-row:not(.out) { grid-template-columns: 18px minmax(0, 1fr) auto auto; column-gap: 12px; } }
+/* LED 정보: 글자 칸 한 줄, 숫자 칸은 붙여서 */
+.geo-first .ed-side .fields .num-wrap { flex: none; width: 56px; }
+.geo-first .ed-side .fields .input.num { width: 100%; padding: 0 6px; text-align: center; }
+.geo-first .ed-side .fields .pair-row { justify-content: flex-start; }
+/* 캔버스 크기 */
+.geo-first .canvas-row .num-wrap { flex: none; width: 72px; }
+.geo-first .canvas-row .input.num { width: 100%; padding: 0 8px; text-align: center; font-size: 14px; }
+.geo-first .canvas-row .pair-row { justify-content: flex-start; flex: none; }
+/* 잡은 LED 값 */
+.geo-first .pick-g { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+@media (pointer: coarse) { .geo-first { --nw: 58px; } .geo-first .canvas-row .input.num { font-size: 16px; } .geo-first .ed-side .fields .num-wrap { width: 64px; } }
+.geo-first .ed-side .fields.auto { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.geo-first .ed-side .fields.auto .field { flex: 1 1 130px; }
+.geo-first .ed-side .fields.auto .field:has(.num-wrap) { flex: none; }
