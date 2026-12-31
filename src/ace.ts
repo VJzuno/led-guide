@@ -1,27 +1,21 @@
-/** CLUB ACE 고정 인풋맵: ACE 탭에서 바로 여는 프로젝트 하나 (LED 1개 · 면 15개 + Border)
+/** CLUB ACE 고정 인풋맵: ACE 탭에서 바로 여는 프로젝트 하나 (LED 1개 · 면 9개 + Border)
  *  - id 와 시각이 고정이라 기기마다 만들어도 하나로 합쳐지고, 이미 고친 값(클라우드)이 있으면 그쪽이 이김 */
-import { emit, getProject, getLed, getBorder, newLed, addLed, addBorder, saveProject, restoreProject, ACE_ID } from './store';
+import { emit, getProject, getLed, getBorder, newLed, addLed, addBorder, saveProject, restoreProject, ACE_ID, ACE_FIT } from './store';
 import { facesToWins, newLayer } from './border';
 import { inputLayout } from './layout';
 
-const W = 4416, H = 2164;
-/** ACE_Input_261220_Ver.Z1 : 이름, x, y, 가로, 세로 */
+const { w: W, h: H } = ACE_FIT;
+/** ACE_Input_261220_Ver.Z1 에서 서클을 빼고 남은 면에 맞춰 자름 (원본 x − 684) : 이름, x, y, 가로, 세로 */
 const FACES: [string, number, number, number, number][] = [
-  ['Main_L', 684, 129, 766, 254],
-  ['MAIN', 1472, 0, 1472, 512],
-  ['Main_R', 2964, 129, 766, 254],
-  ['Side_L', 918, 532, 1280, 160],
-  ['Side_R', 2219, 532, 1280, 160],
-  ['BAR_L', 918, 711, 1280, 160],
-  ['BAR_R', 2219, 711, 1280, 160],
-  ['DJ_Back', 1472, 892, 1472, 507],
-  ['Sub_Bar', 2951, 1054, 830, 251],
-  ['circle_DJ_L', 0, 1488, 4416, 96],
-  ['circle_DJ_M', 672, 1604, 3072, 96],
-  ['circle_DJ_S', 1248, 1721, 1920, 96],
-  ['circle_BAR_L2', 10, 1841, 4406, 90],
-  ['circle_BAR_M', 672, 1955, 3072, 90],
-  ['circle_BAR_S', 1248, 2074, 1920, 90],
+  ['Main_L', 0, 129, 766, 254],
+  ['MAIN', 788, 0, 1472, 512],
+  ['Main_R', 2280, 129, 766, 254],
+  ['Side_L', 234, 532, 1280, 160],
+  ['Side_R', 1535, 532, 1280, 160],
+  ['BAR_L', 234, 711, 1280, 160],
+  ['BAR_R', 1535, 711, 1280, 160],
+  ['DJ_Back', 788, 892, 1472, 507],
+  ['Sub_Bar', 2267, 1054, 830, 251],
 ];
 
 export function ensureAce() {

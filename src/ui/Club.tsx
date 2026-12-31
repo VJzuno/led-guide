@@ -13,7 +13,7 @@ const ITEMS: Item[] = [
   { href: '/club/djlogo', title: 'DJ LOGO', sub: 'DJ 프레임 로고 PNG (1700×350 · 프리셋)', art: 'dj' },
   { href: '/club/insta', title: 'DJ 인스타', sub: '인스타 배지 영상 · 글씨만 바꿔서 알파', art: 'ig' },
   { href: '/club/logo', title: '3D 로고', sub: '메탈 로고 루프 영상 · 알파', art: 'logo' },
-  { href: '/club/input', title: 'ACE 인풋', sub: '인풋맵 4416×2164 · 가이드 · 보더 라인', art: 'input' },
+  { href: '/club/input', title: 'ACE 인풋', sub: '인풋맵 3098×1400 · 가이드 · 보더 라인', art: 'input' },
   { href: '/club/report', title: 'SPVS 보고서', sub: '근무일지 · 보고서 PDF', art: 'spvs' },
 ];
 
@@ -33,10 +33,10 @@ function DjIcon() {
 }
 
 /** ACE 인풋 아이콘: 인풋맵 면 배치 */
-const MAP = [[14, 13, 15, 6], [30, 10, 30, 11], [61, 13, 15, 6], [19, 22.5, 25, 4], [46, 22.5, 25, 4], [19, 28, 25, 4], [46, 28, 25, 4], [30, 33.5, 30, 11], [61, 37, 16, 6], [1, 48, 88, 3], [14, 52.5, 62, 3], [26, 57, 38, 3]];
+const MAP = [[14, 13, 15, 6], [30, 10, 30, 11], [61, 13, 15, 6], [19, 22.5, 25, 4], [46, 22.5, 25, 4], [19, 28, 25, 4], [46, 28, 25, 4], [30, 33.5, 30, 11], [61, 37, 16, 6]];
 function InputIcon() {
   return (
-    <svg class="dj-icon" viewBox="0 8 90 54" aria-label="ACE 인풋맵" fill="currentColor">
+    <svg class="dj-icon" viewBox="12 6 66 42" aria-label="ACE 인풋맵" fill="currentColor">
       {MAP.map(([x, y, w, h], i) => <rect key={i} x={x} y={y} width={w} height={h} rx="0.8" />)}
     </svg>
   );

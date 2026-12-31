@@ -28,8 +28,6 @@ export const facePx = (_l: Led, f: Face) => ({ w: Math.max(1, Math.round(f.w)), 
 /** ACE 인풋맵에서 한 칸 크기가 다른 면 (면 id 고정: ace.ts 의 순서). 저장된 데이터는 건드리지 않아 기기끼리 덮어쓸 일이 없음 */
 const ACE_CABS: Record<string, number> = {
   f4: 80, f5: 80, f6: 80, f7: 80,        // Side_L·R, BAR_L·R
-  f10: 96, f11: 96, f12: 96,             // circle_DJ_L·M·S
-  f13: 90, f14: 90, f15: 90,             // circle_BAR_L2·M·S
 };
 /** 이 면은 로고 없이 가운데 이름만 (면 설정이 LED 전체 설정보다 우선) */
 export const faceNoLogo = (l: Led, f: Face) => f.noLogo ?? l.noLogo ?? false;
