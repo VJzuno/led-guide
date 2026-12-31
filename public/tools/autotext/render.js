@@ -32,10 +32,13 @@ window.ZR = (() => {
   const EMOJI_RE = /\p{Extended_Pictographic}|\p{Regional_Indicator}|⃣/u;
   const emo = new Map();
   const imgs = new Map();                   // key -> 불러온 iOS 이모지 이미지
+  // 빈 하트(♡)는 iOS 빨간 하트로 바꿔서 보여줌 (원래 문구는 그대로 둠)
+  const asEmoji = g => /^\u2661[\ufe0e\ufe0f]?$/.test(g) ? "\u2764\ufe0f" : g;
   const keyOf = g => [...g].map(c => c.codePointAt(0).toString(16)).join("-");
 
   function parts(line) {
-    return [...seg.segment(line)].map(({ segment: g }) => {
+    return [...seg.segment(line)].map(({ segment }) => {
+      const g = asEmoji(segment);
       if (!EMOJI_RE.test(g)) return { t: g };
       const key = keyOf(g);
       return emo.get(key) === "ok" ? { e: key, t: g } : { t: g };
@@ -73,7 +76,7 @@ window.ZR = (() => {
     emo.set(key, p);
     return p;
   }
-  const emojiKeys = text => [...seg.segment(text)].map(s => s.segment).filter(g => EMOJI_RE.test(g)).map(keyOf);
+  const emojiKeys = text => [...seg.segment(text)].map(s => asEmoji(s.segment)).filter(g => EMOJI_RE.test(g)).map(keyOf);
   function fontReady(text) {
     return document.fonts?.load ? document.fonts.load("700 100px ZunoFont", text || "가").catch(() => {}) : Promise.resolve();
   }
