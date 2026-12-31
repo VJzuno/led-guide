@@ -15,6 +15,8 @@ type State = {
   style: Record<string, unknown>; aliases: string | null; photoLiveId: string | null;
   /** 연출(송출한 카드) 수. day = 영업일, today = 그날 수 */
   stats?: { total: number; day: string; today: number };
+  /** 붙여넣어 두고 보는 연출 순서 메모 (송출과 무관) */
+  order?: string;
 };
 const fresh = (): State => ({ items: [], liveId: null, liveText: '', style: { color: '#ffffff', scale: 1, fade: 350 }, aliases: null, photoLiveId: null });
 
@@ -146,6 +148,7 @@ function apply(cmd: any) {
       break;
     }
     case 'aliases': S.aliases = cmd.aliases == null ? null : String(cmd.aliases); break;
+    case 'order': S.order = String(cmd.text || ''); break;
     case 'style': S.style = { ...S.style, ...(cmd.style || {}) }; break;
   }
 }

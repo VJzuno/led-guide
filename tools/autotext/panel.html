@@ -60,6 +60,8 @@
   .primary:hover { background: #A6FFE0; border-color: #A6FFE0; }
   #paste { min-height: 210px; resize: vertical; }
   #quick { min-height: 56px; resize: vertical; }
+  #order { display: block; min-height: 96px; resize: none; overflow: hidden; font-size: 16px; font-weight: 700; line-height: 1.7; }
+  #order::placeholder { font-weight: 400; }
 
   /* 미리보기 */
   .preview { position: relative; width: 100%; aspect-ratio: 1200 / 369; overflow: hidden; border-radius: 8px; border: 1px solid var(--line);
@@ -345,6 +347,12 @@
       <div class="row"><button id="quickGo">바로 송출</button><button id="quickAdd">목록에 추가</button></div>
     </section>
 
+    <section class="box" data-fold="order">
+      <h2>연출 순서</h2>
+      <textarea id="order" spellcheck="false" aria-label="연출 순서" placeholder="씨6노래&#10;씨8노래ㅡ홀로1white&#10;씨2노래ㅡ홀로 VIP❤️LAST"></textarea>
+      <div class="row"><button id="orderClear">비우기</button></div>
+    </section>
+
     <section class="box" data-fold="obs">
       <h2>OBS 출력</h2>
       <div class="lbl" style="margin-top:0">문구 · 너비 1200 · 높이 369</div>
@@ -591,7 +599,7 @@
   // 클라우드(ZAT): 예전 로컬 서버 대신. 조작하면 바로 반영되고 OBS 화면으로 실시간 전송
   const cmd = c => ZAT.cmd(c).catch(() => toast("연결이 끊겼어요"));
   function connect() {
-    ZAT.subscribe(st => { state = st; render(); }, ok => $("conn").classList.toggle("ok", ok));
+    ZAT.subscribe(st => { state = st; render(); showOrder(); }, ok => $("conn").classList.toggle("ok", ok));
   }
 
   // ---------- 그리기 ----------
@@ -1324,6 +1332,25 @@
     $("quick").value = "";
   };
   $("quick").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("quickGo").click(); } });
+
+  // 연출 순서: 붙여넣으면 자동 저장(다른 기기에도), 칸은 내용 길이만큼 늘어남
+  let orderT = 0, orderArmed = 0;
+  const growOrder = () => { const t = $("order"); t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
+  const saveOrder = () => { clearTimeout(orderT); orderT = 0; cmd({ type: "order", text: $("order").value }); };
+  function showOrder() {
+    const t = $("order"), v = state.order || "";
+    if (orderT || document.activeElement === t || t.value === v) return;   // 쓰는 중이면 그대로
+    t.value = v; growOrder();
+  }
+  $("order").addEventListener("input", () => { growOrder(); clearTimeout(orderT); orderT = setTimeout(saveOrder, 400); });
+  $("order").addEventListener("blur", () => { if (orderT) saveOrder(); else showOrder(); });
+  new ResizeObserver(growOrder).observe($("order").parentElement);
+  $("orderClear").onclick = () => {
+    const b = $("orderClear"); if (!$("order").value) return;
+    if (Date.now() - orderArmed < 2500) { orderArmed = 0; b.textContent = "비우기"; $("order").value = ""; growOrder(); saveOrder(); return; }
+    orderArmed = Date.now(); b.textContent = "한 번 더 누르면 비워져요";
+    setTimeout(() => { b.textContent = "비우기"; }, 2500);
+  };
 
   // 항목 이름 설정 저장 → 원본이 있는 항목은 새 설정으로 다시 정리(문구 수정한 건 유지)
   $("aliasSave").onclick = () => {
