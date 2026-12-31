@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZUNO AutoText</title>
 <link rel="stylesheet" href="/tools/pretendard.css">
-<script src="render.js"></script>
+<script src="render.js?v=2"></script>
 <script type="module" src="/src/autotext/cloud.ts"></script>
 <style>
   :root {
@@ -711,9 +711,12 @@
             <output class="rtcur"></output><span class="sp"></span><button class="rtReset">모두 같게</button></div>
           <div class="rt" contenteditable="true" spellcheck="false"></div>
           <div class="rthint">글자를 드래그해서 고른 뒤 크기를 누르세요. 안 고르면 커서가 있는 줄 전체에 적용돼요. <kbd>Ctrl+Enter</kbd> 닫기</div>` : ""}
-        <div class="tfoot"><div class="isz"><span>크기</span><input type="range" class="iszR" min="30" max="100" step="1" value="${Math.round((it.scale ?? 1) * 100)}">
+        <div class="tfoot"><div class="isz"><span>크기</span><input type="range" class="iszR" data-p="scale" min="30" max="100" step="1" value="${Math.round((it.scale ?? 1) * 100)}">
           <output class="${(it.scale ?? 1) < 1 ? "changed" : ""}">${Math.round((it.scale ?? 1) * 100)}%</output>
           <button class="iszReset"${(it.scale ?? 1) >= 1 ? " disabled" : ""}>꽉 차게</button></div>
+        <div class="isz" title="줄과 줄 사이 간격 (두 줄 이상일 때)"><span>행간</span><input type="range" class="iszR" data-p="lead" min="70" max="200" step="1" value="${Math.round((it.lead ?? 1) * 100)}">
+          <output class="${(it.lead ?? 1) !== 1 ? "changed" : ""}">${Math.round((it.lead ?? 1) * 100)}%</output>
+          <button class="iszReset"${(it.lead ?? 1) === 1 ? " disabled" : ""}>기본</button></div>
         ${rawHtml(it)}</div>
       </div>` : ""}`;
   }
@@ -732,16 +735,17 @@
     if (ed) { const r = normRich(charsToRich(serializeRT(ed))); text = ZR.plainOf(r); rich = hasSizes(r) ? r : null; }
     else { text = ZR.clean(it.text); rich = it.rich; }
     const sc = override.scale ?? (it.scale ?? 1);
+    const lead = override.lead ?? (it.lead ?? 1);
     const st = state.style || {};
     fitTpv(tpv);
     tpv.style.background = st.textBg || "#000";
     z.dataset.color = st.color || "#fff";
     const tok = {}; paintTok.set(z, tok);
-    ZR.layoutText(z, text, 1200, 369, (st.scale || 1) * sc, rich);     // 바로 한 번 그리고
+    ZR.layoutText(z, text, 1200, 369, (st.scale || 1) * sc, rich, lead);     // 바로 한 번 그리고
     z.dataset.text = text; z.dataset.rsig = ZR.renderSig(text);
     ZR.ready(text).then(() => {                                          // 폰트·이모지 준비되면 다시
       if (paintTok.get(z) !== tok) return;
-      ZR.layoutText(z, text, 1200, 369, (st.scale || 1) * sc, rich);
+      ZR.layoutText(z, text, 1200, 369, (st.scale || 1) * sc, rich, lead);
       z.dataset.rsig = ZR.renderSig(text);
     });
   }
@@ -1134,8 +1138,7 @@
             c.el.querySelector(".info").innerHTML = infoHtml(it);
             c.el.querySelector(".photocol").innerHTML = photoColHtml(it);
             if (!ae.matches(".iszR")) {
-              const r = c.el.querySelector(".iszR"), v = Math.round((it.scale ?? 1) * 100);
-              if (r) { r.value = v; setSizeLabel(c.el, v); }
+              for (const r of c.el.querySelectorAll(".iszR")) { const v = Math.round((it[r.dataset.p] ?? 1) * 100); r.value = v; setSizeLabel(r, v); }
             }
           } else {
             c.el.innerHTML = cardHtml(it, idx);
@@ -1282,7 +1285,7 @@
       const ed = card.querySelector(".rt");
       if (ed) { const ch = serializeRT(ed).map(x => ({ ...x, s: 1 })); renderRT(ed, ch); onRTEdit(card); showCurSize(card); }
     }
-    else if (e.target.closest(".iszReset")) { setSizeLabel(card, 100); card.querySelector(".iszR").value = 100; cmd({ type: "update", id, patch: { scale: 1 } }); }
+    else if (e.target.closest(".iszReset")) { const r = e.target.closest(".isz").querySelector(".iszR"); r.value = 100; setSizeLabel(r, 100); cmd({ type: "update", id, patch: { [r.dataset.p]: 1 } }); }
     else if (e.target.closest(".pEdit")) openEditor(id);
     else if (e.target.closest(".pslot")) {
       // 첫 클릭 = 고르기(획 표시), 한 번 더 = 편집(사진 있음) · 파일 선택(빈칸). 폰은 붙여넣기가 어려워서 바로
@@ -1353,11 +1356,11 @@
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); saveRaw(id); }
     else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); rawDraft.delete(id); rerender(id); }
   });
-  // 카드별 크기
-  function setSizeLabel(cardEl, v) {
-    const o = cardEl.querySelector(".isz output"), b = cardEl.querySelector(".iszReset");
-    if (o) { o.textContent = v + "%"; o.classList.toggle("changed", v < 100); }
-    if (b) b.disabled = v >= 100;
+  // 카드별 크기·행간 (data-p = 저장하는 이름)
+  function setSizeLabel(range, v) {
+    const o = range.parentElement.querySelector("output"), b = range.parentElement.querySelector(".iszReset");
+    o.textContent = v + "%"; o.classList.toggle("changed", v !== 100);
+    b.disabled = v === 100;
   }
   const sizeTimers = {};
   $("list").addEventListener("change", e => { if (e.target.matches(".iszR")) e.target.blur(); });
@@ -1365,12 +1368,12 @@
   $("list").addEventListener("input", e => {
     if (e.target.matches(".rawTa")) { rawDraft.set(e.target.closest(".card").dataset.id, e.target.value); return; }
     if (e.target.matches(".iszR")) {
-      const card = e.target.closest(".card"), id = card.dataset.id, v = +e.target.value;
+      const card = e.target.closest(".card"), id = card.dataset.id, v = +e.target.value, p = e.target.dataset.p;
       const it = state.items.find(i => i.id === id);
-      setSizeLabel(card, v);
-      if (it) paintText(card, it, { scale: v / 100 });
-      clearTimeout(sizeTimers[id]);
-      sizeTimers[id] = setTimeout(() => cmd({ type: "update", id, patch: { scale: v / 100 } }), 40);
+      setSizeLabel(e.target, v);
+      if (it) paintText(card, it, { [p]: v / 100 });
+      clearTimeout(sizeTimers[id + p]);
+      sizeTimers[id + p] = setTimeout(() => cmd({ type: "update", id, patch: { [p]: v / 100 } }), 40);
       return;
     }
     if (e.target.closest(".rt")) { onRTEdit(e.target.closest(".card")); return; }

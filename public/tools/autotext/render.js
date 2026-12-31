@@ -160,10 +160,38 @@ window.ZR = (() => {
     return text.split("\n").map(l => [{ t: l, s: 1 }]);
   }
 
-  function paintLines(c, text, F, ox, oy, color, rich) {
+  // ---------- 이사만루에 없는 글자 (한자 전부, 일본어 장음 ー, 일부 기호) ----------
+  // 이사만루 파일에는 한자 4,620자가 '있음'으로 되어 있지만 모두 빈 그림이라, 그대로 쓰면 아무것도 안 보임 (하나씩 그려서 확인한 목록)
+  // → PC에 있는 굵은 폰트로 그리고 획을 살짝 두껍게 함
+  const MISSING = /[\p{Script=Han}\u00a9\u00ab\u00bb\u02bc\u02dc\u2010\u2011\u2013\u2014\u2016\u201b\u201f\u2022\u2034-\u2036\u2039\u203a\u203c\u2042\u207a-\u207e\u20a9\u21b0-\u21b4\u21bc\u21c0\u21c4\u21c5\u21cd\u21cf-\u21d1\u21d3\u21e0-\u21e3\u21e6-\u21e9\u2206\u2209\u220c\u2213\u221f\u2222\u2226\u2236\u2237\u2243\u2245\u2248\u2250\u2251\u2253\u225a\u2262\u2266\u2267\u226e-\u2273\u2276\u2277\u2279-\u227b\u2280\u2281\u2284\u2285\u228a\u228b\u2295-\u2297\u22a3\u22a4\u22bb\u22bc\u22ce\u22cf\u22da\u22db\u22ee\u2306\u2314\u246f-\u2473\u2483-\u2487\u24b6-\u24cf\u25b1\u25b5\u25b9\u25bf\u25c3\u25c9\u25ca\u25cc\u25e6\u25ef\u261d\u261f\u262f\u266f\u2716\u271a\u273d\u2756\u2776-\u277f\u278a-\u2793\u3012\u3016-\u3019\u301c\u301e-\u3020\u3036\u3094-\u3096\u30f7-\u30fc\u3231\u3239\u328a-\u3290\u3294\u329e\u32a5\u33cb]/u;
+  const isMissing = ch => MISSING.test(ch);
+  const HAN_FAMILY = `"Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Yu Gothic", "Malgun Gothic", sans-serif`;
+  // 글자마다 더할 두께(글자 크기 대비). 획 사이 빈틈이 좁은 글자는 덜 더해서 획끼리 붙지 않게
+  const boldCache = new Map();
+  const bcv = document.createElement("canvas"); bcv.width = bcv.height = 260;
+  const bctx = bcv.getContext("2d", { willReadFrequently: true });
+  function boldOf(ch) {
+    if (boldCache.has(ch)) return boldCache.get(ch);
+    const N = 260, E = 200;
+    bctx.clearRect(0, 0, N, N); bctx.font = `700 ${E}px ${HAN_FAMILY}`; bctx.fillStyle = "#000"; bctx.textBaseline = "alphabetic"; bctx.fillText(ch, 30, 200);
+    const d = bctx.getImageData(0, 0, N, N).data, on = (x, y) => d[(y * N + x) * 4 + 3] > 127, gaps = [];
+    // 가로·세로로 훑어서 획과 획 사이 거리를 모음
+    for (let a = 0; a < N; a += 3) for (const v of [0, 1]) {
+      let last = -1;
+      for (let b = 0; b < N; b++) if (v ? on(a, b) : on(b, a)) { if (last >= 0 && b - last > 3) gaps.push(b - last - 1); last = b; }
+    }
+    gaps.sort((x, y) => x - y);
+    const tight = gaps.length ? gaps[Math.floor(gaps.length * .1)] / E : 1;      // 가장 좁은 쪽 빈틈
+    const w = Math.max(.006, Math.min(.03, tight * .4));                          // 빈틈의 40%까지만
+    boldCache.set(ch, w); return w;
+  }
+
+  // lead: 행간 배율 (1 = 기본). 줄과 줄 사이만 벌리거나 좁힘
+  const leadOf = v => Math.min(3, Math.max(.5, +v || 1));
+  function paintLines(c, text, F, ox, oy, color, rich, lead = 1) {
     const hasLS = "letterSpacing" in c;
     c.textBaseline = "alphabetic"; c.textAlign = "left"; c.fillStyle = color;
-    const setF = f => { c.font = `700 ${f}px ${FAMILY}`; if (hasLS) c.letterSpacing = f * (TRACK / BASE) + "px"; };
+    const setF = (f, han) => { c.font = `700 ${f}px ${han ? HAN_FAMILY : FAMILY}`; if (hasLS) c.letterSpacing = f * (TRACK / BASE) + "px"; };
     const tw = (t, f) => c.measureText(t).width + (hasLS ? 0 : f * (TRACK / BASE) * [...t].length);
     const R = toRich(text, rich);
     // 줄마다: 크기별 조각 → 이모지/글자 조각으로 나눔
@@ -174,9 +202,15 @@ window.ZR = (() => {
         setF(f);
         let buf = "";
         const flush = () => { if (buf) { runs.push({ t: buf, f, w: tw(buf, f) }); buf = ""; } };
+        const add = t => {
+          for (const ch of t) {
+            if (!isMissing(ch)) { buf += ch; continue; }
+            flush(); setF(f, true); const b = boldOf(ch) * f, g = b + f * .025; runs.push({ t: ch, f, w: tw(ch, f) + g, b, dx: g / 2 }); setF(f);   // 두꺼워진 만큼 옆 글자와 간격도 벌림
+          }
+        };
         for (const p of parts(seg.t)) {
           if (p.e && imgs.has(p.e)) { flush(); runs.push({ e: p.e, f, w: E_H * f + ls }); }
-          else buf += p.t;
+          else add(p.t);
         }
         flush();
       }
@@ -185,15 +219,17 @@ window.ZR = (() => {
       return { runs, w, lh };
     });
     let y = oy;
-    for (const ln of L) {
+    for (const [i, ln] of L.entries()) {
+      if (i) y += (lead - 1) * (L[i - 1].lh + ln.lh) / 2;
       let x = ox - ln.w / 2;
       const base = y + ln.lh * 0.84;
       for (const r of ln.runs) {
         if (r.e) { c.drawImage(imgs.get(r.e), x, base - (E_H - E_DROP) * r.f, E_H * r.f, E_H * r.f); }
         else {
-          setF(r.f);
-          if (hasLS) c.fillText(r.t, x, base);
-          else { let xx = x; for (const ch of r.t) { c.fillText(ch, xx, base); xx += c.measureText(ch).width + r.f * (TRACK / BASE); } }
+          setF(r.f, !!r.b);
+          if (r.b) { c.strokeStyle = color; c.lineWidth = r.b; c.lineJoin = "miter"; c.miterLimit = 2; c.strokeText(r.t, x + r.dx, base); }
+          if (hasLS) c.fillText(r.t, x + (r.dx || 0), base);
+          else { let xx = x + (r.dx || 0); for (const ch of r.t) { c.fillText(ch, xx, base); xx += c.measureText(ch).width + r.f * (TRACK / BASE); } }
         }
         x += r.w;
       }
@@ -204,20 +240,20 @@ window.ZR = (() => {
 
   // 실제로 칠해진 픽셀 범위 (기준 크기 F에서)
   const bboxCache = new Map();
-  function inkBox(text, rich) {
+  function inkBox(text, rich, lead = 1) {
     const R = toRich(text, rich);
-    const key = JSON.stringify(R) + "\u0000" + renderSig(text);
+    const key = JSON.stringify(R) + "\u0000" + lead + "\u0000" + renderSig(text);
     if (bboxCache.has(key)) return bboxCache.get(key);
     const F = 160;
     const maxS = Math.max(1, ...R.flat().map(r => r.s || 1));
     wctx.font = `700 ${F * maxS}px ${FAMILY}`;
     if ("letterSpacing" in wctx) wctx.letterSpacing = "0px";
     const guessW = Math.max(...R.map(l => wctx.measureText(l.map(r => r.t).join("")).width)) * 1.15 + F * maxS * 3;
-    const guessH = R.reduce((a, l) => a + F * Math.max(...l.map(r => r.s || 1)), 0) + F * maxS * 2;
+    const guessH = R.reduce((a, l) => a + F * Math.max(...l.map(r => r.s || 1)), 0) * Math.max(1, lead) + F * maxS * 2;
     work.width = Math.min(16000, Math.ceil(guessW)); work.height = Math.min(16000, Math.ceil(guessH));
     wctx.clearRect(0, 0, work.width, work.height);
     const ox = work.width / 2, oy = F * maxS;
-    paintLines(wctx, text, F, ox, oy, "#fff", R);
+    paintLines(wctx, text, F, ox, oy, "#fff", R, lead);
     const { data, width: w, height: h } = wctx.getImageData(0, 0, work.width, work.height);
     let x0 = w, y0 = h, x1 = -1, y1 = -1;
     for (let y = 0; y < h; y++) {
@@ -233,26 +269,27 @@ window.ZR = (() => {
   }
 
   // canvas에 문구를 W x H에 꽉 차게 그림. ratio: 1 = 꽉 참
-  function drawText(cv, text, W, H, ratio = 1, color = "#fff", rich) {
+  function drawText(cv, text, W, H, ratio = 1, color = "#fff", rich, lead) {
     if (cv.width !== W) cv.width = W;
     if (cv.height !== H) cv.height = H;
     cv.style.width = W + "px"; cv.style.height = H + "px";
     const c = cv.getContext("2d");
     c.clearRect(0, 0, cv.width, cv.height);
     if (!text) return;
-    const b = inkBox(text, rich); if (!b) return;
+    lead = leadOf(lead);
+    const b = inkBox(text, rich, lead); if (!b) return;
     const pad = Math.max(4, H * EDGE);
     const r = Math.min(1, Math.max(.2, ratio || 1));
     const bw = b.x1 - b.x0, bh = b.y1 - b.y0;
     const s = Math.min((W - pad * 2) / bw, (H - pad * 2) / bh) * r;
     // 잉크 박스 중심이 캔버스 중심에 오도록 원점 위치 계산
     const ox = W / 2 - (b.x0 + bw / 2) * s, oy = H / 2 - (b.y0 + bh / 2) * s;
-    paintLines(c, text, b.F * s, ox, oy, color, rich);
+    paintLines(c, text, b.F * s, ox, oy, color, rich, lead);
   }
 
   // el(.zr-text)에 문구를 W x H 캔버스에 꽉 차게 배치. ratio: 1 = 꽉 참
-  function layoutText(el, text, W, H, ratio = 1, rich) {
-    if (el.tagName === "CANVAS") return drawText(el, text, W, H, ratio, el.dataset.color || "#fff", rich);
+  function layoutText(el, text, W, H, ratio = 1, rich, lead) {
+    if (el.tagName === "CANVAS") return drawText(el, text, W, H, ratio, el.dataset.color || "#fff", rich, lead);
     if (!text) { el.textContent = ""; return; }
     const pad = Math.max(4, H * EDGE), REF = 100;
     const m = ink(text, REF);
