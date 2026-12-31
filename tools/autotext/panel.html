@@ -60,8 +60,16 @@
   .primary:hover { background: #A6FFE0; border-color: #A6FFE0; }
   #paste { min-height: 210px; resize: vertical; }
   #quick { min-height: 56px; resize: vertical; }
-  #order { display: block; min-height: 96px; resize: none; overflow: hidden; font-size: 16px; font-weight: 700; line-height: 1.7; }
-  #order::placeholder { font-weight: 400; }
+  #order { display: block; min-height: 56px; resize: vertical; }
+  #orderList:empty { display: none; }
+  #orderList { margin-bottom: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); overflow: hidden; }
+  .orow { display: flex; align-items: center; }
+  .orow + .orow { border-top: 1px solid var(--line); }
+  .orow:hover { background: #1c1c1c; }
+  .orow span { flex: 1; min-width: 0; padding: 7px 4px 7px 10px; font-size: 16px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; outline: none; cursor: text; }
+  .orow span:focus { box-shadow: inset 2px 0 0 var(--purple); }
+  .orow button { flex: none; align-self: stretch; width: 44px; min-height: 38px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--dim); font-size: 16px; }
+  .orow button:hover, .orow button:focus-visible { background: var(--red); color: #fff; }
 
   /* 미리보기 */
   .preview { position: relative; width: 100%; aspect-ratio: 1200 / 369; overflow: hidden; border-radius: 8px; border: 1px solid var(--line);
@@ -349,8 +357,9 @@
 
     <section class="box" data-fold="order">
       <h2>연출 순서</h2>
-      <textarea id="order" spellcheck="false" aria-label="연출 순서" placeholder="씨6노래&#10;씨8노래ㅡ홀로1white&#10;씨2노래ㅡ홀로 VIP❤️LAST"></textarea>
-      <div class="row"><button id="orderClear">비우기</button></div>
+      <div id="orderList"></div>
+      <textarea id="order" spellcheck="false" aria-label="연출 순서 붙여넣기" placeholder="여기에 붙여넣으면 한 줄씩 나눠져요"></textarea>
+      <div class="row"><button id="orderAdd">추가</button><button id="orderClear">전체 비우기</button></div>
     </section>
 
     <section class="box" data-fold="obs">
@@ -1333,23 +1342,55 @@
   };
   $("quick").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("quickGo").click(); } });
 
-  // 연출 순서: 붙여넣으면 자동 저장(다른 기기에도), 칸은 내용 길이만큼 늘어남
-  let orderT = 0, orderArmed = 0;
-  const growOrder = () => { const t = $("order"); t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
-  const saveOrder = () => { clearTimeout(orderT); orderT = 0; cmd({ type: "order", text: $("order").value }); };
+  // 연출 순서: 붙여넣으면 한 줄씩 나눠 자동 저장(다른 기기에도). 줄을 누르면 수정, X로 그 줄만 삭제
+  const orderLines = t => String(t || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const saveOrder = L => cmd({ type: "order", text: L.join("\n") });
+  let orderSig = null, orderDelAt = 0;
   function showOrder() {
-    const t = $("order"), v = state.order || "";
-    if (orderT || document.activeElement === t || t.value === v) return;   // 쓰는 중이면 그대로
-    t.value = v; growOrder();
+    const box = $("orderList"), L = orderLines(state.order), sig = L.join("\n");
+    if (sig === orderSig || box.contains(document.activeElement) && document.activeElement.isContentEditable) return;   // 수정 중이면 그대로
+    orderSig = sig;
+    box.innerHTML = L.map((l, i) => `<div class="orow" data-i="${i}"><span contenteditable="true" spellcheck="false">${esc(l)}</span><button title="이 줄 삭제" aria-label="${esc(l)} 삭제">✕</button></div>`).join("");
   }
-  $("order").addEventListener("input", () => { growOrder(); clearTimeout(orderT); orderT = setTimeout(saveOrder, 400); });
-  $("order").addEventListener("blur", () => { if (orderT) saveOrder(); else showOrder(); });
-  new ResizeObserver(growOrder).observe($("order").parentElement);
+  // 그 사이 다른 기기에서 줄이 바뀌었어도 같은 글의 줄을 찾음
+  const orderAt = (L, i, text) => L[i] === text ? i : L.indexOf(text);
+  function addOrder(t) {
+    const L = orderLines(t).filter(l => !/^연출\s*순서\s*:?$/.test(l));   // 제목 줄은 뺌
+    if (L.length) saveOrder([...orderLines(state.order), ...L]);
+    return L.length;
+  }
+  $("order").addEventListener("paste", e => {
+    const t = e.clipboardData?.getData("text/plain"); if (!t || $("order").value.trim()) return;
+    e.preventDefault(); addOrder(t);
+  });
+  $("orderAdd").onclick = () => { if (addOrder($("order").value)) $("order").value = ""; };
+  $("order").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("orderAdd").click(); } });
+  $("orderList").addEventListener("pointerdown", e => { if (e.target.closest("button")) e.preventDefault(); });   // 수정 중에 X를 눌러도 버튼이 바뀌지 않게
+  $("orderList").addEventListener("mousedown", e => { if (e.target.closest("button")) e.preventDefault(); });
+  $("orderList").addEventListener("click", e => {
+    const row = e.target.closest("button")?.closest(".orow"); if (!row || Date.now() - orderDelAt < 300) return;   // 두 번 눌려 다음 줄까지 지워지지 않게
+    orderDelAt = Date.now();
+    const i = +row.dataset.i, text = row.firstChild.textContent.trim();
+    if (document.activeElement?.isContentEditable) document.activeElement.blur();   // 고치던 줄 먼저 저장
+    const L = orderLines(state.order), k = orderAt(L, i, text);
+    if (k >= 0) { L.splice(k, 1); saveOrder(L); }
+  });
+  $("orderList").addEventListener("focusin", e => { if (e.target.isContentEditable) e.target.dataset.was = e.target.textContent; });
+  $("orderList").addEventListener("keydown", e => { if (e.target.isContentEditable && e.key === "Enter" && !e.isComposing) { e.preventDefault(); e.target.blur(); } });
+  $("orderList").addEventListener("paste", e => { const t = e.clipboardData?.getData("text/plain"); if (t) { e.preventDefault(); document.execCommand("insertText", false, t.replace(/\s*\r?\n\s*/g, " ")); } });
+  $("orderList").addEventListener("focusout", e => {
+    const el = e.target; if (!el.isContentEditable) return;
+    const was = el.dataset.was, now = el.textContent.replace(/\s+/g, " ").trim(), L = orderLines(state.order), k = orderAt(L, +el.parentElement.dataset.i, was);
+    orderSig = null;
+    if (now !== was && k >= 0) { if (now) L[k] = now; else L.splice(k, 1); state.order = L.join("\n"); saveOrder(L); }
+    setTimeout(showOrder, 0);
+  });
+  let orderArmed = 0;
   $("orderClear").onclick = () => {
-    const b = $("orderClear"); if (!$("order").value) return;
-    if (Date.now() - orderArmed < 2500) { orderArmed = 0; b.textContent = "비우기"; $("order").value = ""; growOrder(); saveOrder(); return; }
-    orderArmed = Date.now(); b.textContent = "한 번 더 누르면 비워져요";
-    setTimeout(() => { b.textContent = "비우기"; }, 2500);
+    const b = $("orderClear"); if (!orderLines(state.order).length) return;
+    if (Date.now() - orderArmed < 2500) { orderArmed = 0; b.textContent = "전체 비우기"; saveOrder([]); return; }
+    orderArmed = Date.now(); b.textContent = "한 번 더 누르기";
+    setTimeout(() => { b.textContent = "전체 비우기"; }, 2500);
   };
 
   // 항목 이름 설정 저장 → 원본이 있는 항목은 새 설정으로 다시 정리(문구 수정한 건 유지)
