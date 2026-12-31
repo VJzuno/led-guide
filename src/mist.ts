@@ -1,4 +1,4 @@
-/** 가운데 원의 마법: 원에 붙어 하얗게 타는 불꽃 고리 + 바깥으로 말려 퍼지며 검은 안개로 변하는 불길 + 작은 불씨. 검은 그을음과, 철가루가 곤두선 끈적한 검은 덩어리가 같이 생김.
+/** 가운데 원의 마법: 원에서 하얗게 터져 나오는 불꽃 고리 + 바깥으로 말려 퍼지며 검은 안개로 변하는 불길 + 작은 불씨. 검은 그을음과, 철가루가 곤두선 끈적한 검은 덩어리가 같이 생김.
  *  그림은 한 번만 만들어 두고, 매 프레임에는 키우고 돌리고 겹치기만 함 (가벼움).
  *  모든 요소가 한 주기 안에서 나타났다 사라지므로 루프가 끊기지 않음 */
 import { fbm, smooth } from './metal';
@@ -80,9 +80,9 @@ function build(tint: string): Magic {
 
       // 1) 원에 붙은 고리: 원 가까이는 하얗게, 멀어지며 혀처럼 갈라지고, 끝은 검은 안개로 서서히 변함
       const d = Math.max(0, (r - HOLE) / (1 - HOLE)), h = 1.04 - d * 3.3 + (f - 0.5) * 4.2 * smooth(0, 0.2, d) + (fold - 0.4) * 0.3 * smooth(0.03, 0.2, d);
-      const s0 = soot * smooth(0.015, 0.13, d);
+      const s0 = soot * smooth(0.015, 0.13, d), hollow = smooth(0.37, 0.52, r + (f - 0.5) * 0.34);          // 퍼질 때 안쪽이 너덜너덜하게 비도록
       put(D[0].data, q, (h * 0.9 + grit * 0.22) * (1 - 0.93 * s0) * (1 - 0.97 * smooth(0.12, 0.42, d)),
-        Math.max(smooth(0.02, 0.5 - 0.3 * s0, h + 0.25 * s0) * (1 - smooth(0.4, 0.8, d)) * (1 + grit * 0.25), 0.8 * mist * smooth(0.06, 0.3, d) * (1 - smooth(0.35, 1, d))));
+        Math.max(smooth(0.02, 0.5 - 0.3 * s0, h + 0.25 * s0) * (1 - smooth(0.4, 0.8, d)) * (1 + grit * 0.25), 0.8 * mist * smooth(0.06, 0.3, d) * (1 - smooth(0.35, 1, d))) * hollow);
 
       // 2) 퍼지는 불길과, 같은 모양이 식은 연기
       const band = smooth(0.4, 0.62, r) * (1 - smooth(0.74, 0.99, r)), cut = 0.4 + 0.16 * Math.abs(r - 0.68) * 2;
@@ -102,7 +102,7 @@ function build(tint: string): Magic {
 }
 
 /** phase = 루프 안에서 지금 위치 (0..1), bursts = 루프 한 번에 몇 번 퍼지는지, seed = 면마다 다른 배치.
- *  고리는 늘 타고 있고, 불길은 한 번에 하나씩만 퍼짐: 끝까지 퍼지고 사라진 뒤 다음 것 → 지나간 자리에는 픽셀 가이드가 보임 */
+ *  한 번에 하나씩만 퍼짐: 원에서 터져 나와 안쪽부터 비면서 끝까지 퍼지고, 다 사라진 뒤 다음 것 → 가운데에는 아무것도 남지 않음 */
 export function drawMagic(ctx: CanvasRenderingContext2D, cx: number, cy: number, r0: number, rMax: number, phase: number, bursts: number, alpha: number, tint: string, seed: number) {
   if (alpha <= 0.01) return;
   const at = phase * bursts, n0 = Math.floor(at) % bursts, p0 = at % 1;                        // 지금 몇 번째, 얼마나 퍼졌는지
@@ -115,34 +115,34 @@ export function drawMagic(ctx: CanvasRenderingContext2D, cx: number, cy: number,
     ctx.drawImage(img, -size, -size, size * 2, size * 2);
   };
 
-  // 퍼지는 불길: 뜨거운 불꽃으로 나와서 검은 안개로 변하며 사라짐
-  const p = Math.min(1, p0 / 0.96);
+  const p = Math.min(1, p0 / 0.92);           // 마지막 8%는 비어 있는 틈
   if (p < 1) {
-    const e = 1 - Math.pow(1 - p, 1.6), R = r0 * 1.3 + e * (rMax * 1.25 - r0 * 1.3), v = n0 % KINDS, turn = n0 * 2.1 + seed;
-    const a = alpha * smooth(0, 0.08, p) * Math.pow(1 - p, 0.75), hot = 1 - smooth(0.2, 0.75, p);
+    const e = 0.75 * p + 0.25 * p * p, v = n0 % KINDS, turn = n0 * 2.1 + seed, born = smooth(0, 0.08, p);
+    // 터지는 순간 원 둘레에 번쩍이는 빛. 금방 꺼짐
+    const flash = born * (1 - smooth(0.06, 0.36, p));
+    if (flash > 0.01) {
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = alpha * flash;
+      const halo = ctx.createRadialGradient(cx, cy, r0 * 0.9, cx, cy, r0 * 2.1);
+      halo.addColorStop(0, css(M.glow, 0.5)); halo.addColorStop(0.35, css(M.glow, 0.18)); halo.addColorStop(1, css(M.glow, 0));
+      ctx.fillStyle = halo; ctx.fillRect(cx - r0 * 2.2, cy - r0 * 2.2, r0 * 4.4, r0 * 4.4);
+    }
+    // 퍼지는 불길: 뜨거운 불꽃으로 나와서 검은 안개로 변하며 사라짐
+    const R = r0 * 1.3 + e * (rMax * 1.25 - r0 * 1.3), a = alpha * born * (1 - smooth(0.45, 1, p)), hot = 1 - smooth(0.25, 0.85, p);
     put(M.smoke[v], turn + p * 0.3, R * 1.04, a, 'source-over');
     put(M.smoke[(v + 1) % KINDS], turn + 2.6 + p * 0.5, R * 0.86, a * 0.6, 'source-over');
     put(M.fire[v], turn + p * 0.3, R * 1.04, a * (0.12 + 0.88 * hot), 'source-over');
     put(M.fire[(v + 2) % KINDS], turn + 1.3 + p * 0.55, R * 0.9, a * 0.5 * hot, 'lighter');
     put(M.tar[v], turn + 0.8 + p * 0.38, R * 1.0, a * (0.9 - 0.5 * p), 'source-over');
-  }
-
-  // 원 둘레의 빛 + 늘 타고 있는 고리 (두 장이 번갈아 나타나 끊임없이 일렁임)
-  ctx.setTransform(base); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = alpha;
-  const beat = 0.6 + 0.4 * (smooth(0.82, 1, p0) + (1 - smooth(0, 0.35, p0)));                  // 퍼지기 직전에 세지고 퍼지며 잦아듦
-  const halo = ctx.createRadialGradient(cx, cy, r0 * 0.9, cx, cy, r0 * 2.1);
-  halo.addColorStop(0, css(M.glow, 0.5 * beat)); halo.addColorStop(0.35, css(M.glow, 0.18 * beat)); halo.addColorStop(1, css(M.glow, 0));
-  ctx.fillStyle = halo; ctx.fillRect(cx - r0 * 2.2, cy - r0 * 2.2, r0 * 4.4, r0 * 4.4);
-  for (const k of [0, 0.5]) {
-    const n = Math.floor(at + k) % bursts, w = (at + k) % 1, al = Math.sqrt(Math.sin(Math.PI * w) ** 2);
-    put(M.ring[(n + (k ? 1 : 0)) % KINDS], n * 1.7 + (k ? 2.4 : 0) + seed + w * 0.35, (r0 / HOLE) * (0.9 + 0.2 * w + 0.08 * (beat - 0.6)), alpha * al, 'source-over');
-    put(M.tar[(n + (k ? 2 : 1)) % KINDS], n * 2.3 + (k ? 1.1 : 0) + seed * 1.7 + w * 0.5, (r0 / HOLE) * (0.92 + 0.3 * w), alpha * al, 'source-over');
+    // 앞장서는 불꽃 고리: 원에서 떨어져 나와 같이 커지면서 불길에 녹아듦
+    const front = (r0 * 0.92 + e * (rMax * 0.8 - r0 * 0.92)) / HOLE, ra = alpha * born * (1 - smooth(0.08, 0.5, p));
+    put(M.ring[(v + 1) % KINDS], turn + 1.7 + p * 0.35, front, ra, 'source-over');
+    put(M.tar[(v + 2) % KINDS], turn + 2.4 + p * 0.5, front * 1.04, ra, 'source-over');
   }
 
   // 불씨
   ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < EMBERS; i++) {
-    const n = i + seed * 131 + n0 * 977, q = (p0 - rnd(n, 1) * 0.35) / (0.4 + rnd(n, 7) * 0.24);     // 조금씩 시차를 두고 출발
+    const n = i + seed * 131 + n0 * 977, q = (p0 - rnd(n, 1) * 0.35) / (0.42 + rnd(n, 7) * 0.2);     // 조금씩 시차를 두고 출발
     if (q <= 0 || q >= 1) continue;
     const e = 1 - Math.pow(1 - q, 1.7), rr = r0 + e * (0.3 + rnd(n, 2) * 0.7) * (rMax - r0), th = rnd(n, 3) * Math.PI * 2 + e * (0.15 + 0.4 * rnd(n, 4)) + Math.sin(q * 7 + i) * 0.03;
     const size = r0 * (0.015 + rnd(n, 6) ** 2 * 0.045);
