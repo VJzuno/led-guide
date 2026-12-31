@@ -94,6 +94,43 @@ function logoShape(logo: HTMLImageElement): HTMLCanvasElement | null {
   return out;
 }
 
+/** 로고 모양을 감싸는 가장 작은 원의 중심 (그림 크기 대비 0..1). 여기를 원 중심에 맞추면 사방 여백이 같아짐
+ *  (사각형 가운데로 맞추면 위가 좁고 아래가 넓은 로고는 처져 보임). 흐린 그림자·먼지 같은 점은 무시 */
+const centers = new WeakMap<object, [number, number]>();
+export function logoCenter(src: HTMLImageElement | HTMLCanvasElement): [number, number] {
+  const hit = centers.get(src);
+  if (hit) return hit;
+  const sw = src instanceof HTMLImageElement ? src.naturalWidth : src.width, sh = src instanceof HTMLImageElement ? src.naturalHeight : src.height;
+  const k = Math.min(1, 512 / Math.max(sw, sh)), W = Math.max(1, Math.round(sw * k)), H = Math.max(1, Math.round(sh * k));
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d', { willReadFrequently: true })!;
+  x.drawImage(src, 0, 0, W, H);
+  const d = x.getImageData(0, 0, W, H).data, on = (i: number, j: number) => d[(j * W + i) * 4 + 3] > 110;
+  const rows = new Array(H).fill(0), cols = new Array(W).fill(0);
+  let n = 0;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (on(i, j)) { rows[j]++; cols[i]++; n++; }
+  let out: [number, number] = [0.5, 0.5];
+  if (n) {
+    const ends = (a: number[]) => { const lim = n * 0.0006; let p = 0, q = a.length - 1; for (let s = a[p]; s <= lim && p < q; s += a[++p]); for (let s = a[q]; s <= lim && q > p; s += a[--q]); return [p, q]; };
+    const [x0, x1] = ends(cols), [y0, y1] = ends(rows), pts: number[] = [];
+    for (let j = y0; j <= y1; j++) {
+      let l = x0, r = x1;
+      while (l <= r && !on(l, j)) l++;
+      while (r > l && !on(r, j)) r--;
+      if (l <= r) pts.push(l, j, r + 1, j, l, j + 1, r + 1, j + 1);
+    }
+    let cx = (x0 + x1 + 1) / 2, cy = (y0 + y1 + 1) / 2;
+    for (let s = 1; s <= 1500; s++) {   // 가장 먼 점 쪽으로 조금씩 옮기면 감싸는 원의 중심으로 모임
+      let far = -1, fx = cx, fy = cy;
+      for (let q = 0; q < pts.length; q += 2) { const e = (pts[q] - cx) ** 2 + (pts[q + 1] - cy) ** 2; if (e > far) { far = e; fx = pts[q]; fy = pts[q + 1]; } }
+      cx += (fx - cx) / (s + 1); cy += (fy - cy) / (s + 1);
+    }
+    out = [cx / W, cy / H];
+  }
+  centers.set(src, out);
+  return out;
+}
+
 function logoMask(img: HTMLImageElement, N: number) {
   const own = img.src.startsWith('data:') ? logoShape(img) : null, logo = own || img;
   const ratio = own ? own.height / own.width : img.naturalHeight / img.naturalWidth;
@@ -102,8 +139,8 @@ function logoMask(img: HTMLImageElement, N: number) {
   const c = canvasOf(N), x = c.getContext('2d', { willReadFrequently: true })!;
   x.imageSmoothingQuality = 'high';
   // 획을 살짝 굵게: 문양 위에서도 잘 읽히게
-  const f = N * 0.003;
-  for (const dx of [-f, 0, f]) for (const dy of [-f, 0, f]) x.drawImage(logo, (N - w) / 2 + dx, (N - h) / 2 + dy, w, h);
+  const f = N * 0.003, [mx, my] = own ? logoCenter(own) : [0.5, 0.5];
+  for (const dx of [-f, 0, f]) for (const dy of [-f, 0, f]) x.drawImage(logo, N / 2 - w * mx + dx, N / 2 - h * my + dy, w, h);
   const sharp = alphaOf(c, N);
   return { sharp, out: distance(sharp, N) };
 }

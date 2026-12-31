@@ -1,6 +1,6 @@
 import { DEFAULT_TYPO, DEFAULT_MOTION, type Led, type Face, type GuideOptions, type MotionCfg } from './types';
 import { meters, totalCabinets, fmtCab, faceCab, faceNoLogo, type Layout, type FaceRect, type GapRect } from './layout';
-import { drawMetal, metalStud } from './metal';
+import { logoCenter, drawMetal, metalStud } from './metal';
 import { drawMagic } from './mist';
 import { armorPlates } from './armor';
 import logoUrl from './assets/zuno-logo.png';
@@ -457,7 +457,8 @@ function drawCenter(ctx: CanvasRenderingContext2D, l: Led, lay: Layout, g: FaceG
       const k = ctx.getTransform().a;
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = r * 0.07 * k; ctx.shadowOffsetX = r * 0.02 * k; ctx.shadowOffsetY = r * 0.03 * k;
-      ctx.drawImage(src, cx - lw / 2, cy - lh / 2, lw, lh);
+      const [mx, my] = logoCenter(st.logo);
+      ctx.drawImage(src, cx - lw * mx, cy - lh * my, lw, lh);
       ctx.restore();
     }
   }
@@ -505,7 +506,14 @@ function drawCenter(ctx: CanvasRenderingContext2D, l: Led, lay: Layout, g: FaceG
   const lh = ls * ty.infoLeading;
   const pY = ls * 0.6, pX = ls * 0.9;
   const bh = cap + (lines.length - 1) * lh + pY * 2;
-  const by = cy + r + (space - bh) / 2;
+  let by = cy + r + (space - bh) / 2;
+  // 크게 키운 좌·우하단 글자와 겹치면 그 위로 올림 (원에 닿기 전까지만)
+  ctx.save();
+  for (const right of [false, true]) if (right ? opt.infoTag : opt.headerBars) {
+    const t = tagBox(ctx, l, lay, opt, right), hit = right ? cx + bw / 2 + pX > lay.W - t.w : cx - bw / 2 - pX < t.w;
+    if (hit) by = Math.max(cy + r, Math.min(by, lay.H - t.th - bh));
+  }
+  ctx.restore();
   ctx.fillStyle = C.textBg;
   ctx.fillRect(cx - bw / 2 - pX, by, bw + pX * 2, bh);
   lines.forEach(([t, hi], i) => {
@@ -559,43 +567,38 @@ function drawGap(ctx: CanvasRenderingContext2D, g: GapRect, gapPx: number, u: nu
 }
 
 const tagHeight = (lay: Layout) => Math.round(clamp(Math.min(lay.H, lay.W * 0.5) * 0.04, 16, 80));
-/** 하단 코너 태그: 좌하단 = 헤더(번호·헤더 문구·이름·가이드 종류), 우하단 = 정보. 각각 on/off.
+/** 코너 태그 글자와 크기. ctx 에 그 글꼴이 설정된 채로 돌아감 */
+function tagBox(ctx: CanvasRenderingContext2D, l: Led, lay: Layout, opt: GuideOptions, right: boolean) {
+  const text = right ? `${lay.W}×${lay.H}`
+    : [l.number, [l.header, l.name].filter(Boolean).join('  —  '), lay.kind === 'IN' ? 'INPUT GUIDE' : 'OUTPUT GUIDE'].filter(Boolean).join('  ·  ').toUpperCase();
+  const maxW = lay.W * (!opt.headerBars || !opt.infoTag ? 0.95 : right ? 0.25 : 0.73);
+  let th = tagHeight(lay) * ((right ? l.typo?.tagR : l.typo?.tagL) ?? 1);
+  const width = () => { ctx.font = `${th * 0.62}px ${F_TITLE}`; return ctx.measureText(text).width + th * 0.9; };
+  let w = width();
+  if (w > maxW) { th *= maxW / w; w = width(); }   // 자리보다 길면 찌그러뜨리지 않고 비율대로 줄임
+  return { text, th, w };
+}
+/** 하단 코너 태그: 좌하단 = 헤더(번호·헤더 문구·이름·가이드 종류), 우하단 = 해상도. 각각 on/off.
  *  매 프레임 직접 그림 (작아서 가벼움). p = 등장 진행도 0..1 */
 function drawTags(ctx: CanvasRenderingContext2D, L: Layers, p = 1) {
   const { l, lay, opt, accent, scale: s } = L;
   if ((!opt.headerBars && !opt.infoTag) || p <= 0) return;
   const C = GUIDE_COLORS;
-  const th = tagHeight(lay);
-  const fs = th * 0.62;
-  const pad = th * 0.45;
   ctx.save();
   ctx.setTransform(s, 0, 0, s, 0, 0);
   ctx.globalAlpha = easeOut(p);
-  ctx.font = `${fs}px ${F_TITLE}`;
-  const cap = capHeight(ctx);
-  const tag = (text: string, right: boolean) => {
-    const maxW = lay.W * (opt.headerBars && opt.infoTag ? 0.48 : 0.9);
-    let w = ctx.measureText(text).width;
-    const k = Math.min(1, (maxW - pad * 2) / w);
-    w = w * k + pad * 2;
+  const tag = (right: boolean) => {
+    const { text, th, w } = tagBox(ctx, l, lay, opt, right);
+    const pad = th * 0.45, cap = capHeight(ctx);
     const slide = (1 - easeOut(p)) * th * 1.2;
     const x = right ? lay.W - w : 0, y = lay.H - th + slide;
     ctx.fillStyle = C.tagBg; ctx.fillRect(x, y, w, th);
     ctx.fillStyle = accent; ctx.fillRect(right ? x : x + w - Math.max(2, th * 0.08), y, Math.max(2, th * 0.08), th);
     ctx.fillStyle = accent; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.save(); ctx.translate(x + pad, y + th / 2 + cap / 2); ctx.scale(k, 1); ctx.fillText(text, 0, 0); ctx.restore();
+    ctx.fillText(text, x + pad, y + th / 2 + cap / 2);
   };
-  if (opt.headerBars) {
-    const kind = lay.kind === 'IN' ? 'INPUT GUIDE' : 'OUTPUT GUIDE';
-    tag([l.number, [l.header, l.name].filter(Boolean).join('  —  '), kind].filter(Boolean).join('  ·  ').toUpperCase(), false);
-  }
-  if (opt.infoTag) {
-    const c = l.cabinet, cells = [...new Set(l.faces.map((f) => { const k = faceCab(l, f); return `${k.w}×${k.h}`; }))].map((v, _, a) => { const [w, h] = v.split('×'); return a.length > 1 && w === h ? w : v; }).join('/');   // 면마다 다르면 모두 표시
-    const info = lay.kind === 'IN'
-      ? [`${lay.W}×${lay.H}`, l.pitchModel, `CAB ${c.mmW}×${c.mmH}MM · ${cells}PX`, `${fmtCab(totalCabinets(l))} CAB`]
-      : [`${lay.W}×${lay.H}`, `USAGE ${(lay.usage * 100).toFixed(1)}%`, `GAP ${l.output.keepGap ? 'KEPT' : 'REMOVED'}`, l.pitchModel];
-    tag(info.filter(Boolean).join('  ·  ').toUpperCase(), true);
-  }
+  if (opt.headerBars) tag(false);
+  if (opt.infoTag) tag(true);
   ctx.restore();
 }
 

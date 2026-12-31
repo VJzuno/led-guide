@@ -284,7 +284,7 @@ export function Toggle({ on, label, onClick }: { on: boolean; label: string; onC
 const OPTION_LABELS: [keyof GuideOptions, string][] = [
   ['fitCircle', '핏 원 (PNG)'], ['rings', '링 모션 (영상)'], ['faceLabels', '면 라벨'],
   ['panelNumbers', '판넬 번호'], ['crosshair', '십자선'], ['diagonals', '대각선'],
-  ['headerBars', '좌하단 헤더'], ['infoTag', '우하단 정보'], ['aeCoords', 'AE 좌표'],
+  ['headerBars', '좌하단 헤더'], ['infoTag', '우하단 해상도'], ['aeCoords', 'AE 좌표'],
 ];
 export function OptionToggles({ opt, onChange }: { opt: GuideOptions; onChange: (o: GuideOptions) => void }) {
   return (
@@ -941,10 +941,13 @@ export function TypoControls({ typo, onChange }: { typo?: Typography; onChange: 
   const changed = (Object.keys(DEFAULT_TYPO) as (keyof Typography)[]).some((k) => t[k] !== DEFAULT_TYPO[k]);
   return (
     <div class="card">
-      <div class="small muted" style="margin-bottom:4px">LED 명</div>
+      <div class="small muted" style="margin-bottom:4px">화면 맨 아래 정보</div>
+      <Slider label="좌하단 (번호·이름) 크기" value={t.tagL} min={0.3} max={3} step={0.05} def={DEFAULT_TYPO.tagL} fmt={pct} onChange={set('tagL')} />
+      <Slider label="우하단 (해상도) 크기" value={t.tagR} min={0.3} max={3} step={0.05} def={DEFAULT_TYPO.tagR} fmt={pct} onChange={set('tagR')} />
+      <div class="small muted" style="margin:12px 0 4px">LED 명</div>
       <Slider label="크기" value={t.nameSize} min={0.4} max={2} step={0.05} def={DEFAULT_TYPO.nameSize} fmt={pct} onChange={set('nameSize')} />
       <Slider label="자간" value={t.nameTracking} min={-0.1} max={0.5} step={0.01} def={DEFAULT_TYPO.nameTracking} fmt={em} onChange={set('nameTracking')} />
-      <div class="small muted" style="margin:12px 0 4px">하단 정보</div>
+      <div class="small muted" style="margin:12px 0 4px">LED 안 하단 정보</div>
       <Slider label="크기" value={t.infoSize} min={0.4} max={2} step={0.05} def={DEFAULT_TYPO.infoSize} fmt={pct} onChange={set('infoSize')} />
       <Slider label="자간" value={t.infoTracking} min={-0.1} max={0.5} step={0.01} def={DEFAULT_TYPO.infoTracking} fmt={em} onChange={set('infoTracking')} />
       <Slider label="행간" value={t.infoLeading} min={1} max={2.5} step={0.05} def={DEFAULT_TYPO.infoLeading} fmt={(v) => v.toFixed(2)} onChange={set('infoLeading')} />

@@ -103,8 +103,10 @@ export interface Typography {
   infoSize: number;
   infoTracking: number;
   infoLeading: number;
+  tagL: number;   // 화면 좌하단 정보 크기
+  tagR: number;   // 화면 우하단 해상도 크기
 }
-export const DEFAULT_TYPO: Typography = { nameSize: 1, nameTracking: 0, infoSize: 1, infoTracking: 0, infoLeading: 1.45 };
+export const DEFAULT_TYPO: Typography = { nameSize: 1, nameTracking: 0, infoSize: 1, infoTracking: 0, infoLeading: 1.45, tagL: 1, tagR: 1 };
 
 /** 영상 모션 시간 (초). 빌드업: sweep 동안 캐비닛이 왼쪽 아래부터 가로로 쌓이고 → fade 동안 위 요소가 한 번에 페이드인 → hold 동안 링 */
 export interface MotionCfg {
