@@ -3,7 +3,7 @@ import { useStore, getLed, getProject, updateLed } from '../store';
 import { outputLayout, coordsText, fullFit } from '../layout';
 import { copyText } from '../export';
 import type { Led, OutputPreset, Flow, Align } from '../types';
-import { TopBar, NumInput, FaceGeo, Seg, Section, OptionToggles, TypoControls, GuidePreview, ExportButtons, LogoPicker, go } from './common';
+import { TopBar, DblNum, FaceGeo, Seg, Section, OptionToggles, TypoControls, GuidePreview, ExportButtons, LogoPicker, go } from './common';
 import { FrameTestExport } from './FrameTest';
 import { FaceSettings, hasOwn } from './FaceSettings';
 
@@ -30,9 +30,9 @@ export function OutputGuide({ id }: { id: string }) {
           options={[['UHD', '4K UHD'], ['DCI', 'DCI 4K'], ['FHD', 'FHD'], ['CUSTOM', '직접']]} />
         {o.preset === 'CUSTOM' ? (
           <div class="pair-row grow">
-            <NumInput value={o.customW} min={1} aria="W" onChange={(v) => up((x) => { x.output.customW = v; })} />
+            <DblNum value={o.customW} min={1} aria="W" onChange={(v) => up((x) => { x.output.customW = v; })} />
             <span class="x">×</span>
-            <NumInput value={o.customH} min={1} aria="H" onChange={(v) => up((x) => { x.output.customH = v; })} />
+            <DblNum value={o.customH} min={1} aria="H" onChange={(v) => up((x) => { x.output.customH = v; })} />
           </div>
         ) : <span class="num small muted">{lay.W} × {lay.H}</span>}
       </div>
@@ -60,7 +60,7 @@ export function OutputGuide({ id }: { id: string }) {
       <div class="ed-side">
       <FaceSettings led={l} kind="OUT" picked={picked} onPick={setPicked} />
       {/* 3. 사이즈·위치 먼저 */}
-      <Section title="LED 사이즈 · 위치" sub={`${lay.faces.length}개 · 픽셀`} open>
+      <Section title="LED 사이즈 · 위치" sub={`${lay.faces.length}개 · 더블클릭하면 수정`} open>
         {lay.faces.map((f, i) => (
           <div class="face-row geo-row out" key={f.face.id}>
             <button class={'idx' + (picked.includes(f.face.id) ? ' on' : '') + (hasOwn(f.face) ? ' own' : '')} aria-label={`${f.face.name} 세팅`} onClick={() => setPicked(picked.length === 1 && picked[0] === f.face.id ? [] : [f.face.id])}>{i + 1}</button>

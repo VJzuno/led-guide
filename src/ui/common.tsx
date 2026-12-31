@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { DEFAULT_TYPO, DEFAULT_MOTION, type Led, type Face, type GuideKind, type GuideOptions, type Typography, type MotionCfg } from '../types';
 import { renderToCanvas, layersFor, layoutFor, exportPng, exportGapMask, exportVideo, hasBlackArea } from '../export';
@@ -149,13 +149,44 @@ export function NumInput({ value, onChange, min = 0, int = true, aria }: {
   );
 }
 
+/** 평소에는 글자만, 더블클릭(폰은 두 번 탭)하면 그 자리에서 수정. Enter·바깥 클릭 = 끝, Esc = 원래 값으로 */
+function DblEdit({ shown, label, onEsc, cls, children }: { shown: ComponentChildren; label: string; onEsc: () => void; cls?: string; children: ComponentChildren }) {
+  const [on, setOn] = useState(false);
+  const box = useRef<HTMLSpanElement>(null), esc = useRef(onEsc);
+  useLayoutEffect(() => { if (on) { esc.current = onEsc; const i = box.current?.querySelector('input'); i?.focus(); i?.select(); } }, [on]);
+  if (on) return (
+    <span key="on" ref={box} class={'dbl-on ' + (cls || '')} onFocusOut={() => setOn(false)}
+      onKeyDown={(e) => {
+        if (e.isComposing) return;                       // 한글 조합 중 Enter
+        if (e.key === 'Escape') { e.stopPropagation(); esc.current(); setOn(false); } else if (e.key === 'Enter') (e.target as HTMLElement).blur();
+      }}>{children}</span>
+  );
+  return (
+    <span key="off" class={'dbl ' + (cls || '')} role="button" tabIndex={0} title="더블클릭하면 수정" aria-label={`${label} 수정`}
+      onDblClick={(e) => { e.preventDefault(); setOn(true); }}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); setOn(true); } }}>{shown}</span>
+  );
+}
+export function DblNum(p: { value: number; onChange: (v: number) => void; min?: number; int?: boolean; aria: string }) {
+  const v0 = p.value, set = p.onChange;
+  return <DblEdit cls="num" shown={p.value} label={p.aria} onEsc={() => set(v0)}><NumInput {...p} /></DblEdit>;
+}
+export function DblText({ value, onChange, label, placeholder, cls }: { value: string; onChange: (v: string) => void; label: string; placeholder?: string; cls?: string }) {
+  return (
+    <DblEdit cls={'txt ' + (cls || '')} shown={value || <span class="muted">{placeholder || '—'}</span>} label={label} onEsc={() => onChange(value)}>
+      <input class="input" type="text" value={value} placeholder={placeholder} aria-label={label} autoComplete="off" autoCapitalize="characters"
+        onInput={(e) => onChange((e.target as HTMLInputElement).value)} />
+    </DblEdit>
+  );
+}
+
 export function NumField({ label, value, onChange, min = 0, int = true, full }: {
   label: string; value: number; onChange: (v: number) => void; min?: number; step?: number; int?: boolean; full?: boolean;
 }) {
   return (
     <div class={'field' + (full ? ' full' : '')}>
       <label>{label}</label>
-      <NumInput value={value} onChange={onChange} min={min} int={int} aria={label} />
+      <DblNum value={value} onChange={onChange} min={min} int={int} aria={label} />
     </div>
   );
 }
@@ -168,9 +199,9 @@ export function PairField({ label, a, b, onA, onB, min = 1, int = true, unit }: 
     <div class="field pair">
       <label>{label}{unit && <span class="muted"> · {unit}</span>}</label>
       <div class="pair-row">
-        <NumInput value={a} onChange={onA} min={min} int={int} aria={label + ' W'} />
+        <DblNum value={a} onChange={onA} min={min} int={int} aria={label + ' W'} />
         <span class="x">×</span>
-        <NumInput value={b} onChange={onB} min={min} int={int} aria={label + ' H'} />
+        <DblNum value={b} onChange={onB} min={min} int={int} aria={label + ' H'} />
       </div>
     </div>
   );
@@ -192,8 +223,7 @@ export function TextField({ label, value, onChange, full, placeholder }: {
   return (
     <div class={'field' + (full ? ' full' : '')}>
       <label>{label}</label>
-      <input class="input" type="text" value={value} placeholder={placeholder} autoComplete="off" autoCapitalize="characters"
-        onInput={(e) => onChange((e.target as HTMLInputElement).value)} />
+      <DblText value={value} onChange={onChange} label={label} placeholder={placeholder} />
     </div>
   );
 }
@@ -221,13 +251,13 @@ export function FaceGeo({ led, kind, id }: { led: Led; kind: GuideKind; id: stri
   });
   return (
     <div class="geo">
-      <div class="geo-g"><em>사이즈</em>
-      <label><i>W</i><NumInput value={kind === 'IN' ? f.face.w : f.w} min={1} aria={`${f.face.name} W`} onChange={(v) => setSize({ w: v })} /></label>
-      <label><i>H</i><NumInput value={kind === 'IN' ? f.face.h : f.h} min={1} aria={`${f.face.name} H`} onChange={(v) => setSize({ h: v })} /></label>
+      <div class="geo-g">
+      <div><i>W</i><DblNum value={kind === 'IN' ? f.face.w : f.w} min={1} aria={`${f.face.name} W`} onChange={(v) => setSize({ w: v })} /></div>
+      <div><i>H</i><DblNum value={kind === 'IN' ? f.face.h : f.h} min={1} aria={`${f.face.name} H`} onChange={(v) => setSize({ h: v })} /></div>
       </div>
-      <div class="geo-g"><em>위치</em>
-      <label><i>X</i><NumInput value={f.x} min={-99999} aria={`${f.face.name} X`} onChange={(v) => setPos({ x: v })} /></label>
-      <label><i>Y</i><NumInput value={f.y} min={-99999} aria={`${f.face.name} Y`} onChange={(v) => setPos({ y: v })} /></label>
+      <div class="geo-g">
+      <div><i>X</i><DblNum value={f.x} min={-99999} aria={`${f.face.name} X`} onChange={(v) => setPos({ x: v })} /></div>
+      <div><i>Y</i><DblNum value={f.y} min={-99999} aria={`${f.face.name} Y`} onChange={(v) => setPos({ y: v })} /></div>
       </div>
     </div>
   );
@@ -634,8 +664,8 @@ export function GuidePreview({ led, kind, motion = true, picked, onPick: setPick
         <div class="pick-info">
           <div class="pick-t">{one ? selFaces[0].face.name : `${sel.length}개 선택`}<span class="muted"> · {b.w}×{b.h}</span></div>
           <div class="pick-g">
-            <label><i>X (왼쪽)</i><NumInput value={b.x} min={-99999} aria="선택 X" onChange={(v) => shift(v - b.x, 0)} /></label>
-            <label><i>Y (위)</i><NumInput value={b.y} min={-99999} aria="선택 Y" onChange={(v) => shift(0, v - b.y)} /></label>
+            <div><i>X (왼쪽)</i><DblNum value={b.x} min={-99999} aria="선택 X" onChange={(v) => shift(v - b.x, 0)} /></div>
+            <div><i>Y (위)</i><DblNum value={b.y} min={-99999} aria="선택 Y" onChange={(v) => shift(0, v - b.y)} /></div>
             <div><i>가로</i><b class="num">{b.w}</b></div>
             <div><i>세로</i><b class="num">{b.h}</b></div>
             <div><i>오른쪽 여백</i><b class="num">{lay.W - b.x - b.w}</b></div>

@@ -4,7 +4,7 @@ import { inputLayout, coordsText, totalCabinets, cabCount, fmtCab, meters } from
 import { copyText } from '../export';
 import type { Led } from '../types';
 import {
-  TopBar, NumField, NumInput, FaceGeo, PairField, TextField, Seg, Section, OptionToggles, TypoControls,
+  TopBar, NumField, DblNum, DblText, FaceGeo, PairField, TextField, Seg, Section, OptionToggles, TypoControls,
   GuidePreview, ExportButtons, LogoPicker, MotionControls, go,
 } from './common';
 import { ImportMapButton } from './ImportMap';
@@ -36,9 +36,9 @@ export function InputGuide({ id }: { id: string }) {
           options={[['auto', '자동 맞춤'], ['custom', '직접 입력']]} />
         {cv.mode === 'custom' ? (
           <div class="pair-row grow">
-            <NumInput value={cv.w} min={1} aria="캔버스 W" onChange={(v) => up((x) => { x.input.canvas = { ...cv, mode: 'custom', w: v }; })} />
+            <DblNum value={cv.w} min={1} aria="캔버스 W" onChange={(v) => up((x) => { x.input.canvas = { ...cv, mode: 'custom', w: v }; })} />
             <span class="x">×</span>
-            <NumInput value={cv.h} min={1} aria="캔버스 H" onChange={(v) => up((x) => { x.input.canvas = { ...cv, mode: 'custom', h: v }; })} />
+            <DblNum value={cv.h} min={1} aria="캔버스 H" onChange={(v) => up((x) => { x.input.canvas = { ...cv, mode: 'custom', h: v }; })} />
           </div>
         ) : <span class="num small muted">{lay.W} × {lay.H}</span>}
       </div>
@@ -64,14 +64,13 @@ export function InputGuide({ id }: { id: string }) {
       <div class="ed-side">
       <FaceSettings led={l} kind="IN" picked={picked} onPick={setPicked} />
       {/* 3. 사이즈·위치 먼저 → LED 정보 → 로고(접힘) */}
-      <Section title="LED 사이즈 · 위치" sub={`${l.faces.length}개 · 픽셀`} open>
+      <Section title="LED 사이즈 · 위치" sub={`${l.faces.length}개 · 더블클릭하면 수정`} open>
         {l.faces.map((f, i) => {
           const cc = cabCount(l, f);
           return (
             <div class="face-row geo-row" key={f.id}>
               <button class={'idx' + (picked.includes(f.id) ? ' on' : '') + (hasOwn(f) ? ' own' : '')} aria-label={`${f.name} 세팅`} onClick={() => setPicked(picked.length === 1 && picked[0] === f.id ? [] : [f.id])}>{i + 1}</button>
-              <input class="input fname" value={f.name} autoCapitalize="characters" aria-label="LED 명"
-                onInput={(e) => up((x) => { x.faces[i].name = (e.target as HTMLInputElement).value; })} />
+              <DblText cls="fname" value={f.name} label="LED 명" onChange={(v) => up((x) => { x.faces[i].name = v; })} />
               <span class="cab">{fmtCab(cc.c)}×{fmtCab(cc.r)} CAB</span>
               <FaceGeo led={l} kind="IN" id={f.id} />
               <button class={'chip fgap' + (f.gapBefore && i > 0 ? ' on' : '')} disabled={i === 0}

@@ -4,7 +4,7 @@ import { updateLed, useStore } from '../store';
 import { faceCab, faceNoLogo } from '../layout';
 import { layoutFor } from '../export';
 import { autoLogoScale } from '../render';
-import { FaceGeo, NumInput, Slider, Toggle } from './common';
+import { FaceGeo, DblNum, Slider, Toggle } from './common';
 
 /** 고른 LED만 따로 세팅 (여러 개 고르면 한꺼번에). 따로 정하지 않은 값은 전체 설정을 따라감. 인풋·아웃풋 공통 */
 const SHOW: [keyof FaceOptions, string][] = [
@@ -80,9 +80,9 @@ export function FaceSettings({ led, kind, picked, onPick }: { led: Led; kind: Gu
         <div>
           <h4>LED 한 칸 (PX){mix((f) => { const c = faceCab(led, f); return c.w + 'x' + c.h; })}</h4>
           <div class="pair-row">
-            <NumInput value={cab.w} min={1} aria="한 칸 W" onChange={(v) => edit((f, x) => { f.cab = { ...faceCab(x, f), w: v }; })} />
+            <DblNum value={cab.w} min={1} aria="한 칸 W" onChange={(v) => edit((f, x) => { f.cab = { ...faceCab(x, f), w: v }; })} />
             <span class="x">×</span>
-            <NumInput value={cab.h} min={1} aria="한 칸 H" onChange={(v) => edit((f, x) => { f.cab = { ...faceCab(x, f), h: v }; })} />
+            <DblNum value={cab.h} min={1} aria="한 칸 H" onChange={(v) => edit((f, x) => { f.cab = { ...faceCab(x, f), h: v }; })} />
           </div>
         </div>
       </div>
