@@ -37,6 +37,13 @@ export const MOTION = {
 
 const F_TITLE = '"ZunoTitle", Paperlogy, sans-serif';
 const F_MONO = 'Paperlogy, sans-serif';
+/** LED 이름. Avengeance 는 개인용 라이선스라 앱에 넣지 않고, 컴퓨터에 설치돼 있을 때만 씀 (없거나 한글이면 기본 제목 글꼴) */
+const F_NAME = `"Avengeance Heroic Avenger", ${F_TITLE}`;
+/** Avengeance 가 설치돼 있는지: 같은 글자의 폭이 기본 글꼴과 다르면 있음 */
+function hasNameFont(ctx: CanvasRenderingContext2D) {
+  ctx.font = `100px ${F_TITLE}`; const a = ctx.measureText('Center').width;
+  ctx.font = `100px ${F_NAME}`; return Math.abs(ctx.measureText('Center').width - a) > 1;
+}
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const fmt = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
@@ -441,12 +448,14 @@ function drawCenter(ctx: CanvasRenderingContext2D, l: Led, lay: Layout, g: FaceG
 
   // 위: LED 명 (로고 없애기면 가운데에 크게)
   const topSpace = f.h / 2 - r;
-  const name = f.face.name || '—';
-  let ns = (l.noLogo ? clamp(Math.min(f.h * 0.16, f.w * 0.12), 8, 260) : clamp(Math.min(topSpace * 0.4, f.w * 0.12), 8, 200)) * ty.nameSize;
-  ctx.font = `${ns}px ${F_TITLE}`;
+  // Avengeance 는 대문자끼리 겹쳐서 단어 첫 글자만 크게, 나머지는 소문자 자리의 작은 대문자로 씀
+  const av = hasNameFont(ctx), raw = f.face.name || '—';
+  const name = av ? raw.replace(/[A-Za-z]+/g, (w) => w[0].toUpperCase() + w.slice(1).toLowerCase()) : raw;
+  let ns = (l.noLogo ? clamp(Math.min(f.h * 0.16, f.w * 0.12), 8, 260) : clamp(Math.min(topSpace * 0.4, f.w * 0.12), 8, 200)) * ty.nameSize * (av ? 1.3 : 1);
+  ctx.font = `${ns}px ${F_NAME}`;
   let nTrack = ns * ty.nameTracking;
   let nW = measureTracked(ctx, name, nTrack);
-  if (nW > f.w * 0.86) { ns *= (f.w * 0.86) / nW; nTrack = ns * ty.nameTracking; ctx.font = `${ns}px ${F_TITLE}`; nW = measureTracked(ctx, name, nTrack); }
+  if (nW > f.w * 0.86) { ns *= (f.w * 0.86) / nW; nTrack = ns * ty.nameTracking; ctx.font = `${ns}px ${F_NAME}`; nW = measureTracked(ctx, name, nTrack); }
   // 실제 글자 잉크 영역 기준으로 정중앙 배치
   const ink = inkBounds(ctx, name, nTrack);   // 기준선·왼쪽 시작점 기준
   const nameCy = l.noLogo ? cy : f.y + topSpace * 0.55;
