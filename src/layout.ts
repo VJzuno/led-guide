@@ -31,6 +31,8 @@ const ACE_CABS: Record<string, number> = {
   f10: 96, f11: 96, f12: 96,             // circle_DJ_L·M·S
   f13: 90, f14: 90, f15: 90,             // circle_BAR_L2·M·S
 };
+/** 이 면은 로고 없이 가운데 이름만 (면 설정이 LED 전체 설정보다 우선) */
+export const faceNoLogo = (l: Led, f: Face) => f.noLogo ?? l.noLogo ?? false;
 /** 이 면의 LED 한 칸 크기 (px) */
 export const faceCab = (l: Led, f: Face) => {
   if (f.cab) return f.cab;

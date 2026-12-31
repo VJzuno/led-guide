@@ -1,5 +1,5 @@
 import { DEFAULT_TYPO, DEFAULT_MOTION, type Led, type GuideOptions, type MotionCfg } from './types';
-import { meters, totalCabinets, fmtCab, faceCab, type Layout, type FaceRect, type GapRect } from './layout';
+import { meters, totalCabinets, fmtCab, faceCab, faceNoLogo, type Layout, type FaceRect, type GapRect } from './layout';
 import { drawMetal, metalStud } from './metal';
 import { drawMagic } from './mist';
 import { armorPlates } from './armor';
@@ -119,7 +119,10 @@ export function buildLayers(l: Led, lay: Layout, opt: GuideOptions, st: RenderSt
   // 로고 원은 모든 면에서 같은 크기: 가장 작은 면에 맞춤
   const minFace = Math.min(...lay.faces.map((f) => Math.min(f.w, f.h)));
   const rLogo = Math.min(minFace * 0.2 * (l.logoScale ?? 1), minFace * 0.48); // 가장 작은 면을 넘지 않게
-  const geo = lay.faces.map((f) => faceGeo(f, rLogo));
+  const geo = lay.faces.map((f) => {   // 크기를 따로 정한 면은 그 면 기준
+    const k = f.face.logoScale, m = Math.min(f.w, f.h);
+    return faceGeo(f, k ? Math.min(m * 0.2 * k, m * 0.48) : rLogo);
+  });
 
   const b = base.getContext('2d')!;
   b.setTransform(scale, 0, 0, scale, 0, 0);
@@ -134,7 +137,7 @@ export function buildLayers(l: Led, lay: Layout, opt: GuideOptions, st: RenderSt
 
   const t = top.getContext('2d')!;
   t.setTransform(scale, 0, 0, scale, 0, 0);
-  for (const g of geo) drawFaceMarks(t, g, opt, u, st.accent, !!(opt.logo || l.noLogo), tagHeight(lay));
+  for (const g of geo) drawFaceMarks(t, g, opt, u, st.accent, opt.logo || faceNoLogo(l, g.f.face), tagHeight(lay));
   for (const g of geo) drawCenter(t, l, lay, g, opt, u, st);
   if (lay.kind === 'OUT') for (const f of lay.faces) if (f.overflow) {
     t.strokeStyle = C.overflow; t.lineWidth = 6 * u; t.setLineDash([20 * u, 10 * u]);
@@ -219,7 +222,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, L: Layers, t: number, m
     if (mode === 'static') { if (L.opt.fitCircle) drawFitCircles(ctx, L); }
     else if (L.opt.rings) drawRings(ctx, L, t, 1);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    if (L.opt.logo && !L.l.noLogo) for (const g of L.geo) drawDisc(ctx, L, g, t, mode !== 'static');
+    if (L.opt.logo) for (const g of L.geo) if (!faceNoLogo(L.l, g.f.face)) drawDisc(ctx, L, g, t, mode !== 'static');
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(L.top, 0, 0);
     drawTags(ctx, L, 1);
@@ -260,7 +263,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, L: Layers, t: number, m
     ctx.save();
     ctx.globalAlpha = a;
     ctx.setTransform(1, 0, 0, 1, 0, (1 - a) * 14 * s * (LH / 768));
-    if (L.opt.logo && !L.l.noLogo) for (const g of L.geo) drawDisc(ctx, L, g, t, true);
+    if (L.opt.logo) for (const g of L.geo) if (!faceNoLogo(L.l, g.f.face)) drawDisc(ctx, L, g, t, true);
     ctx.drawImage(L.top, 0, 0);
     ctx.restore();
     drawTags(ctx, L, a);
@@ -427,7 +430,7 @@ function drawFaceMarks(ctx: CanvasRenderingContext2D, g: FaceGeo, opt: GuideOpti
 function drawCenter(ctx: CanvasRenderingContext2D, l: Led, lay: Layout, g: FaceGeo, opt: GuideOptions, u: number, st: RenderStyle) {
   const C = GUIDE_COLORS;
   const { f, cx, cy } = g;
-  const showLogo = opt.logo && !l.noLogo;
+  const bare = faceNoLogo(l, f.face), showLogo = opt.logo && !bare;
   let r = showLogo ? g.r0 : 0;
 
   if (showLogo) {
@@ -451,14 +454,14 @@ function drawCenter(ctx: CanvasRenderingContext2D, l: Led, lay: Layout, g: FaceG
   // Avengeance 는 대문자끼리 겹쳐서 단어 첫 글자만 크게, 나머지는 소문자 자리의 작은 대문자로 씀
   const av = hasNameFont(ctx), raw = f.face.name || '—';
   const name = av ? raw.replace(/[A-Za-z]+/g, (w) => w[0].toUpperCase() + w.slice(1).toLowerCase()) : raw;
-  let ns = (l.noLogo ? clamp(Math.min(f.h * 0.16, f.w * 0.12), 8, 260) : clamp(Math.min(topSpace * 0.4, f.w * 0.12), 8, 200)) * ty.nameSize * (av ? 1.3 : 1);
+  let ns = (bare ? clamp(Math.min(f.h * 0.16, f.w * 0.12), 8, 260) : clamp(Math.min(topSpace * 0.4, f.w * 0.12), 8, 200)) * ty.nameSize * (av ? 1.3 : 1);
   ctx.font = `${ns}px ${F_NAME}`;
   let nTrack = ns * ty.nameTracking;
   let nW = measureTracked(ctx, name, nTrack);
   if (nW > f.w * 0.86) { ns *= (f.w * 0.86) / nW; nTrack = ns * ty.nameTracking; ctx.font = `${ns}px ${F_NAME}`; nW = measureTracked(ctx, name, nTrack); }
   // 실제 글자 잉크 영역 기준으로 정중앙 배치
   const ink = inkBounds(ctx, name, nTrack);   // 기준선·왼쪽 시작점 기준
-  const nameCy = l.noLogo ? cy : f.y + topSpace * 0.55;
+  const nameCy = bare ? cy : f.y + topSpace * 0.55;
   const x0 = cx - (ink.left + ink.right) / 2;          // 잉크 가로 중앙 = cx
   const base = nameCy + (ink.ascent - ink.descent) / 2; // 잉크 세로 중앙 = nameCy
   ctx.fillStyle = '#FFFFFF'; // 블럭 없이 생화이트 텍스트
@@ -466,7 +469,7 @@ function drawCenter(ctx: CanvasRenderingContext2D, l: Led, lay: Layout, g: FaceG
   fillTrackedLeft(ctx, name, x0, base, nTrack);
   ctx.restore();
   // 로고 없애기: 아래 정보는 이름 바로 아래부터
-  if (l.noLogo) r = (ink.ascent + ink.descent) / 2 + ns * 0.3;
+  if (bare) r = (ink.ascent + ink.descent) / 2 + ns * 0.3;
 
   // 아래: 좌표·크기·실사이즈·캐비닛 (헤더 바에 가리지 않게)
   const mt = meters(l, f);

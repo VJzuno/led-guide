@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { DEFAULT_TYPO, DEFAULT_MOTION, type Led, type GuideKind, type GuideOptions, type Typography, type MotionCfg } from '../types';
+import { DEFAULT_TYPO, DEFAULT_MOTION, type Led, type Face, type GuideKind, type GuideOptions, type Typography, type MotionCfg } from '../types';
 import { renderToCanvas, layersFor, layoutFor, exportPng, exportGapMask, exportVideo, hasBlackArea } from '../export';
 import { useStore, toast, updateLed } from '../store';
 import { drawFrame, buildTimeline, buildDuration, motionOf, MOTION, DEFAULT_LOGO_URL, type Layers } from '../render';
-import { snapPos } from '../layout';
+import { snapPos, faceNoLogo } from '../layout';
 import { evalExpr, isExpr } from '../calc';
 import type { VideoVariant } from '../video';
 import { MapOverlay } from './ImportMap';
@@ -217,7 +217,7 @@ export function Toggle({ on, label, onClick }: { on: boolean; label: string; onC
 }
 
 const OPTION_LABELS: [keyof GuideOptions, string][] = [
-  ['logo', '로고 원'], ['fitCircle', '핏 원 (PNG)'], ['rings', '링 모션 (영상)'], ['faceLabels', '면 라벨'],
+  ['fitCircle', '핏 원 (PNG)'], ['rings', '링 모션 (영상)'], ['faceLabels', '면 라벨'],
   ['panelNumbers', '판넬 번호'], ['crosshair', '십자선'], ['diagonals', '대각선'],
   ['headerBars', '좌하단 헤더'], ['infoTag', '우하단 정보'], ['aeCoords', 'AE 좌표'],
 ];
@@ -510,7 +510,7 @@ export function GuidePreview({ led, kind, motion = true }: { led: Led; kind: Gui
 }
 
 /** 로고: 기본(ZUNO) 프리셋 / 이미지 첨부로 교체 */
-export function LogoPicker({ led }: { led: Led }) {
+export function LogoPicker({ led, kind }: { led: Led; kind: 'input' | 'output' }) {
   const pick = async (e: Event) => {
     const inp = e.target as HTMLInputElement;
     const file = inp.files?.[0];
@@ -529,26 +529,57 @@ export function LogoPicker({ led }: { led: Led }) {
       toast('로고 변경됨');
     } catch { toast('이미지를 읽을 수 없습니다'); }
   };
+  const [openId, setOpenId] = useState<string | null>(null);
+  const shown = led[kind].options.logo;
+  const faceOn = (f: Face) => shown && !faceNoLogo(led, f);
+  const on = led.faces.some(faceOn), individual = led.faces.some((f) => f.logoScale || f.noLogo !== undefined);
+  const setAll = (v: boolean) => updateLed(led.id, (x) => {
+    if (v) { delete x.noLogo; x.input.options.logo = x.output.options.logo = true; } else x.noLogo = true;
+    for (const f of x.faces) delete f.noLogo;
+    return x;
+  });
+  const setFace = (i: number, v: boolean) => updateLed(led.id, (x) => {
+    if (v && !shown) { x.noLogo = true; x.input.options.logo = x.output.options.logo = true; }   // 다른 면은 꺼진 그대로
+    x.faces[i].noLogo = !v;
+    return x;
+  });
+  const pct = (v: number) => Math.round(v * 100) + '%';
   return (
     <>
-    <div class="logo-pick">
-      {led.noLogo ? <span class="logo-none" aria-hidden="true">LED</span> : <img src={led.logo || DEFAULT_LOGO_URL} alt="로고" />}
-      <div class="grow small">
-        <div style="font-weight:600">{led.noLogo ? '로고 없음' : led.logo ? '첨부한 로고' : '기본 로고 (ZUNO)'}</div>
-        <div class="muted">{led.noLogo ? '가운데 LED 이름 · 링은 가운데서 퍼짐' : '투명 배경 PNG 권장 · 인풋/아웃풋 공통'}</div>
-      </div>
-      {led.noLogo
-        ? <button class="chip" onClick={() => updateLed(led.id, (x) => { delete x.noLogo; return x; })}>로고 쓰기</button>
-        : <>
-          <label class="chip">첨부<input type="file" accept="image/*" style="display:none" onChange={pick} /></label>
-          {led.logo && <button class="chip" onClick={() => updateLed(led.id, (x) => { delete x.logo; return x; })}>기본</button>}
-          <button class="chip" onClick={() => updateLed(led.id, (x) => { x.noLogo = true; return x; })}>없애기</button>
-        </>}
+    <div class="row" style="margin-bottom:10px">
+      <span class="grow" style="font-weight:600">센터 로고 전체</span>
+      <Toggle on={on} label={on ? '켜짐' : '꺼짐'} onClick={() => setAll(!on)} />
     </div>
-    <Slider label={led.noLogo ? '가운데 빈 원 크기 (모든 면 동일)' : '로고 원 크기 (모든 면 동일)'} value={led.logoScale ?? 1} min={0.5} max={2.4} step={0.05} def={1}
-      fmt={(v) => Math.round(v * 100) + '%'}
+    <div class="logo-pick">
+      <img src={led.logo || DEFAULT_LOGO_URL} alt="로고" />
+      <div class="grow small">
+        <div style="font-weight:600">{led.logo ? '첨부한 로고' : '기본 로고 (ZUNO)'}</div>
+        <div class="muted">투명 배경 PNG 권장 · 인풋/아웃풋 공통</div>
+      </div>
+      <label class="chip">첨부<input type="file" accept="image/*" style="display:none" onChange={pick} /></label>
+      {led.logo && <button class="chip" onClick={() => updateLed(led.id, (x) => { delete x.logo; return x; })}>기본</button>}
+    </div>
+    <Slider label="전체 로고 크기" value={led.logoScale ?? 1} min={0.5} max={2.4} step={0.05} def={1} fmt={pct}
       onChange={(v) => updateLed(led.id, (x) => { if (Math.abs(v - 1) < 0.001) delete x.logoScale; else x.logoScale = Math.round(v * 100) / 100; return x; })} />
-    <div class="small muted" style="margin:-2px 0 10px">가장 작은 면에 맞춰 계산되고, 면을 넘을 만큼 커지지는 않아요. 숫자 버튼을 누르면 기본(100%)</div>
+    <div class="small muted" style="margin:-2px 0 10px">가장 작은 LED에 맞춰 모두 같은 크기예요. 끄면 가운데에 LED 이름이 나와요.</div>
+    {led.faces.map((f, i) => {
+      const own = f.logoScale !== undefined, open = openId === f.id;
+      return (
+        <div class="logo-face" key={f.id}>
+          <div class="row">
+            <span class="grow logo-face-name">{f.name || '—'}{own && <span class="muted small"> {pct(f.logoScale!)}</span>}</span>
+            <Toggle on={faceOn(f)} label={faceOn(f) ? '켜짐' : '꺼짐'} onClick={() => setFace(i, !faceOn(f))} />
+            <button class={'chip' + (open ? ' on' : '')} aria-expanded={open} disabled={!faceOn(f)} onClick={() => setOpenId(open ? null : f.id)}>로고 사이즈 수정</button>
+          </div>
+          {open && faceOn(f) && <div style="margin-top:8px">
+            <Slider label={own ? '이 LED만' : '전체 크기 사용 중 · 움직이면 이 LED만 바뀜'} value={f.logoScale ?? 1} min={0.1} max={2.4} step={0.05} def={1} fmt={pct}
+              onChange={(v) => updateLed(led.id, (x) => { x.faces[i].logoScale = Math.round(v * 100) / 100; return x; })} />
+            {own && <button class="chip" onClick={() => updateLed(led.id, (x) => { delete x.faces[i].logoScale; return x; })}>전체 크기로 되돌리기</button>}
+          </div>}
+        </div>
+      );
+    })}
+    {individual && <button class="btn block sm-btn" style="margin-top:8px" onClick={() => updateLed(led.id, (x) => { for (const f of x.faces) { delete f.logoScale; delete f.noLogo; } return x; })}>낱개 설정 모두 지우기</button>}
     </>
   );
 }

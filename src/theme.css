@@ -260,6 +260,10 @@ details.sec[open] > summary .chev { transform: rotate(90deg); }
 .logo-pick img { width: 72px; height: 40px; object-fit: contain; background: #000; border-radius: 6px; border: 1px solid var(--line); padding: 4px; }
 .logo-pick .logo-none { width: 72px; height: 40px; flex: none; display: grid; place-items: center; background: #000; border-radius: 6px; border: 1px dashed var(--line); color: var(--soft); font-family: var(--f-mono); font-size: 11px; letter-spacing: .08em; }
 
+/* 센터 로고: LED별 켜기·크기 */
+.logo-face { padding: 8px 0; border-top: 1px solid var(--line); }
+.logo-face-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* 앱 안 확인창 */
 .modal { position: fixed; inset: 0; z-index: 130; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; padding: 24px; }
 .modal-box { width: 100%; max-width: 360px; background: var(--bg-1); border: 1px solid var(--line); border-radius: 16px; padding: 18px; font-size: 15px; }

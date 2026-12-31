@@ -72,6 +72,10 @@ export interface Face {
   gapBefore: boolean;
   /** 이 면만 다른 LED 한 칸(캐비닛) 크기 px. 없으면 LED 전체 캐비닛 */
   cab?: { w: number; h: number };
+  /** 이 면만 센터 로고 켜기(false)·끄기(true). 없으면 LED 전체 설정(noLogo) */
+  noLogo?: boolean;
+  /** 이 면만 로고 크기 (1 = 이 면 짧은 변의 20%). 없으면 모든 면 같은 크기 */
+  logoScale?: number;
 }
 
 export interface GuideOptions {

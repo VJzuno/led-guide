@@ -72,8 +72,10 @@ export function OutputGuide({ id }: { id: string }) {
       </Section>
 
       {/* 4. 접힌 섹션 */}
-      <Section title="표시 옵션" sub="로고 · 원 · 라벨 · 태그">
-        <LogoPicker led={l} />
+      <Section title="센터 로고" sub="켜기 · 끄기 · LED별 크기" open>
+        <LogoPicker led={l} kind="output" />
+      </Section>
+      <Section title="표시 옵션" sub="원 · 라벨 · 태그">
         <OptionToggles opt={o.options} onChange={(op) => up((x) => { x.output.options = op; })} />
       </Section>
 

@@ -74,6 +74,10 @@ export function InputGuide({ id }: { id: string }) {
         </div>
       </Section>
 
+      <Section title="센터 로고" sub="켜기 · 끄기 · LED별 크기" open>
+        <LogoPicker led={l} kind="input" />
+      </Section>
+
       <Section title="LED 면" sub={`${l.faces.length}개 · 픽셀 기준 · 왼쪽 → 오른쪽`} open>
         <div class="face-head"><span>#</span><span>LED 명</span><span>W × H (PX)</span><span>앞 갭</span><span /></div>
         {l.faces.map((f, i) => {
@@ -111,8 +115,7 @@ export function InputGuide({ id }: { id: string }) {
       </Section>
 
       {/* 4. 접힌 섹션 */}
-      <Section title="표시 옵션" sub="로고 · 원 · 라벨 · 태그">
-        <LogoPicker led={l} />
+      <Section title="표시 옵션" sub="원 · 라벨 · 태그">
         <OptionToggles opt={l.input.options} onChange={(o) => up((x) => { x.input.options = o; })} />
       </Section>
 
