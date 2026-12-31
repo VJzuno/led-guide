@@ -1,5 +1,5 @@
 import { DEFAULT_TYPO, DEFAULT_MOTION, type Led, type GuideOptions, type MotionCfg } from './types';
-import { meters, totalCabinets, fmtCab, type Layout, type FaceRect, type GapRect } from './layout';
+import { meters, totalCabinets, fmtCab, faceCab, type Layout, type FaceRect, type GapRect } from './layout';
 import { drawMetal, metalStud } from './metal';
 import { drawMagic } from './mist';
 import { armorPlates } from './armor';
@@ -241,8 +241,8 @@ export function drawFrame(ctx: CanvasRenderingContext2D, L: Layers, t: number, m
   };
 
   // 1) 픽셀맵: 캐비닛이 왼쪽 아래부터 가로로 스르륵
-  const cw = L.l.cabinet.pxW, ch = L.l.cabinet.pxH;
   for (const f of L.lay.faces) {
+    const { w: cw, h: ch } = faceCab(L.l, f.face);
     for (let r = Math.ceil(f.rows - 1e-6) - 1; r >= 0; r--) for (let c = 0; c < f.cols - 1e-6; c++) {
       const x = f.x + c * cw, y = f.y + r * ch;
       blit(x, y, Math.min(cw, f.x + f.w - x), Math.min(ch, f.y + f.h - y), alphaAt(keyAt(x + cw / 2, y + ch / 2)));
@@ -337,7 +337,7 @@ function pixelColors(accent: string) {
 }
 
 function drawFaceBase(ctx: CanvasRenderingContext2D, l: Led, f: FaceRect, opt: GuideOptions, pm: ReturnType<typeof pixelColors>) {
-  const C = GUIDE_COLORS, cw = l.cabinet.pxW, ch = l.cabinet.pxH;
+  const C = GUIDE_COLORS, { w: cw, h: ch } = faceCab(l, f.face);
   const px = Math.max(cw, ch) * ctx.getTransform().a, plates = [armorPlates(px, pm.plateA, pm.shine), armorPlates(px, pm.plateB, pm.shine)];
   ctx.save();
   ctx.imageSmoothingQuality = 'high';
@@ -572,9 +572,9 @@ function drawTags(ctx: CanvasRenderingContext2D, L: Layers, p = 1) {
     tag([l.number, [l.header, l.name].filter(Boolean).join('  —  '), kind].filter(Boolean).join('  ·  ').toUpperCase(), false);
   }
   if (opt.infoTag) {
-    const c = l.cabinet;
+    const c = l.cabinet, cells = [...new Set(l.faces.map((f) => { const k = faceCab(l, f); return `${k.w}×${k.h}`; }))].map((v, _, a) => { const [w, h] = v.split('×'); return a.length > 1 && w === h ? w : v; }).join('/');   // 면마다 다르면 모두 표시
     const info = lay.kind === 'IN'
-      ? [`${lay.W}×${lay.H}`, l.pitchModel, `CAB ${c.mmW}×${c.mmH}MM · ${c.pxW}×${c.pxH}PX`, `${fmtCab(totalCabinets(l))} CAB`]
+      ? [`${lay.W}×${lay.H}`, l.pitchModel, `CAB ${c.mmW}×${c.mmH}MM · ${cells}PX`, `${fmtCab(totalCabinets(l))} CAB`]
       : [`${lay.W}×${lay.H}`, `USAGE ${(lay.usage * 100).toFixed(1)}%`, `GAP ${l.output.keepGap ? 'KEPT' : 'REMOVED'}`, l.pitchModel];
     tag(info.filter(Boolean).join('  ·  ').toUpperCase(), true);
   }

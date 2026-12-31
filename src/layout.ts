@@ -25,7 +25,19 @@ export interface Layout {
 }
 
 export const facePx = (_l: Led, f: Face) => ({ w: Math.max(1, Math.round(f.w)), h: Math.max(1, Math.round(f.h)) });
-export const cabCount = (l: Led, f: { w: number; h: number }) => ({ c: f.w / l.cabinet.pxW, r: f.h / l.cabinet.pxH });
+/** ACE 인풋맵에서 한 칸 크기가 다른 면 (면 id 고정: ace.ts 의 순서). 저장된 데이터는 건드리지 않아 기기끼리 덮어쓸 일이 없음 */
+const ACE_CABS: Record<string, number> = {
+  f4: 80, f5: 80, f6: 80, f7: 80,        // Side_L·R, BAR_L·R
+  f10: 96, f11: 96, f12: 96,             // circle_DJ_L·M·S
+  f13: 90, f14: 90, f15: 90,             // circle_BAR_L2·M·S
+};
+/** 이 면의 LED 한 칸 크기 (px) */
+export const faceCab = (l: Led, f: Face) => {
+  if (f.cab) return f.cab;
+  const n = f.id.startsWith('ace-input-') ? ACE_CABS[f.id.slice(10)] : 0;
+  return n ? { w: n, h: n } : { w: l.cabinet.pxW, h: l.cabinet.pxH };
+};
+export const cabCount = (l: Led, f: Face) => { const k = faceCab(l, f), s = facePx(l, f); return { c: s.w / k.w, r: s.h / k.h }; };
 /** 캐비닛 수 표시: 정수면 그대로, 아니면 소수 2자리 */
 export const fmtCab = (n: number) => (Math.abs(n - Math.round(n)) < 1e-6 ? String(Math.round(n)) : n.toFixed(2));
 
@@ -37,7 +49,7 @@ export function inputLayout(l: Led): Layout {
   l.faces.forEach((f, i) => {
     if (i > 0 && f.gapBefore && l.gapPx > 0) x += l.gapPx;
     const { w, h } = facePx(l, f);
-    const cc = cabCount(l, { w, h });
+    const cc = cabCount(l, f);
     faces.push({ face: f, index: i, x, y: 0, w, h, inX: x, cols: cc.c, rows: cc.r });
     x += w;
   });

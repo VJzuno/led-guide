@@ -70,6 +70,8 @@ export interface Face {
   w: number;
   h: number;
   gapBefore: boolean;
+  /** 이 면만 다른 LED 한 칸(캐비닛) 크기 px. 없으면 LED 전체 캐비닛 */
+  cab?: { w: number; h: number };
 }
 
 export interface GuideOptions {
