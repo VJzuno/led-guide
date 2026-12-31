@@ -76,7 +76,12 @@ export interface Face {
   noLogo?: boolean;
   /** 이 면만 로고 크기 (1 = 이 면 짧은 변의 20%). 없으면 모든 면 같은 크기 */
   logoScale?: number;
+  /** 이 면만 글자 크기·자간·행간 (정한 것만) */
+  typo?: Partial<Typography>;
+  /** 이 면만 표시 켜기·끄기 (정한 것만) */
+  opt?: FaceOptions;
 }
+export type FaceOptions = Partial<Pick<GuideOptions, 'panelNumbers' | 'crosshair' | 'diagonals' | 'faceLabels' | 'aeCoords' | 'fitCircle' | 'rings'>>;
 
 export interface GuideOptions {
   panelNumbers: boolean;
@@ -135,6 +140,8 @@ export interface Led {
   typo?: Typography;
   /** 커스텀 로고 (PNG dataURL). 없으면 기본 ZUNO 로고 */
   logo?: string;
+  /** 첨부한 로고를 원래 색 그대로. 없으면 기본 로고처럼 철 질감으로 돌출 */
+  logoFlat?: boolean;
   /** 로고 없애기: 로고·로고 원 없이 가운데에 LED(면) 이름, 링은 가운데서 퍼짐. 인풋·아웃풋 공통 */
   noLogo?: boolean;
   /** 가운데 로고 원 크기 배율 (1 = 기본, 가장 작은 면의 20%). 인풋·아웃풋 공통 */

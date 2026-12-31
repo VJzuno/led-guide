@@ -1,4 +1,4 @@
-import { DEFAULT_TYPO, DEFAULT_MOTION, type Led, type GuideOptions, type MotionCfg } from './types';
+import { DEFAULT_TYPO, DEFAULT_MOTION, type Led, type Face, type GuideOptions, type MotionCfg } from './types';
 import { meters, totalCabinets, fmtCab, faceCab, faceNoLogo, type Layout, type FaceRect, type GapRect } from './layout';
 import { drawMetal, metalStud } from './metal';
 import { drawMagic } from './mist';
@@ -92,7 +92,7 @@ export interface Layers {
   base: HTMLCanvasElement;        // 픽셀맵, 갭, 캔버스 외곽선
   top: HTMLCanvasElement;         // 테두리·브래킷·로고 원·라벨·헤더 바
   geo: FaceGeo[];
-  /** 유광 철로 돌출시킬 기본 로고 (LED에 첨부한 로고는 원래 색 그대로 위에 그림) */
+  /** 유광 철로 돌출시킬 기본 로고 (첨부한 로고도 같은 질감. '원래 색'을 고르면 그대로 위에 그림) */
   emboss: HTMLImageElement | null; tintLogo: boolean;
 }
 
@@ -110,6 +110,20 @@ function mk(w: number, h: number) {
   return c;
 }
 
+/** 면마다 따로 정한 표시가 있으면 그것, 없으면 전체 설정 */
+const optOf = (opt: GuideOptions, f: Face): GuideOptions => (f.opt ? { ...opt, ...f.opt } : opt);
+
+/** 모든 면이 같이 쓰는 로고 원 반지름: 가장 작은 면에 맞추고, 그 면을 넘지 않게 */
+function commonLogoR(l: Led, faces: { w: number; h: number }[]) {
+  const m = Math.min(...faces.map((f) => Math.min(f.w, f.h)));
+  return Math.min(m * 0.2 * (l.logoScale ?? 1), m * 0.48);
+}
+/** 로고 크기를 따로 안 정한 면이 지금 몇 배로 보이는지 (1 = 그 면 짧은 변의 20%) */
+export function autoLogoScale(l: Led, lay: Layout, face: Face) {
+  const rs = lay.faces.map((f) => f.src || f), i = lay.faces.findIndex((f) => f.face.id === face.id);
+  return i < 0 ? 1 : commonLogoR(l, rs) / (Math.min(rs[i].w, rs[i].h) * 0.2);
+}
+
 export function buildLayers(l: Led, lay: Layout, opt: GuideOptions, st: RenderStyle, scale = 1): Layers {
   if (lay.kind === 'OUT' && lay.faces.some((f) => f.src)) return buildStretched(l, lay, opt, st, scale);
   const W = Math.round(lay.W * scale), H = Math.round(lay.H * scale);
@@ -117,8 +131,7 @@ export function buildLayers(l: Led, lay: Layout, opt: GuideOptions, st: RenderSt
   const C = GUIDE_COLORS;
   const u = clamp(Math.min(l.cabinet.pxW, l.cabinet.pxH) / 128, 0.4, 4);
   // 로고 원은 모든 면에서 같은 크기: 가장 작은 면에 맞춤
-  const minFace = Math.min(...lay.faces.map((f) => Math.min(f.w, f.h)));
-  const rLogo = Math.min(minFace * 0.2 * (l.logoScale ?? 1), minFace * 0.48); // 가장 작은 면을 넘지 않게
+  const rLogo = commonLogoR(l, lay.faces);
   const geo = lay.faces.map((f) => {   // 크기를 따로 정한 면은 그 면 기준
     const k = f.face.logoScale, m = Math.min(f.w, f.h);
     return faceGeo(f, k ? Math.min(m * 0.2 * k, m * 0.48) : rLogo);
@@ -129,7 +142,7 @@ export function buildLayers(l: Led, lay: Layout, opt: GuideOptions, st: RenderSt
   b.fillStyle = C.bg; b.fillRect(0, 0, lay.W, lay.H);
   for (const g of lay.gaps) drawGap(b, g, l.gapPx, u, st.accent);
   const pm = pixelColors(st.accent);
-  for (const f of lay.faces) drawFaceBase(b, l, f, opt, pm);
+  for (const f of lay.faces) drawFaceBase(b, l, f, optOf(opt, f.face), pm);
   if (lay.kind === 'OUT') {
     b.strokeStyle = st.accent; b.globalAlpha = 0.5; b.lineWidth = Math.max(1, 2 * u);
     b.strokeRect(0.5, 0.5, lay.W - 1, lay.H - 1); b.globalAlpha = 1;
@@ -137,14 +150,14 @@ export function buildLayers(l: Led, lay: Layout, opt: GuideOptions, st: RenderSt
 
   const t = top.getContext('2d')!;
   t.setTransform(scale, 0, 0, scale, 0, 0);
-  for (const g of geo) drawFaceMarks(t, g, opt, u, st.accent, opt.logo || faceNoLogo(l, g.f.face), tagHeight(lay));
-  for (const g of geo) drawCenter(t, l, lay, g, opt, u, st);
+  for (const g of geo) drawFaceMarks(t, g, optOf(opt, g.f.face), u, st.accent, opt.logo || faceNoLogo(l, g.f.face), tagHeight(lay));
+  for (const g of geo) drawCenter(t, l, lay, g, optOf(opt, g.f.face), u, st);
   if (lay.kind === 'OUT') for (const f of lay.faces) if (f.overflow) {
     t.strokeStyle = C.overflow; t.lineWidth = 6 * u; t.setLineDash([20 * u, 10 * u]);
     t.strokeRect(f.x, f.y, f.w, f.h); t.setLineDash([]);
   }
 
-  return { l, lay, opt, accent: st.accent, scale, W, H, base, top, geo, emboss: l.logo ? null : st.logo, tintLogo: st.logoTint === 'accent' };
+  return { l, lay, opt, accent: st.accent, scale, W, H, base, top, geo, emboss: l.logo && l.logoFlat ? null : st.logo, tintLogo: st.logoTint === 'accent' };
 }
 
 /** 아웃풋 늘이기(FULL 등): 면을 원래 크기(인풋 위치)로 한 장에 그린 뒤, 면마다 지정한 크기로 늘려서 붙임.
@@ -219,8 +232,8 @@ export function drawFrame(ctx: CanvasRenderingContext2D, L: Layers, t: number, m
 
   if (mode !== 'build') {
     ctx.drawImage(L.base, 0, 0);
-    if (mode === 'static') { if (L.opt.fitCircle) drawFitCircles(ctx, L); }
-    else if (L.opt.rings) drawRings(ctx, L, t, 1);
+    if (mode === 'static') drawFitCircles(ctx, L);
+    else drawRings(ctx, L, t, 1);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (L.opt.logo) for (const g of L.geo) if (!faceNoLogo(L.l, g.f.face)) drawDisc(ctx, L, g, t, mode !== 'static');
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -255,7 +268,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, L: Layers, t: number, m
   ctx.globalAlpha = 1;
 
   // 2) 링 (위 요소가 반쯤 들어올 때부터)
-  if (L.opt.rings && t > tl.ringsStart) drawRings(ctx, L, t - tl.ringsStart, clamp((t - tl.ringsStart) / 0.6, 0, 1));
+  if (t > tl.ringsStart) drawRings(ctx, L, t - tl.ringsStart, clamp((t - tl.ringsStart) / 0.6, 0, 1));
 
   // 3) 위 요소 전부: 한 번에 천천히 페이드인 + 살짝 떠오름
   const a = easeInOut((t - tl.overlayStart) / tl.fade);
@@ -278,6 +291,7 @@ function drawRings(ctx: CanvasRenderingContext2D, L: Layers, t: number, master: 
   ctx.setTransform(s, 0, 0, s, 0, 0);
   for (const g of L.geo) {
     const { f } = g;
+    if (!optOf(L.opt, f.face).rings) continue;
     ctx.save();
     ctx.beginPath(); ctx.rect(f.x, f.y, f.w, f.h); ctx.clip();
     drawMagic(ctx, g.cx, g.cy, g.r0, g.rMax, (((t / T) % 1) + 1) % 1, K, master, L.accent, f.index + 1, f, s);
@@ -292,8 +306,9 @@ function drawFitCircles(ctx: CanvasRenderingContext2D, L: Layers) {
   const u = clamp(Math.min(L.l.cabinet.pxW, L.l.cabinet.pxH) / 128, 0.4, 4);
   ctx.save();
   ctx.setTransform(s, 0, 0, s, 0, 0);
-  ctx.strokeStyle = L.accent;
   for (const g of L.geo) {
+    if (!optOf(L.opt, g.f.face).fitCircle) continue;
+    ctx.strokeStyle = L.accent;
     const lw = Math.max(1.5, 2.5 * u);
     const r = Math.min(g.f.w, g.f.h) / 2 - lw / 2;
     ctx.lineWidth = lw;
@@ -434,7 +449,7 @@ function drawCenter(ctx: CanvasRenderingContext2D, l: Led, lay: Layout, g: FaceG
   let r = showLogo ? g.r0 : 0;
 
   if (showLogo) {
-    if (st.logo && l.logo) {   // 기본 로고는 원에 유광 철로 돌출됨 (drawDisc)
+    if (st.logo && l.logo && l.logoFlat) {   // 기본 로고와 '철 질감' 첨부 로고는 원에 유광 철로 돌출됨 (drawDisc)
       const src: CanvasImageSource = st.logoTint === 'accent' ? tintedLogo(st.logo, st.accent) : st.logo;
       const lw = r * 1.32;
       const lh = lw * (st.logo.naturalHeight / st.logo.naturalWidth);
@@ -447,7 +462,7 @@ function drawCenter(ctx: CanvasRenderingContext2D, l: Led, lay: Layout, g: FaceG
     }
   }
   if (!opt.faceLabels) return;
-  const ty = { ...DEFAULT_TYPO, ...(l.typo || {}) };
+  const ty = { ...DEFAULT_TYPO, ...(l.typo || {}), ...(f.face.typo || {}) };
 
   // 위: LED 명 (로고 없애기면 가운데에 크게)
   const topSpace = f.h / 2 - r;

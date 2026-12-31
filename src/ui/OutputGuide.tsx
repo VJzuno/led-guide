@@ -1,12 +1,15 @@
+import { useState } from 'preact/hooks';
 import { useStore, getLed, getProject, updateLed } from '../store';
 import { outputLayout, coordsText, fullFit } from '../layout';
 import { copyText } from '../export';
 import type { Led, OutputPreset, Flow, Align } from '../types';
 import { TopBar, NumInput, FaceGeo, Seg, Section, OptionToggles, TypoControls, GuidePreview, ExportButtons, LogoPicker, go } from './common';
 import { FrameTestExport } from './FrameTest';
+import { FaceSettings, hasOwn } from './FaceSettings';
 
 export function OutputGuide({ id }: { id: string }) {
   useStore();
+  const [picked, setPicked] = useState<string[]>([]);
   const l = getLed(id);
   if (!l || l.deletedAt) return <div class="screen"><TopBar title="LED 없음" back="/projects" /></div>;
   const lay = outputLayout(l);
@@ -35,7 +38,7 @@ export function OutputGuide({ id }: { id: string }) {
       </div>
 
       {/* 2. 프리뷰 (위치 편집 가능) */}
-      <GuidePreview led={l} kind="OUT" motion={false} />
+      <GuidePreview led={l} kind="OUT" picked={picked} onPick={setPicked} motion={false} />
       <div class="row wrap" style="gap:6px;margin:8px 0 4px">
         <button class={'chip' + (o.size ? ' on' : '')} onClick={() => up((x) => { const r = fullFit(x); x.output.manual = r.manual; x.output.size = r.size; })}>⛶ FULL (캔버스 꽉 채우기)</button>
         {o.size && <button class="chip" onClick={() => up((x) => { delete x.output.size; })}>원래 크기로</button>}
@@ -55,11 +58,12 @@ export function OutputGuide({ id }: { id: string }) {
 
       </div>
       <div class="ed-side">
+      <FaceSettings led={l} kind="OUT" picked={picked} onPick={setPicked} />
       {/* 3. 사이즈·위치 먼저 */}
       <Section title="LED 사이즈 · 위치" sub={`${lay.faces.length}개 · 픽셀`} open>
         {lay.faces.map((f, i) => (
           <div class="face-row geo-row out" key={f.face.id}>
-            <span class="idx">{i + 1}</span>
+            <button class={'idx' + (picked.includes(f.face.id) ? ' on' : '') + (hasOwn(f.face) ? ' own' : '')} aria-label={`${f.face.name} 세팅`} onClick={() => setPicked(picked.length === 1 && picked[0] === f.face.id ? [] : [f.face.id])}>{i + 1}</button>
             <span class="fname">{f.face.name || '—'}</span>
             <FaceGeo led={l} kind="OUT" id={f.face.id} />
           </div>

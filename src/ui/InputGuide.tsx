@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks';
 import { useStore, getLed, getProject, updateLed, uid, ask } from '../store';
 import { inputLayout, coordsText, totalCabinets, cabCount, fmtCab, meters } from '../layout';
 import { copyText } from '../export';
@@ -8,9 +9,11 @@ import {
 } from './common';
 import { ImportMapButton } from './ImportMap';
 import { FrameTestExport } from './FrameTest';
+import { FaceSettings, hasOwn } from './FaceSettings';
 
 export function InputGuide({ id }: { id: string }) {
   useStore();
+  const [picked, setPicked] = useState<string[]>([]);
   const l = getLed(id);
   if (!l || l.deletedAt) return <div class="screen"><TopBar title="LED 없음" back="/projects" /></div>;
   const lay = inputLayout(l);
@@ -44,7 +47,7 @@ export function InputGuide({ id }: { id: string }) {
       <ImportMapButton led={l} />
 
       {/* 2. 프리뷰 (위치 편집 가능) */}
-      <GuidePreview led={l} kind="IN" />
+      <GuidePreview led={l} kind="IN" picked={picked} onPick={setPicked} />
       <div class="stat">
         <span>캔버스 <b>{lay.W}×{lay.H}</b></span>
         <span>캐비닛 <b>{fmtCab(totalCabinets(l))}</b></span>
@@ -59,13 +62,14 @@ export function InputGuide({ id }: { id: string }) {
 
       </div>
       <div class="ed-side">
+      <FaceSettings led={l} kind="IN" picked={picked} onPick={setPicked} />
       {/* 3. 사이즈·위치 먼저 → LED 정보 → 로고(접힘) */}
       <Section title="LED 사이즈 · 위치" sub={`${l.faces.length}개 · 픽셀`} open>
         {l.faces.map((f, i) => {
           const cc = cabCount(l, f);
           return (
             <div class="face-row geo-row" key={f.id}>
-              <span class="idx">{i + 1}</span>
+              <button class={'idx' + (picked.includes(f.id) ? ' on' : '') + (hasOwn(f) ? ' own' : '')} aria-label={`${f.name} 세팅`} onClick={() => setPicked(picked.length === 1 && picked[0] === f.id ? [] : [f.id])}>{i + 1}</button>
               <input class="input fname" value={f.name} autoCapitalize="characters" aria-label="LED 명"
                 onInput={(e) => up((x) => { x.faces[i].name = (e.target as HTMLInputElement).value; })} />
               <span class="cab">{fmtCab(cc.c)}×{fmtCab(cc.r)} CAB</span>

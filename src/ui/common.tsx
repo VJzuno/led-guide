@@ -221,10 +221,14 @@ export function FaceGeo({ led, kind, id }: { led: Led; kind: GuideKind; id: stri
   });
   return (
     <div class="geo">
+      <div class="geo-g"><em>사이즈</em>
       <label><i>W</i><NumInput value={kind === 'IN' ? f.face.w : f.w} min={1} aria={`${f.face.name} W`} onChange={(v) => setSize({ w: v })} /></label>
       <label><i>H</i><NumInput value={kind === 'IN' ? f.face.h : f.h} min={1} aria={`${f.face.name} H`} onChange={(v) => setSize({ h: v })} /></label>
+      </div>
+      <div class="geo-g"><em>위치</em>
       <label><i>X</i><NumInput value={f.x} min={-99999} aria={`${f.face.name} X`} onChange={(v) => setPos({ x: v })} /></label>
       <label><i>Y</i><NumInput value={f.y} min={-99999} aria={`${f.face.name} Y`} onChange={(v) => setPos({ y: v })} /></label>
+      </div>
     </div>
   );
 }
@@ -271,7 +275,7 @@ const PREVIEW_MAX_W = 1600;
  *  - 꾹 누르기 또는 ⤢ 버튼 = 원본 해상도 전체화면 */
 type Box = { x: number; y: number; w: number; h: number };
 
-export function GuidePreview({ led, kind, motion = true }: { led: Led; kind: GuideKind; motion?: boolean }) {
+export function GuidePreview({ led, kind, motion = true, picked, onPick: setPicked }: { led: Led; kind: GuideKind; motion?: boolean; picked: string[]; onPick: (ids: string[]) => void }) {
   const s = useStore();
   const ref = useRef<HTMLCanvasElement>(null);
   const layers = useRef<Layers | null>(null);
@@ -291,7 +295,6 @@ export function GuidePreview({ led, kind, motion = true }: { led: Led; kind: Gui
   const t0 = useRef(performance.now());
   const drag = useRef<{ id: string; ox: number; oy: number; px: number; py: number; w: number; h: number; rs?: 'br' | 'r' | 'b' } | null>(null);
   const raf = useRef(0);
-  const [picked, setPicked] = useState<string[]>([]);
   const [multi, setMulti] = useState(false);
   const [mq, setMq] = useState<Box | null>(null);
   const mqRef = useRef<{ x: number; y: number; base: string[]; box: Box | null } | null>(null);
@@ -578,13 +581,14 @@ export function GuidePreview({ led, kind, motion = true }: { led: Led; kind: Gui
       >
         <canvas ref={ref} />
         {kind === 'IN' && mapOn && <MapOverlay led={led} W={lay.W} H={lay.H} opacity={mapAlpha} />}
-        {canGrab && lay.faces.map((f) => (
+        {lay.faces.map((f) => (
           <div key={f.face.id} class={'face-box' + (active === f.face.id ? ' on' : '') + (sel.includes(f.face.id) ? ' sel' : '') + (edit ? '' : ' ghost') + (f.overflow ? ' over' : '') + (groupAll ? ' in-group' : '')}
             style={{ left: (f.x / lay.W) * 100 + '%', top: (f.y / lay.H) * 100 + '%', width: (f.w / lay.W) * 100 + '%', height: (f.h / lay.H) * 100 + '%' }}
+            onClick={() => { if (!canGrab) setPicked(multi ? (sel.includes(f.face.id) ? sel.filter((k) => k !== f.face.id) : [...sel, f.face.id]) : sel.length === 1 && sel[0] === f.face.id ? [] : [f.face.id]); }}
             onPointerDown={(e) => onFaceDown(e as any, f.face.id)} onPointerMove={(e) => onPickMove(e as any)}
             onPointerUp={onPickUp} onPointerCancel={onPickUp}>
             <span>{f.face.name} · X {f.x} Y {f.y} · {f.w}×{f.h}</span>
-            {kind === 'OUT' && (edit || (sel.length === 1 && sel[0] === f.face.id)) && (['r', 'b', 'br'] as const).map((h) => (
+            {kind === 'OUT' && (edit || (canGrab && sel.length === 1 && sel[0] === f.face.id)) && (['r', 'b', 'br'] as const).map((h) => (
               <i key={h} class={'face-h ' + h} onPointerDown={(e) => onHandleDown(e as any, f.face.id, h)}
                 onPointerMove={(e) => onFaceMove(e as any)} onPointerUp={onFaceUp} onPointerCancel={onFaceUp} />
             ))}
@@ -611,8 +615,8 @@ export function GuidePreview({ led, kind, motion = true }: { led: Led; kind: Gui
           options={[['loop', '▶ 루프'], ['build', '▶ 빌드업'], ['pause', 'PNG']]} />}
         <button class={'chip' + (edit ? ' on' : '')} onClick={() => setEdit(!edit)}>✥ 위치 편집</button>
         {(edit || sel.length > 0) && <button class={'chip' + (snap ? ' on' : '')} onClick={() => setSnap(!snap)}>자석 스냅 {snap ? 'ON' : 'OFF'}</button>}
-        {canGrab && <button class="chip" onClick={() => setPicked(sel.length === lay.faces.length ? [] : lay.faces.map((f) => f.face.id))}>{sel.length === lay.faces.length ? '선택 해제' : '모두 선택'}</button>}
-        {edit && !mouse && <button class={'chip' + (multi ? ' on' : '')} onClick={() => setMulti(!multi)}>여러 개 고르기</button>}
+        {(canGrab || sel.length > 0) && <button class="chip" onClick={() => setPicked(sel.length === lay.faces.length ? [] : lay.faces.map((f) => f.face.id))}>{sel.length === lay.faces.length ? '선택 해제' : '모두 선택'}</button>}
+        {(edit || sel.length > 0) && !mouse && <button class={'chip' + (multi ? ' on' : '')} onClick={() => setMulti(!multi)}>여러 개 고르기</button>}
         {undoN > 0 && <button class="chip" onClick={goBack}>↶ 되돌리기</button>}
         {edit && manual && <button class="chip" onClick={() => { remember(); updateLed(led.id, (x) => { delete x[key].manual; if (kind === 'OUT') delete x.output.size; return x; }); }}>자동 배치</button>}
         {edit && kind === 'OUT' && <button class={'chip' + (all ? ' on' : '')} onClick={() => { setAll(!all); setPicked([]); }}>▣ 전체 크기 조절</button>}
@@ -640,7 +644,7 @@ export function GuidePreview({ led, kind, motion = true }: { led: Led; kind: Gui
           {!one && <div class="pick-l">{selFaces.map((f) => (
             <button key={f.face.id} onClick={() => setPicked([f.face.id])}><span>{f.face.name}</span><b class="num">X {f.x}</b><b class="num">Y {f.y}</b><b class="num">{f.w}×{f.h}</b></button>
           ))}</div>}
-          <div class="small muted">{mouse ? '방향키 1px · Shift+방향키 10px · Shift+클릭 더하기/빼기 · Ctrl+Z 되돌리기' : '선택한 면을 끌면 같이 움직여요'}</div>
+          <div class="small muted">{mouse ? '방향키 1px · Shift+방향키 10px · Shift+클릭 더하기/빼기 · Ctrl+Z 되돌리기' : edit ? '선택한 면을 끌면 같이 움직여요' : '끌어서 옮기려면 위치 편집을 켜세요'}</div>
         </div>); })()}
       {groupAll && (() => { const b = bbox(); const W = Math.round(b.w), H = Math.round(b.h); const f0 = lay.faces[0]; const k0 = f0.w / Math.max(1, f0.face.w); /* 원래 면 크기 대비 배율 */ return (
         <div class="pv-bar group-bar">
@@ -709,8 +713,13 @@ export function LogoPicker({ led, kind }: { led: Led; kind: 'input' | 'output' }
         <div class="muted">투명 배경 PNG 권장 · 인풋/아웃풋 공통</div>
       </div>
       <label class="chip">첨부<input type="file" accept="image/*" style="display:none" onChange={pick} /></label>
-      {led.logo && <button class="chip" onClick={() => updateLed(led.id, (x) => { delete x.logo; return x; })}>기본</button>}
+      {led.logo && <button class="chip" onClick={() => updateLed(led.id, (x) => { delete x.logo; delete x.logoFlat; return x; })}>기본</button>}
     </div>
+    {led.logo && <div class="row" style="margin-bottom:10px">
+      <span class="grow small">첨부한 로고 질감</span>
+      <Seg<'metal' | 'flat'> value={led.logoFlat ? 'flat' : 'metal'} onChange={(v) => updateLed(led.id, (x) => { if (v === 'flat') x.logoFlat = true; else delete x.logoFlat; return x; })}
+        options={[['metal', '철 질감 (기본)'], ['flat', '원래 색']]} />
+    </div>}
     <Slider label="전체 로고 크기" value={led.logoScale ?? 1} min={0.5} max={2.4} step={0.05} def={1} fmt={pct}
       onChange={(v) => updateLed(led.id, (x) => { if (Math.abs(v - 1) < 0.001) delete x.logoScale; else x.logoScale = Math.round(v * 100) / 100; return x; })} />
     <div class="small muted" style="margin:-2px 0 10px">가장 작은 LED에 맞춰 모두 같은 크기예요. 끄면 가운데에 LED 이름이 나와요.</div>

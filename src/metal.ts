@@ -53,8 +53,53 @@ function distance(a: Float32Array, N: number) {
   for (let i = 0; i < t.length; i++) t[i] *= 2 / N;
   return t;
 }
-function logoMask(logo: HTMLImageElement, N: number) {
-  const c = canvasOf(N), x = c.getContext('2d', { willReadFrequently: true })!, w = (N / 2) * LOGO_W, h = w * (logo.naturalHeight / logo.naturalWidth);
+/** 첨부한 로고에서 모양만 뽑음: 투명 배경이면 그 모양, 배경이 꽉 찬 그림(JPG·배지)이면 가장자리 색을 배경으로 보고 지움. 빈 여백은 잘라냄 */
+function logoShape(logo: HTMLImageElement): HTMLCanvasElement | null {
+  const W = logo.naturalWidth, H = logo.naturalHeight, c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d', { willReadFrequently: true })!;
+  x.drawImage(logo, 0, 0);
+  const D = x.getImageData(0, 0, W, H), d = D.data;
+  const box = () => {
+    let x0 = W, y0 = H, x1 = -1, y1 = -1, n = 0;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (d[(j * W + i) * 4 + 3] > 40) { n++; if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+    return { x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1, n };
+  };
+  let b = box();
+  if (!b.n) return null;
+  if (b.n / (b.w * b.h) > 0.7) {
+    // 가장자리 바로 안쪽 색 = 배경 (여러 점의 가운데값)
+    const edge: number[][] = [];
+    const walk = (i: number, j: number, di: number, dj: number, max: number) => {
+      for (let s = 0; s < max; s++, i += di, j += dj) if (d[(j * W + i) * 4 + 3] > 200) { const q = (Math.min(b.y0 + b.h - 1, Math.max(b.y0, j + dj * 3)) * W + Math.min(b.x0 + b.w - 1, Math.max(b.x0, i + di * 3))) * 4; edge.push([d[q], d[q + 1], d[q + 2]]); return; }
+    };
+    for (let s = 0; s < 24; s++) {
+      const i = b.x0 + Math.floor(((s + 0.5) / 24) * b.w), j = b.y0 + Math.floor(((s + 0.5) / 24) * b.h);
+      walk(i, b.y0, 0, 1, b.h); walk(i, b.y0 + b.h - 1, 0, -1, b.h); walk(b.x0, j, 1, 0, b.w); walk(b.x0 + b.w - 1, j, -1, 0, b.w);
+    }
+    const bg = [0, 1, 2].map((k) => edge.map((e) => e[k]).sort((p, q) => p - q)[edge.length >> 1] ?? 0);
+    const dist = (q: number) => Math.hypot(d[q] - bg[0], d[q + 1] - bg[1], d[q + 2] - bg[2]);
+    let far = 0, hit = 0;
+    for (let q = 0; q < d.length; q += 4) if (d[q + 3] > 200) far = Math.max(far, dist(q));
+    if (far > 40) {
+      const old = new Uint8ClampedArray(W * H);
+      for (let k = 0; k < W * H; k++) { const q = k * 4; old[k] = d[q + 3]; d[q + 3] *= smooth(far * 0.18, far * 0.42, dist(q)); if (d[q + 3] > 128) hit++; }
+      if (hit < b.n * 0.004) for (let k = 0; k < W * H; k++) d[k * 4 + 3] = old[k];   // 남는 게 없으면 원래 모양
+      else { x.putImageData(D, 0, 0); b = box(); }
+    }
+  }
+  const out = document.createElement('canvas');
+  out.width = b.w; out.height = b.h;
+  out.getContext('2d')!.drawImage(c, b.x0, b.y0, b.w, b.h, 0, 0, b.w, b.h);
+  return out;
+}
+
+function logoMask(img: HTMLImageElement, N: number) {
+  const own = img.src.startsWith('data:') ? logoShape(img) : null, logo = own || img;
+  const ratio = own ? own.height / own.width : img.naturalHeight / img.naturalWidth;
+  // 세로로 긴 로고도 원 밖으로 나가지 않게: 대각선 길이를 기본 로고에 맞춤
+  const w = (N / 2) * LOGO_W * (own ? Math.min(1, 1.026 / Math.hypot(1, ratio)) : 1), h = w * ratio;
+  const c = canvasOf(N), x = c.getContext('2d', { willReadFrequently: true })!;
   x.imageSmoothingQuality = 'high';
   // 획을 살짝 굵게: 문양 위에서도 잘 읽히게
   const f = N * 0.003;
