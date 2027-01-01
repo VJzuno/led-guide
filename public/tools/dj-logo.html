@@ -237,8 +237,8 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
     saveLogos(); renderPanel(); draw();
   }
   /* ---------- 메인 전광 가이드 ----------
-     CLUB ACE 메인(1472×512)에서 실제로 쓰는 자리. 송출 화면 캡처에서 잰 값 [x, y, w, h] (px, 오차 ±2) */
-  const MAIN = { W: 1472, H: 512, logo: [135, 111, 1202, 368], insta: [36, 395, 402, 117], pill: [140, 429, 203, 47], ace: [630, 50, 216, 47] };
+     CLUB ACE 메인(1472×512)에서 실제로 쓰는 자리. 송출 화면 캡처에서 잰 값 [x, y, w, h] (px, 오차 ±2). 로고 칸은 위아래 간격이 같게 111px 씩 */
+  const MAIN = { W: 1472, H: 512, logo: [135, 111, 1202, 290], insta: [36, 395, 402, 117], pill: [140, 429, 203, 47], ace: [630, 50, 216, 47] };
   const isMain = () => Math.abs(S.W / S.H / (MAIN.W / MAIN.H) - 1) < 0.03; // 프레임이 메인과 같은 비율일 때만 자리가 맞음
   const guideOn = () => S.guide && isMain();
   const gBox = (r) => { const kx = S.W / MAIN.W, ky = S.H / MAIN.H; return { x: r[0] * kx, y: r[1] * ky, w: r[2] * kx, h: r[3] * ky }; };
