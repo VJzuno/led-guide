@@ -237,8 +237,9 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
     saveLogos(); renderPanel(); draw();
   }
   /* ---------- 메인 전광 가이드 ----------
-     CLUB ACE 메인(1472×512)에서 실제로 쓰는 자리. 송출 화면 캡처에서 잰 값 [x, y, w, h] (px, 오차 ±2). 로고 칸은 위아래 간격이 같게 111px 씩 */
-  const MAIN = { W: 1472, H: 512, logo: [135, 111, 1202, 290], insta: [36, 395, 402, 117], pill: [140, 429, 203, 47], ace: [630, 50, 216, 47] };
+     CLUB ACE 메인(1472×512)에서 실제로 쓰는 자리. 송출 화면 캡처에서 잰 값 [x, y, w, h] (px, 오차 ±2). 로고 칸은 위아래 간격이 같게 111px 씩.
+     인스타는 Resolume 값: 인스타 센터 X 1137.5 · 400×117.1311, 메인 센터 X 1586 · 1472×512 → 왼쪽 = 1137.5-200-(1586-736) = 87.5, 메인 바닥에 붙음 */
+  const MAIN = { W: 1472, H: 512, logo: [135, 111, 1202, 290], insta: [87.5, 394.8689, 400, 117.1311], pill: [186, 430, 203, 47], ace: [630, 50, 216, 47] };
   const isMain = () => Math.abs(S.W / S.H / (MAIN.W / MAIN.H) - 1) < 0.03; // 프레임이 메인과 같은 비율일 때만 자리가 맞음
   const guideOn = () => S.guide && isMain();
   const gBox = (r) => { const kx = S.W / MAIN.W, ky = S.H / MAIN.H; return { x: r[0] * kx, y: r[1] * ky, w: r[2] * kx, h: r[3] * ky }; };
@@ -258,7 +259,7 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
       const b = gBox(r), x = b.x * k, y = b.y * k, w = b.w * k, h = b.h * k, lw = Math.max(1, dpr) * 1.5;
       ctx.lineWidth = lw * 2.2; ctx.setLineDash([]); ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.strokeRect(x, y, w, h);
       ctx.lineWidth = lw; ctx.setLineDash([7 * dpr, 5 * dpr]); ctx.strokeStyle = col; ctx.strokeRect(x, y, w, h);
-      const small = cv.width / dpr < 620, t = small ? label : `${label} ${Math.round(b.w)}×${Math.round(b.h)} · X ${Math.round(b.x)}~${Math.round(b.x + b.w)} · Y ${Math.round(b.y)}~${Math.round(b.y + b.h)}`;
+      const small = cv.width / dpr < 620, n = (v) => Math.round(v * 10) / 10, t = small ? label : `${label} ${n(b.w)}×${n(b.h)} · X ${n(b.x)}~${n(b.x + b.w)} · Y ${n(b.y)}~${n(b.y + b.h)}`;
       ctx.font = `600 ${(small ? 9 : 11) * dpr}px Paperlogy, sans-serif`; ctx.textBaseline = 'middle'; ctx.setLineDash([]);
       const th = (small ? 13 : 17) * dpr, tw = ctx.measureText(t).width + 8 * dpr, ty = inside ? y : y - th;
       ctx.fillStyle = col; ctx.fillRect(x, ty, tw, th); ctx.fillStyle = '#0B0B0B'; ctx.fillText(t, x + 4 * dpr, ty + th / 2);
