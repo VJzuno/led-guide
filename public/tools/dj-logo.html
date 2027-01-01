@@ -104,7 +104,7 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
   <section class="box">
     <h2>로고 <span style="font-weight:500">1~2개</span><span class="sp"></span><button class="ghost" id="selAll" style="font-size:11px;padding:4px 8px">둘 다 선택</button><button class="ghost" id="autoLay" style="font-size:11px;padding:4px 8px">자동 배치</button></h2>
     <div id="logos" style="display:flex;flex-direction:column;gap:10px"></div>
-    <div class="hint">끌어서 이동 · 모서리 핸들로 크기(비율 고정) · 휠로 크기. <b>Shift+클릭</b> 또는 <b>둘 다 선택</b>으로 두 로고를 같이 옮겨요. <b>Delete</b>로 삭제 · 방향키 1px · Shift+방향키 10px. 가운데 근처에서는 가운데에 붙어요(Alt 누르면 안 붙음). X·Y는 로고 가운데 좌표.</div>
+    <div class="hint">끌어서 이동 · 모서리 핸들로 크기(비율 고정) · 휠로 크기. <b>Shift+클릭</b> 또는 <b>둘 다 선택</b>으로 두 로고를 같이 옮겨요. <b>Delete</b>로 삭제 · 방향키 1px · Shift+방향키 10px. 로고 위에 새 로고 파일을 끌어다 놓으면 그 로고로 바뀌어요. 가운데 근처에서는 가운데에 붙어요(Alt 누르면 안 붙음). X·Y는 로고 가운데 좌표.</div>
   </section>
 
   <section class="box">
@@ -238,9 +238,14 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
     const t = trim(img);
     if (t) { src = t; img = await loadImg(src); }
     const other = S.logos[1 - i];
+    const old = S.logos[i];
+    if (picking === i) stopPick();
     S.logos[i] = makeLogo(img, src);
     selectOnly(i);
-    if (other) autoLayout(); else fitOne(i, 1);
+    if (old) { // 교체: 가운데 위치와 '칸에 찬 정도'를 그대로 이어받음 (다른 로고는 안 움직임)
+      const l = S.logos[i], n = other ? 2 : 1;
+      l.x = old.x; l.y = old.y; l.scale = old.scale / cellScale(old, n) * cellScale(l, n);
+    } else if (other) autoLayout(); else fitOne(i, 1);
     saveLogos(); renderPanel(); draw();
   }
   /* ---------- 메인 전광 가이드 ----------
@@ -260,6 +265,11 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
     const a = fitArea(cols), cw = a.w / cols;
     l.scale = Math.min((a.h * 0.8) / l.ih, (cw * 0.9) / l.iw);
     l.x = Math.round(a.x + cw * col + cw / 2); l.y = S.H / 2;
+  }
+  /* 로고 하나가 제 칸에 꽉 차는 배율 (로고 2개면 칸의 반, 사이 40px) */
+  function cellScale(l, n) {
+    const a = guideOn() ? gBox(n > 1 ? MAIN.duo : MAIN.solo) : { w: S.W, h: S.H };
+    return Math.min((n > 1 ? (a.w - 40 * S.W / MAIN.W) / 2 : a.w) / l.iw, a.h / l.ih);
   }
   /* FIT: 가이드 칸에 꽉 차게 (비율 유지). 로고 2개면 칸을 반씩, 사이 40px */
   function fitBox() {
@@ -318,6 +328,7 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
     const dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = Math.max(1, Math.round(S.W * view.k * dpr)); cv.height = Math.max(1, Math.round(S.H * view.k * dpr));
   }
+  let over = -1; // 파일을 끌어다 올려놓은 로고 번호
   const HS = 9; // 모서리 핸들 크기 (화면 px)
   function draw() {
     const k = cv.width / S.W;
@@ -355,6 +366,13 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
       if (snap.x) { ctx.moveTo(cv.width / 2, 0); ctx.lineTo(cv.width / 2, cv.height); }
       if (snap.y) { ctx.moveTo(0, cv.height / 2); ctx.lineTo(cv.width, cv.height / 2); }
       ctx.stroke(); ctx.restore();
+    }
+    if (over >= 0 && S.logos[over]) { // 끌어온 파일이 로고 위에 있음: 놓으면 교체
+      const b = box(S.logos[over]), x = b.x * k, y = b.y * k, w = b.w * k, h = b.h * k;
+      ctx.save(); ctx.fillStyle = 'rgba(11,11,11,.62)'; ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = '#7FFFD2'; ctx.lineWidth = lw * 3; ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = '#7FFFD2'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `700 ${14 * dpr}px Paperlogy, sans-serif`;
+      ctx.fillText('놓으면 교체', x + w / 2, y + h / 2); ctx.restore();
     }
     $('info').textContent = `${S.W} × ${S.H}px` + S.logos.map((l, i) => l ? ` · 로고${i + 1} ${Math.round(l.iw * l.scale)}×${Math.round(l.ih * l.scale)} @ ${Math.round(l.x)},${Math.round(l.y)}` : '').join('');
     $('selAll').classList.toggle('on', sel.length > 1);
@@ -480,6 +498,25 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
     if (!f) return;
     e.preventDefault();
     const i = !S.logos[0] ? 0 : !S.logos[1] ? 1 : S.sel;
+    setLogo(i, f);
+  });
+
+  /* ---------- 파일 끌어다 놓기: 로고(또는 왼쪽 로고 칸) 위면 그 로고를 교체, 다른 곳이면 빈 칸에 추가 ---------- */
+  const hasFile = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+  const dropOn = (e) => {
+    if (e.target === cv) return hit(toFrame(e));
+    const c = e.target.closest?.('#logos .logo'); return c ? [...$('logos').children].indexOf(c) : -1;
+  };
+  const setOver = (i) => { if (i !== over) { over = i; draw(); } };
+  addEventListener('dragover', (e) => { if (!hasFile(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; setOver(dropOn(e)); });
+  addEventListener('dragleave', (e) => { if (!e.relatedTarget) setOver(-1); });
+  addEventListener('drop', (e) => {
+    if (!hasFile(e)) return;
+    const done = e.defaultPrevented; e.preventDefault(); // 빈 칸 버튼은 자기가 처리함
+    const t = dropOn(e); setOver(-1); if (done) return;
+    const f = [...e.dataTransfer.files].find((x) => x.type.startsWith('image/')); if (!f) return;
+    const i = t >= 0 ? t : !S.logos[0] ? 0 : !S.logos[1] ? 1 : -1;
+    if (i < 0) { $('status').textContent = '바꿀 로고 위에 놓아 주세요'; setTimeout(() => { $('status').textContent = ''; }, 4000); return; }
     setLogo(i, f);
   });
 
