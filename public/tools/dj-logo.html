@@ -104,7 +104,7 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
   <section class="box">
     <h2>로고 <span style="font-weight:500">1~2개</span><span class="sp"></span><button class="ghost" id="selAll" style="font-size:11px;padding:4px 8px">둘 다 선택</button><button class="ghost" id="autoLay" style="font-size:11px;padding:4px 8px">자동 배치</button></h2>
     <div id="logos" style="display:flex;flex-direction:column;gap:10px"></div>
-    <div class="hint">끌어서 이동 · 모서리 핸들로 크기(비율 고정) · 휠로 크기. <b>Shift+클릭</b> 또는 <b>둘 다 선택</b>으로 두 로고를 같이 옮겨요. 방향키 1px · Shift+방향키 10px. 가운데 근처에서는 가운데에 붙어요(Alt 누르면 안 붙음). X·Y는 로고 가운데 좌표.</div>
+    <div class="hint">끌어서 이동 · 모서리 핸들로 크기(비율 고정) · 휠로 크기. <b>Shift+클릭</b> 또는 <b>둘 다 선택</b>으로 두 로고를 같이 옮겨요. <b>Delete</b>로 삭제 · 방향키 1px · Shift+방향키 10px. 가운데 근처에서는 가운데에 붙어요(Alt 누르면 안 붙음). X·Y는 로고 가운데 좌표.</div>
   </section>
 
   <section class="box">
@@ -440,11 +440,19 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
     if (e.key === 'Escape' && picking >= 0) { stopPick(); return; }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); selAll(); return; }
     const ids = selected(); if (!ids.length) return;
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); if (!drag) removeLogos(ids); return; }
     const d = e.shiftKey ? 10 : 1;
     const m = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[e.key];
     if (!m) return;
     e.preventDefault(); for (const i of ids) { S.logos[i].x += m[0]; S.logos[i].y += m[1]; } saveLogos(); draw();
   });
+  function removeLogos(ids) {
+    if (picking >= 0) stopPick();
+    for (const i of ids) { S.logos[i] = null; S.group.delete(i); }
+    const o = S.logos[0] ? 0 : S.logos[1] ? 1 : -1;
+    S.sel = Math.max(0, o); if (o >= 0) S.group = new Set([o]);
+    saveLogos(); renderPanel(); draw();
+  }
   function selAll() {
     const on = [0, 1].filter((i) => S.logos[i]);
     if (on.length < 2) return;
@@ -581,7 +589,7 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
         if (a === 'cx') l.x = Math.round(S.W / 2);
         if (a === 'cy') l.y = Math.round(S.H / 2);
         if (a === 'swap') { pickFile(i); return; }
-        if (a === 'del') { S.logos[i] = null; S.group.delete(i); const o = 1 - i; S.sel = S.logos[o] ? o : 0; if (S.logos[o]) S.group = new Set([o]); saveLogos(); renderPanel(); draw(); return; }
+        if (a === 'del') { removeLogos([i]); return; }
         if (a === 'pick') { if (picking === i) stopPick(); else startPick(i); return; }
         if (a === 'kw') { setKey(l, { r: 255, g: 255, b: 255 }); return; }
         if (a === 'kb') { setKey(l, { r: 0, g: 0, b: 0 }); return; }
