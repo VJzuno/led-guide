@@ -643,7 +643,7 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
     const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
     if (!blob) { $('status').textContent = 'PNG 변환 실패'; return; }
     const base = (S.fname.trim() || 'DJ_LOGO').replace(/[\\/:*?"<>|]+/g, '_');
-    const name = `${base}_${S.W}x${S.H}.png`;
+    const name = `${base}.png`;
     const r = window.zunoSave ? await window.zunoSave(blob, name) : 'downloaded';
     $('status').textContent = r === 'cancelled' ? '저장을 취소했어요' : `${name} 저장 완료`;
     setTimeout(() => { $('status').textContent = ''; }, 4000);
