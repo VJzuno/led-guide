@@ -26,6 +26,7 @@ button:hover { border-color: #5a5a5a; }
 button.primary { background: var(--mint); border-color: var(--mint); color: #0B0B0B; font-weight: 700; }
 button.on { background: var(--mint); border-color: var(--mint); color: #0B0B0B; font-weight: 700; }
 button.ghost { background: transparent; }
+button.ghost.on { background: var(--mint); border-color: var(--mint); color: #0B0B0B; }
 button:disabled { opacity: .4; cursor: default; }
 input[type=number], input[type=text] { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 4px; color: #fff; padding: 7px 8px; font: inherit; }
 input:focus { outline: none; border-color: var(--mint); }
@@ -38,7 +39,7 @@ input:focus { outline: none; border-color: var(--mint); }
 .preset button { border: 0; border-radius: 0; background: transparent; padding: 6px 9px; }
 .preset button.x { padding: 6px 7px; color: var(--dim); border-left: 1px solid var(--line); }
 .preset.on { background: var(--mint); border-color: var(--mint); }
-.preset.on button { color: #0B0B0B; font-weight: 700; }
+.preset.on button, .preset.on button:hover { background: var(--mint) !important; color: #0B0B0B !important; font-weight: 700; }
 .preset.on button.x { color: #0B0B0B; border-left-color: rgba(0,0,0,.2); }
 .preset small { opacity: .7; margin-left: 4px; font-size: 11px; }
 .logo { border: 1px solid var(--line); border-radius: 6px; padding: 10px; background: #262626; }
@@ -107,6 +108,12 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
   </section>
 
   <section class="box">
+    <h2>메인 전광 가이드<span class="sp"></span><button class="ghost" id="guideOn" style="font-size:11px;padding:4px 10px">켜짐</button></h2>
+    <div class="hint" id="guideHint" style="margin-top:0"></div>
+    <button id="guideFit" style="width:100%;margin-top:8px;font-size:12px" hidden>메인 전광 1472×512 로 바꾸기</button>
+  </section>
+
+  <section class="box">
     <h2>배경</h2>
     <div class="seg" id="bgSeg">
       <button data-bg="transparent">투명</button>
@@ -130,7 +137,7 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
 (() => {
   const $ = (id) => document.getElementById(id);
   const KEY = 'djLogo.v1';
-  const DEFAULT_PRESETS = [{ name: 'DJ 프레임', W: 1700, H: 350 }];
+  const DEFAULT_PRESETS = [{ name: 'DJ 프레임', W: 1700, H: 350 }, { name: '메인 전광', W: 1472, H: 512 }];
   const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
   const saved = load() || {};
@@ -139,6 +146,7 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
     bg: saved.bg || 'transparent',
     presets: Array.isArray(saved.presets) && saved.presets.length ? saved.presets : DEFAULT_PRESETS.slice(),
     fname: saved.fname || '',
+    guide: saved.guide ?? true, // 메인 전광 가이드 (미리보기에만, PNG 에는 안 들어감)
     /* 로고: { src, orig(원본 Image), od(원본 ImageData), ow, oh, key, img(그릴 이미지), cx, cy(원본 안 잘라낸 위치), iw, ih, scale, x, y }
        x·y = 로고(보이는 부분) 가운데 (프레임 px) */
     logos: [null, null],
@@ -146,7 +154,7 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
     group: new Set(), // 같이 선택된 로고들
   };
   const persist = () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ W: S.W, H: S.H, bg: S.bg, presets: S.presets, fname: S.fname })); } catch {}
+    try { localStorage.setItem(KEY, JSON.stringify({ W: S.W, H: S.H, bg: S.bg, presets: S.presets, fname: S.fname, guide: S.guide })); } catch {}
   };
   const selected = () => [...S.group].filter((i) => S.logos[i]);
   const selectOnly = (i) => { S.sel = i; S.group = new Set([i]); };
@@ -228,11 +236,51 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
     if (other) autoLayout(); else fitOne(i, 1);
     saveLogos(); renderPanel(); draw();
   }
+  /* ---------- 메인 전광 가이드 ----------
+     CLUB ACE 메인(1472×512)에서 실제로 쓰는 자리. 송출 화면 캡처에서 잰 값 [x, y, w, h] (px, 오차 ±2) */
+  const MAIN = { W: 1472, H: 512, logo: [135, 111, 1202, 368], insta: [36, 395, 402, 117], pill: [140, 429, 203, 47], ace: [630, 50, 216, 47] };
+  const isMain = () => Math.abs(S.W / S.H / (MAIN.W / MAIN.H) - 1) < 0.03; // 프레임이 메인과 같은 비율일 때만 자리가 맞음
+  const guideOn = () => S.guide && isMain();
+  const gBox = (r) => { const kx = S.W / MAIN.W, ky = S.H / MAIN.H; return { x: r[0] * kx, y: r[1] * ky, w: r[2] * kx, h: r[3] * ky }; };
+  /* 로고가 들어갈 크기: 가이드를 켜면 로고 자리 안, 가운데는 실제처럼 메인 전광 가운데 */
+  function fitArea() {
+    if (!guideOn()) return { x: 0, w: S.W, h: S.H };
+    const a = gBox(MAIN.logo); return { x: a.x, w: a.w, h: 2 * (S.H / 2 - a.y) };
+  }
   function fitOne(i, cols, col = 0) {
     const l = S.logos[i]; if (!l) return;
-    const cw = S.W / cols;
-    l.scale = Math.min((S.H * 0.8) / l.ih, (cw * 0.9) / l.iw);
-    l.x = cw * col + cw / 2; l.y = S.H / 2;
+    const a = fitArea(), cw = a.w / cols;
+    l.scale = Math.min((a.h * 0.8) / l.ih, (cw * 0.9) / l.iw);
+    l.x = Math.round(a.x + cw * col + cw / 2); l.y = S.H / 2;
+  }
+  function drawGuide(k, dpr) {
+    const line = (r, col, label, inside) => {
+      const b = gBox(r), x = b.x * k, y = b.y * k, w = b.w * k, h = b.h * k, lw = Math.max(1, dpr) * 1.5;
+      ctx.lineWidth = lw * 2.2; ctx.setLineDash([]); ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.strokeRect(x, y, w, h);
+      ctx.lineWidth = lw; ctx.setLineDash([7 * dpr, 5 * dpr]); ctx.strokeStyle = col; ctx.strokeRect(x, y, w, h);
+      const small = cv.width / dpr < 620, t = small ? label : `${label} ${Math.round(b.w)}×${Math.round(b.h)} · X ${Math.round(b.x)}~${Math.round(b.x + b.w)} · Y ${Math.round(b.y)}~${Math.round(b.y + b.h)}`;
+      ctx.font = `600 ${(small ? 9 : 11) * dpr}px Paperlogy, sans-serif`; ctx.textBaseline = 'middle'; ctx.setLineDash([]);
+      const th = (small ? 13 : 17) * dpr, tw = ctx.measureText(t).width + 8 * dpr, ty = inside ? y : y - th;
+      ctx.fillStyle = col; ctx.fillRect(x, ty, tw, th); ctx.fillStyle = '#0B0B0B'; ctx.fillText(t, x + 4 * dpr, ty + th / 2);
+    };
+    ctx.save();
+    line(MAIN.logo, '#7FFFD2', '로고', true);
+    line(MAIN.insta, '#FFB86B', '인스타', false);
+    const p = gBox(MAIN.pill), a = gBox(MAIN.ace); // 인스타 배지 · CLUB ACE 글씨가 실제로 보이는 자리
+    ctx.lineWidth = Math.max(1, dpr) * 1.2; ctx.strokeStyle = '#FFB86B';
+    ctx.beginPath(); ctx.roundRect(p.x * k, p.y * k, p.w * k, p.h * k, p.h * k / 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc((p.x + p.h / 2) * k, (p.y + p.h / 2) * k, p.h * k / 2, 0, 7); ctx.stroke();
+    ctx.fillStyle = 'rgba(140,140,140,.9)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `700 ${a.h * k * 0.5}px Paperlogy, sans-serif`; ctx.fillText('CLUB ACE', (a.x + a.w / 2) * k, (a.y + a.h * 0.3) * k);
+    ctx.font = `600 ${a.h * k * 0.3}px Paperlogy, sans-serif`; ctx.fillText('SEOUL', (a.x + a.w / 2) * k, (a.y + a.h * 0.82) * k);
+    ctx.restore();
+  }
+  function renderGuide() {
+    $('guideOn').textContent = S.guide ? '켜짐' : '꺼짐'; $('guideOn').classList.toggle('on', S.guide);
+    $('guideHint').textContent = !S.guide ? '켜면 메인 전광에서 로고와 하단 인스타가 들어가는 자리를 보여줘요.'
+      : isMain() ? '민트 = 로고 자리 · 주황 = 하단 인스타 자리. 미리보기에만 보이고 PNG에는 안 들어가요.'
+      : `지금 프레임(${S.W}×${S.H})은 메인 전광과 비율이 달라서 자리를 못 보여줘요.`;
+    $('guideFit').hidden = !S.guide || isMain();
   }
   function autoLayout() {
     const on = [0, 1].filter((i) => S.logos[i]);
@@ -266,6 +314,7 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
     for (const l of S.logos) if (l) { const b = box(l); ctx.drawImage(l.img, b.x, b.y, b.w, b.h); }
     ctx.restore();
     const dpr = cv.width / cv.getBoundingClientRect().width || 1;
+    if (guideOn()) drawGuide(k, dpr);
     const lw = Math.max(1, dpr);
     const sel = selected();
     S.logos.forEach((l, i) => {
@@ -455,7 +504,7 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
     S.W = W; S.H = H;
     $('W').value = W; $('H').value = H;
     if (relayout) autoLayout();
-    persist(); saveLogos(); renderPresets(); layoutStage(); draw();
+    persist(); saveLogos(); renderPresets(); renderGuide(); layoutStage(); draw();
   }
   $('W').addEventListener('change', () => setSize(+$('W').value, S.H, false));
   $('H').addEventListener('change', () => setSize(S.W, +$('H').value, false));
@@ -528,7 +577,7 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
       }
       card.addEventListener('click', (e) => {
         const a = e.target.closest('button')?.dataset.a; if (!a) return;
-        if (a === 'fitH') { l.scale = (S.H * 0.8) / l.ih; }
+        if (a === 'fitH') { l.scale = (fitArea().h * 0.8) / l.ih; }
         if (a === 'cx') l.x = Math.round(S.W / 2);
         if (a === 'cy') l.y = Math.round(S.H / 2);
         if (a === 'swap') { pickFile(i); return; }
@@ -569,6 +618,9 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
   });
   const renderBg = () => $('bgSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.bg === S.bg));
 
+  $('guideOn').onclick = () => { S.guide = !S.guide; persist(); renderGuide(); draw(); };
+  $('guideFit').onclick = () => setSize(MAIN.W, MAIN.H, true);
+
   $('fname').value = S.fname;
   $('fname').addEventListener('input', () => { S.fname = $('fname').value; persist(); });
 
@@ -593,7 +645,7 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
   new ResizeObserver(() => { layoutStage(); draw(); }).observe($('stageWrap'));
   $('W').value = S.W; $('H').value = S.H;
   S.group = new Set([0]);
-  renderPresets(); renderBg(); renderPanel(); layoutStage(); draw();
+  renderPresets(); renderBg(); renderGuide(); renderPanel(); layoutStage(); draw();
   idbGet('logos').then(async (arr) => {
     if (!Array.isArray(arr)) return;
     for (let i = 0; i < 2; i++) {
