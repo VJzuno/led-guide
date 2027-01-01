@@ -237,20 +237,20 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
     saveLogos(); renderPanel(); draw();
   }
   /* ---------- 메인 전광 가이드 ----------
-     CLUB ACE 메인(1472×512)에서 실제로 쓰는 자리. 송출 화면 캡처에서 잰 값 [x, y, w, h] (px, 오차 ±2). 로고 칸은 실제 자리(1202×290)가 커 보여서 85% 로 줄인 것, 위아래 간격 133px 씩.
+     CLUB ACE 메인(1472×512)에서 실제로 쓰는 자리. 송출 화면 캡처에서 잰 값 [x, y, w, h] (px, 오차 ±2). 로고 칸은 솔로는 짧게(800), 로고 2개면 양옆으로 넓게(1202). 높이 200, 위아래 간격 156px 씩.
      인스타는 Resolume 값: 인스타 센터 X 1137.5 · 400×117.1311, 메인 센터 X 1586 · 1472×512 → 왼쪽 = 1137.5-200-(1586-736) = 87.5, 메인 바닥에 붙음 */
-  const MAIN = { W: 1472, H: 512, logo: [225, 133, 1022, 246], insta: [87.5, 394.8689, 400, 117.1311], pill: [186, 430, 203, 47], ace: [630, 50, 216, 47] };
+  const MAIN = { W: 1472, H: 512, solo: [336, 156, 800, 200], duo: [135, 156, 1202, 200], insta: [87.5, 394.8689, 400, 117.1311], pill: [186, 430, 203, 47], ace: [630, 50, 216, 47] };
   const isMain = () => Math.abs(S.W / S.H / (MAIN.W / MAIN.H) - 1) < 0.03; // 프레임이 메인과 같은 비율일 때만 자리가 맞음
   const guideOn = () => S.guide && isMain();
   const gBox = (r) => { const kx = S.W / MAIN.W, ky = S.H / MAIN.H; return { x: r[0] * kx, y: r[1] * ky, w: r[2] * kx, h: r[3] * ky }; };
   /* 로고가 들어갈 크기: 가이드를 켜면 로고 자리 안, 가운데는 실제처럼 메인 전광 가운데 */
-  function fitArea() {
+  function fitArea(cols) {
     if (!guideOn()) return { x: 0, w: S.W, h: S.H };
-    const a = gBox(MAIN.logo); return { x: a.x, w: a.w, h: 2 * (S.H / 2 - a.y) };
+    const a = gBox(cols > 1 ? MAIN.duo : MAIN.solo); return { x: a.x, w: a.w, h: 2 * (S.H / 2 - a.y) };
   }
   function fitOne(i, cols, col = 0) {
     const l = S.logos[i]; if (!l) return;
-    const a = fitArea(), cw = a.w / cols;
+    const a = fitArea(cols), cw = a.w / cols;
     l.scale = Math.min((a.h * 0.8) / l.ih, (cw * 0.9) / l.iw);
     l.x = Math.round(a.x + cw * col + cw / 2); l.y = S.H / 2;
   }
@@ -265,7 +265,7 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
       ctx.fillStyle = col; ctx.fillRect(x, ty, tw, th); ctx.fillStyle = '#0B0B0B'; ctx.fillText(t, x + 4 * dpr, ty + th / 2);
     };
     ctx.save();
-    line(MAIN.logo, '#7FFFD2', '로고', true);
+    const duo = !!(S.logos[0] && S.logos[1]); line(duo ? MAIN.duo : MAIN.solo, '#7FFFD2', duo ? '듀오 로고' : '솔로 로고', true);
     line(MAIN.insta, '#FFB86B', '인스타', false);
     const p = gBox(MAIN.pill), a = gBox(MAIN.ace); // 인스타 배지 · CLUB ACE 글씨가 실제로 보이는 자리
     ctx.lineWidth = Math.max(1, dpr) * 1.2; ctx.strokeStyle = '#FFB86B';
@@ -279,7 +279,7 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
   function renderGuide() {
     $('guideOn').textContent = S.guide ? '켜짐' : '꺼짐'; $('guideOn').classList.toggle('on', S.guide);
     $('guideHint').textContent = !S.guide ? '켜면 메인 전광에서 로고와 하단 인스타가 들어가는 자리를 보여줘요.'
-      : isMain() ? '민트 = 로고 자리 · 주황 = 하단 인스타 자리. 미리보기에만 보이고 PNG에는 안 들어가요.'
+      : isMain() ? '민트 = 로고 자리 (로고 2개면 양옆으로 넓어져요) · 주황 = 하단 인스타 자리. 미리보기에만 보이고 PNG에는 안 들어가요.'
       : `지금 프레임(${S.W}×${S.H})은 메인 전광과 비율이 달라서 자리를 못 보여줘요.`;
     $('guideFit').hidden = !S.guide || isMain();
   }

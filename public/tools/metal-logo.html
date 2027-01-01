@@ -216,7 +216,7 @@ main{display:flex;flex-direction:column;min-width:0;padding:22px 26px;gap:14px}
       <button data-v="on" aria-pressed="true">ACE 가이드 켜기</button>
       <button data-v="off">끄기</button>
     </div>
-    <p class="note">화면 전체 = 메인 전광 1472×512. 민트 = 로고 자리, 주황 = 하단 인스타 자리 (DJ LOGO와 같아요). 가이드는 저장 파일에 안 들어가요.</p>
+    <p class="note">화면 전체 = 메인 전광 1472×512. 민트 = 로고 자리, 주황 = 하단 인스타 자리 (DJ LOGO 솔로와 같아요). 가이드는 저장 파일에 안 들어가요.</p>
     <button class="btn" id="expHap">HAP 알파 · 윈도우/맥</button>
     <button class="btn" id="expPng">PNG 시퀀스 (ZIP)</button>
     <button class="btn" id="expHevc">HEVC 알파 · 맥/아이폰</button>
@@ -235,16 +235,16 @@ main{display:flex;flex-direction:column;min-width:0;padding:22px 26px;gap:14px}
     <svg class="ace-guide" id="aceGuide" viewBox="0 0 1472 512" aria-hidden="true">
       <text class="ace-t" x="738" y="64" style="font-size:24px">CLUB ACE</text>
       <text class="ace-t" x="738" y="88" style="font-size:14px">SEOUL</text>
-      <rect class="ln dash" x="225" y="133" width="1022" height="246"/>
+      <rect class="ln dash" x="336" y="156" width="800" height="200"/>
       <rect class="ln dash ig" x="87.5" y="394.87" width="400" height="116.5"/>
       <rect class="ln ig" x="186" y="430" width="203" height="47" rx="23.5"/>
       <circle class="ln ig" cx="209.5" cy="453.5" r="23.5"/>
       <g class="full">
-        <rect class="tm" x="225" y="133" width="340" height="26"/><text x="233" y="146">로고 1022×246 · X 225~1247 · Y 133~379</text>
+        <rect class="tm" x="336" y="156" width="330" height="26"/><text x="344" y="169">로고 800×200 · X 336~1136 · Y 156~356</text>
         <rect class="to" x="87.5" y="369" width="384" height="26"/><text x="95.5" y="382">인스타 400×117.1 · X 87.5~487.5 · Y 394.9~512</text>
       </g>
       <g class="short">
-        <rect class="tm" x="225" y="133" width="84" height="46"/><text x="235" y="156">로고</text>
+        <rect class="tm" x="336" y="156" width="84" height="46"/><text x="346" y="179">로고</text>
         <rect class="to" x="87.5" y="349" width="116" height="46"/><text x="97.5" y="372">인스타</text>
       </g>
     </svg>
@@ -576,7 +576,7 @@ function buildLogo(){
 function fitLogo(){
   if (!mesh) return;
   const bb = mesh.geometry.boundingBox, sz = new THREE.Vector3(); bb.getSize(sz);
-  const f = Math.min(9.8/sz.x, 4.2/sz.y) * +$('size').value;
+  const f = Math.min(9.8/sz.x, 3.4/sz.y) * +$('size').value;
   mesh.scale.setScalar(f);
 }
 
