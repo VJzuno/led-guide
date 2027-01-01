@@ -1,5 +1,5 @@
 import { DEFAULT_TYPO, DEFAULT_MOTION, type Led, type Face, type GuideOptions, type MotionCfg } from './types';
-import { meters, totalCabinets, fmtCab, faceCab, faceNoLogo, type Layout, type FaceRect, type GapRect } from './layout';
+import { meters, totalCabinets, fmtCab, midOf, inMidX, faceCab, faceNoLogo, type Layout, type FaceRect, type GapRect } from './layout';
 import { logoCenter, drawMetal, metalStud } from './metal';
 import { drawMagic } from './mist';
 import { armorPlates } from './armor';
@@ -490,11 +490,10 @@ function drawCenter(ctx: CanvasRenderingContext2D, l: Led, lay: Layout, g: FaceG
   // 아래: 좌표·크기·실사이즈·캐비닛 (헤더 바에 가리지 않게)
   const mt = meters(l, f);
   const lines: [string, boolean][] = [
-    [`X ${f.x}  Y ${f.y}  ·  ${f.w}×${f.h} PX`, false],
+    [`X ${midOf(f).x}  Y ${midOf(f).y}  ·  ${f.w}×${f.h} PX`, false],
     [`${fmt(mt.w)} × ${fmt(mt.h)} M  ·  ${fmtCab(f.cols)}×${fmtCab(f.rows)} = ${fmtCab(f.cols * f.rows)} CAB`, false],
   ];
-  if (lay.kind === 'OUT') lines.push([`IN X ${f.inX} → OUT ${f.x},${f.y}`, true]);
-  if (opt.aeCoords) lines.push([`AE ${f.x + f.w / 2}, ${f.y + f.h / 2}`, true]);
+  if (lay.kind === 'OUT') lines.push([`IN X ${inMidX(f)} → OUT ${midOf(f).x},${midOf(f).y}`, true]);
   const bottom = f.y + f.h;
   const space = bottom - (cy + r);
   let ls = clamp(Math.min(space / (lines.length * 1.7 + 1.2), f.w * 0.03), 6, 48) * ty.infoSize;

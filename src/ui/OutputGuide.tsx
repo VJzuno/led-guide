@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { useStore, getLed, getProject, updateLed } from '../store';
-import { outputLayout, coordsText, fullFit } from '../layout';
+import { outputLayout, midOf, inMidX, coordsText, fullFit } from '../layout';
 import { copyText } from '../export';
 import type { Led, OutputPreset, Flow, Align } from '../types';
 import { TopBar, DblNum, FaceGeo, Seg, Section, OptionToggles, TypoControls, GuidePreview, ExportButtons, LogoPicker, go } from './common';
@@ -98,16 +98,15 @@ export function OutputGuide({ id }: { id: string }) {
         <TypoControls typo={l.typo} onChange={(t) => up((x) => { x.typo = t; })} />
       </Section>
 
-      <Section title="좌표" sub="인풋 → 아웃풋">
+      <Section title="좌표" sub="인풋 → 아웃풋 · 센터 기준">
         <div class="table-wrap">
           <table class="coords">
-            <thead><tr><th>면</th><th class="r">IN X</th><th></th><th class="r">OUT X,Y</th><th class="r">W×H</th><th class="r">AE</th></tr></thead>
+            <thead><tr><th>면</th><th class="r">IN X</th><th></th><th class="r">OUT X,Y</th><th class="r">W×H</th></tr></thead>
             <tbody>
               {lay.faces.map((f) => (
                 <tr key={f.face.id} style={f.overflow ? 'color:var(--danger)' : ''}>
-                  <td>{f.face.name}</td><td class="r">{f.inX}</td><td class="muted">→</td>
-                  <td class="r">{f.x},{f.y}</td><td class="r">{f.w}×{f.h}</td>
-                  <td class="r" style="color:var(--accent)">{f.x + f.w / 2},{f.y + f.h / 2}</td>
+                  <td>{f.face.name}</td><td class="r">{inMidX(f)}</td><td class="muted">→</td>
+                  <td class="r">{midOf(f).x},{midOf(f).y}</td><td class="r">{f.w}×{f.h}</td>
                 </tr>
               ))}
             </tbody>

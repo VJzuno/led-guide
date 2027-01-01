@@ -4,7 +4,7 @@ import { DEFAULT_TYPO, DEFAULT_MOTION, type Led, type Face, type GuideKind, type
 import { renderToCanvas, layersFor, layoutFor, exportPng, exportGapMask, exportVideo, hasBlackArea } from '../export';
 import { useStore, toast, updateLed } from '../store';
 import { drawFrame, buildTimeline, buildDuration, motionOf, MOTION, DEFAULT_LOGO_URL, type Layers } from '../render';
-import { snapPos, faceNoLogo } from '../layout';
+import { snapPos, midOf, faceNoLogo } from '../layout';
 import { evalExpr, isExpr } from '../calc';
 import type { VideoVariant } from '../video';
 import { MapOverlay } from './ImportMap';
@@ -256,8 +256,8 @@ export function FaceGeo({ led, kind, id }: { led: Led; kind: GuideKind; id: stri
       <div><i>H</i><DblNum value={kind === 'IN' ? f.face.h : f.h} min={1} aria={`${f.face.name} H`} onChange={(v) => setSize({ h: v })} /></div>
       </div>
       <div class="geo-g">
-      <div><i>X</i><DblNum value={f.x} min={-99999} aria={`${f.face.name} X`} onChange={(v) => setPos({ x: v })} /></div>
-      <div><i>Y</i><DblNum value={f.y} min={-99999} aria={`${f.face.name} Y`} onChange={(v) => setPos({ y: v })} /></div>
+      <div><i>X</i><DblNum value={midOf(f).x} int={false} min={-99999} aria={`${f.face.name} X`} onChange={(v) => setPos({ x: Math.round(v - f.w / 2) })} /></div>
+      <div><i>Y</i><DblNum value={midOf(f).y} int={false} min={-99999} aria={`${f.face.name} Y`} onChange={(v) => setPos({ y: Math.round(v - f.h / 2) })} /></div>
       </div>
     </div>
   );
@@ -284,7 +284,7 @@ export function Toggle({ on, label, onClick }: { on: boolean; label: string; onC
 const OPTION_LABELS: [keyof GuideOptions, string][] = [
   ['fitCircle', '핏 원 (PNG)'], ['rings', '링 모션 (영상)'], ['faceLabels', '면 라벨'],
   ['panelNumbers', '판넬 번호'], ['crosshair', '십자선'], ['diagonals', '대각선'],
-  ['headerBars', '좌하단 헤더'], ['infoTag', '우하단 해상도'], ['aeCoords', 'AE 좌표'],
+  ['headerBars', '좌하단 헤더'], ['infoTag', '우하단 해상도'],
 ];
 export function OptionToggles({ opt, onChange }: { opt: GuideOptions; onChange: (o: GuideOptions) => void }) {
   return (
@@ -617,7 +617,7 @@ export function GuidePreview({ led, kind, motion = true, picked, onPick: setPick
             onClick={() => { if (!canGrab) setPicked(multi ? (sel.includes(f.face.id) ? sel.filter((k) => k !== f.face.id) : [...sel, f.face.id]) : sel.length === 1 && sel[0] === f.face.id ? [] : [f.face.id]); }}
             onPointerDown={(e) => onFaceDown(e as any, f.face.id)} onPointerMove={(e) => onPickMove(e as any)}
             onPointerUp={onPickUp} onPointerCancel={onPickUp}>
-            <span>{f.face.name} · X {f.x} Y {f.y} · {f.w}×{f.h}</span>
+            <span>{f.face.name} · X {midOf(f).x} Y {midOf(f).y} · {f.w}×{f.h}</span>
             {kind === 'OUT' && (edit || (canGrab && sel.length === 1 && sel[0] === f.face.id)) && (['r', 'b', 'br'] as const).map((h) => (
               <i key={h} class={'face-h ' + h} onPointerDown={(e) => onHandleDown(e as any, f.face.id, h)}
                 onPointerMove={(e) => onFaceMove(e as any)} onPointerUp={onFaceUp} onPointerCancel={onFaceUp} />
@@ -632,7 +632,7 @@ export function GuidePreview({ led, kind, motion = true, picked, onPick: setPick
           <div class={'face-box group' + (active === '__all' ? ' on' : '')}
             style={{ left: (b.x / lay.W) * 100 + '%', top: (b.y / lay.H) * 100 + '%', width: (b.w / lay.W) * 100 + '%', height: (b.h / lay.H) * 100 + '%' }}
             onPointerDown={(e) => onGroupDown(e as any)} onPointerMove={(e) => onGroupMove(e as any)} onPointerUp={onGroupUp} onPointerCancel={onGroupUp}>
-            <span>전체 {lay.faces.length}면 · {Math.round(b.x)},{Math.round(b.y)} · {Math.round(b.w)}×{Math.round(b.h)}</span>
+            <span>전체 {lay.faces.length}면 · X {midOf(b).x} Y {midOf(b).y} · {Math.round(b.w)}×{Math.round(b.h)}</span>
             {(['r', 'b', 'br'] as const).map((h) => (
               <i key={h} class={'face-h ' + h} onPointerDown={(e) => onGroupDown(e as any, h)}
                 onPointerMove={(e) => onGroupMove(e as any)} onPointerUp={onGroupUp} onPointerCancel={onGroupUp} />
@@ -664,15 +664,15 @@ export function GuidePreview({ led, kind, motion = true, picked, onPick: setPick
         <div class="pick-info">
           <div class="pick-t">{one ? selFaces[0].face.name : `${sel.length}개 선택`}<span class="muted"> · {b.w}×{b.h}</span></div>
           <div class="pick-g">
-            <div><i>X (왼쪽)</i><DblNum value={b.x} min={-99999} aria="선택 X" onChange={(v) => shift(v - b.x, 0)} /></div>
-            <div><i>Y (위)</i><DblNum value={b.y} min={-99999} aria="선택 Y" onChange={(v) => shift(0, v - b.y)} /></div>
+            <div><i>X (센터)</i><DblNum value={midOf(b).x} int={false} min={-99999} aria="선택 X" onChange={(v) => shift(Math.round(v - b.w / 2) - b.x, 0)} /></div>
+            <div><i>Y (센터)</i><DblNum value={midOf(b).y} int={false} min={-99999} aria="선택 Y" onChange={(v) => shift(0, Math.round(v - b.h / 2) - b.y)} /></div>
             <div><i>가로</i><b class="num">{b.w}</b></div>
             <div><i>세로</i><b class="num">{b.h}</b></div>
             <div><i>오른쪽 여백</i><b class="num">{lay.W - b.x - b.w}</b></div>
             <div><i>아래 여백</i><b class="num">{lay.H - b.y - b.h}</b></div>
           </div>
           {!one && <div class="pick-l">{selFaces.map((f) => (
-            <button key={f.face.id} onClick={() => setPicked([f.face.id])}><span>{f.face.name}</span><b class="num">X {f.x}</b><b class="num">Y {f.y}</b><b class="num">{f.w}×{f.h}</b></button>
+            <button key={f.face.id} onClick={() => setPicked([f.face.id])}><span>{f.face.name}</span><b class="num">X {midOf(f).x}</b><b class="num">Y {midOf(f).y}</b><b class="num">{f.w}×{f.h}</b></button>
           ))}</div>}
           <div class="small muted">{mouse ? '방향키 1px · Shift+방향키 10px · Shift+클릭 더하기/빼기 · Ctrl+Z 되돌리기' : edit ? '선택한 면을 끌면 같이 움직여요' : '끌어서 옮기려면 위치 편집을 켜세요'}</div>
         </div>); })()}

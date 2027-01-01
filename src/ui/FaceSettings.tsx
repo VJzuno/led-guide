@@ -9,7 +9,7 @@ import { FaceGeo, DblNum, Slider, Toggle } from './common';
 /** 고른 LED만 따로 세팅 (여러 개 고르면 한꺼번에). 따로 정하지 않은 값은 전체 설정을 따라감. 인풋·아웃풋 공통 */
 const SHOW: [keyof FaceOptions, string][] = [
   ['faceLabels', '이름 · 정보'], ['fitCircle', '핏 원 (PNG)'], ['rings', '링 모션 (영상)'], ['panelNumbers', '판넬 번호'],
-  ['crosshair', '십자선'], ['diagonals', '대각선'], ['aeCoords', 'AE 좌표'],
+  ['crosshair', '십자선'], ['diagonals', '대각선'],
 ];
 const pct = (v: number) => Math.round(v * 100) + '%';
 const em = (v: number) => (v >= 0 ? '+' : '') + v.toFixed(2);

@@ -174,12 +174,17 @@ export function fileName(l: Led, kind: 'IN' | 'OUT', W: number, H: number) {
   return `${safeName(l.number || '00')}_${safeName(l.name)}_${kind === 'IN' ? 'INPUT' : 'OUTPUT'}_${W}x${H}.png`;
 }
 
+/** 화면에 보여주는 X·Y = 면의 중심 (캔버스 왼쪽 위에서부터, Resolume 슬라이스와 같은 기준). 저장·그리기는 왼쪽 위 기준 그대로 */
+export const midOf = (r: { x: number; y: number; w: number; h: number }) => ({ x: Math.round((r.x + r.w / 2) * 10) / 10, y: Math.round((r.y + r.h / 2) * 10) / 10 });
+/** 인풋 가이드에서의 중심 X */
+export const inMidX = (f: { inX: number; w: number; src?: { x: number; y: number; w: number; h: number } }) => (f.src ? midOf(f.src).x : Math.round((f.inX + f.w / 2) * 10) / 10);
+
 /** 좌표 복사용 텍스트 */
 export function coordsText(l: Led, lay: Layout) {
   const head = `${l.number} ${l.name} — ${lay.kind === 'IN' ? 'INPUT' : 'OUTPUT'} ${lay.W}x${lay.H}`;
   const rows = lay.faces.map((f) => {
-    const base = `${f.face.name.padEnd(12)} X ${String(f.x).padStart(5)}  Y ${String(f.y).padStart(5)}  W ${String(f.w).padStart(5)}  H ${String(f.h).padStart(5)}  AE ${f.x + f.w / 2},${f.y + f.h / 2}`;
-    return lay.kind === 'OUT' ? `${base}  (IN X ${f.inX} → OUT ${f.x},${f.y})` : base;
+    const base = `${f.face.name.padEnd(12)} X ${String(midOf(f).x).padStart(6)}  Y ${String(midOf(f).y).padStart(6)}  W ${String(f.w).padStart(5)}  H ${String(f.h).padStart(5)}  AE ${f.x + f.w / 2},${f.y + f.h / 2}`;
+    return lay.kind === 'OUT' ? `${base}  (IN X ${inMidX(f)} → OUT ${midOf(f).x},${midOf(f).y})` : base;
   });
   return [head, ...rows].join('\n');
 }

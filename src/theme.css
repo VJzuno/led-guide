@@ -1365,7 +1365,7 @@ button.proj-desc:hover { background: rgba(255,255,255,.05); }
 .geo-first .geo-row .dbl-on.fname { justify-self: stretch; }
 .geo-first .geo-row .cab { text-align: left; font-size: 10px; }
 .geo-first .geo { width: max-content; max-width: none; gap: 1px; align-content: center; }
-.geo-first .geo-g { display: grid; grid-template-columns: 58px 50px; gap: 6px; }
+.geo-first .geo-g { display: grid; grid-template-columns: 62px 68px; gap: 6px; }
 .geo-first .geo-g > div { display: flex; align-items: center; gap: 6px; font-size: 12.5px; height: 22px; }
 .geo-first .geo-row .fbtn .btn { width: 22px; min-width: 22px; height: 22px; min-height: 22px; font-size: 12px; opacity: .55; }
 .geo-first .geo-row .fbtn .btn:hover:not(:disabled) { opacity: 1; }
@@ -1379,6 +1379,7 @@ button.proj-desc:hover { background: rgba(255,255,255,.05); }
 .geo-first .canvas-row .pair-row { flex: none; font-size: 15px; }
 .geo-first .pick-g { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 13px; }
 .geo-first .pick-g b { font-size: 13px; padding: 1px 0; }
+.geo-first .pick-g .dbl { max-width: none; overflow: visible; }
 
 /* PC: 오른쪽 칸은 내용만큼만, 남는 폭은 미리보기로 */
 @media (min-width: 1240px) {
@@ -1392,7 +1393,7 @@ button.proj-desc:hover { background: rgba(255,255,255,.05); }
 @media (pointer: coarse) {
   .geo-first .dbl { padding: 4px 3px; }
   .geo-first .geo-g > div { height: 28px; font-size: 14px; }
-  .geo-first .geo-g { grid-template-columns: 66px 56px; }
+  .geo-first .geo-g { grid-template-columns: 74px 80px; }
   .geo-first .geo-row .fbtn .btn { width: 28px; min-width: 28px; height: 28px; min-height: 28px; opacity: .8; }
   .geo-first .ed-side .geo-row .chip.fgap { min-height: 26px; height: 26px; }
   .geo-first .dbl-on .input, .geo-first .ed-side .geo .dbl-on .input.num, .geo-first .ed-side .dbl-on .input.num, .geo-first .pick-g .dbl-on .input.num { font-size: 16px; height: 28px; min-height: 28px; }

@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { useStore, getLed, getProject, updateLed, uid, ask } from '../store';
-import { inputLayout, coordsText, totalCabinets, cabCount, fmtCab, meters } from '../layout';
+import { inputLayout, midOf, coordsText, totalCabinets, cabCount, fmtCab, meters } from '../layout';
 import { copyText } from '../export';
 import type { Led } from '../types';
 import {
@@ -123,14 +123,13 @@ export function InputGuide({ id }: { id: string }) {
         <TypoControls typo={l.typo} onChange={(t) => up((x) => { x.typo = t; })} />
       </Section>
 
-      <Section title="좌표" sub="X · Y · W · H · AE">
+      <Section title="좌표" sub="X · Y(센터) · W · H">
         <div class="table-wrap">
           <table class="coords">
-            <thead><tr><th>면</th><th class="r">X</th><th class="r">Y</th><th class="r">W</th><th class="r">H</th><th class="r">AE</th></tr></thead>
+            <thead><tr><th>면</th><th class="r">X</th><th class="r">Y</th><th class="r">W</th><th class="r">H</th></tr></thead>
             <tbody>
               {lay.faces.map((f) => (
-                <tr key={f.face.id} style={f.overflow ? 'color:var(--danger)' : ''}><td>{f.face.name}</td><td class="r">{f.x}</td><td class="r">{f.y}</td><td class="r">{f.w}</td><td class="r">{f.h}</td>
-                  <td class="r" style="color:var(--accent)">{f.x + f.w / 2},{f.y + f.h / 2}</td></tr>
+                <tr key={f.face.id} style={f.overflow ? 'color:var(--danger)' : ''}><td>{f.face.name}</td><td class="r">{midOf(f).x}</td><td class="r">{midOf(f).y}</td><td class="r">{f.w}</td><td class="r">{f.h}</td></tr>
               ))}
             </tbody>
           </table>
