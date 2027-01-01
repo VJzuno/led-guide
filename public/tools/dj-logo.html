@@ -237,9 +237,9 @@ button.pick { background: var(--mint); border-color: var(--mint); color: #0B0B0B
     saveLogos(); renderPanel(); draw();
   }
   /* ---------- 메인 전광 가이드 ----------
-     CLUB ACE 메인(1472×512)에서 실제로 쓰는 자리. 송출 화면 캡처에서 잰 값 [x, y, w, h] (px, 오차 ±2). 로고 칸은 위아래 간격이 같게 111px 씩.
+     CLUB ACE 메인(1472×512)에서 실제로 쓰는 자리. 송출 화면 캡처에서 잰 값 [x, y, w, h] (px, 오차 ±2). 로고 칸은 실제 자리(1202×290)가 커 보여서 85% 로 줄인 것, 위아래 간격 133px 씩.
      인스타는 Resolume 값: 인스타 센터 X 1137.5 · 400×117.1311, 메인 센터 X 1586 · 1472×512 → 왼쪽 = 1137.5-200-(1586-736) = 87.5, 메인 바닥에 붙음 */
-  const MAIN = { W: 1472, H: 512, logo: [135, 111, 1202, 290], insta: [87.5, 394.8689, 400, 117.1311], pill: [186, 430, 203, 47], ace: [630, 50, 216, 47] };
+  const MAIN = { W: 1472, H: 512, logo: [225, 133, 1022, 246], insta: [87.5, 394.8689, 400, 117.1311], pill: [186, 430, 203, 47], ace: [630, 50, 216, 47] };
   const isMain = () => Math.abs(S.W / S.H / (MAIN.W / MAIN.H) - 1) < 0.03; // 프레임이 메인과 같은 비율일 때만 자리가 맞음
   const guideOn = () => S.guide && isMain();
   const gBox = (r) => { const kx = S.W / MAIN.W, ky = S.H / MAIN.H; return { x: r[0] * kx, y: r[1] * ky, w: r[2] * kx, h: r[3] * ky }; };
