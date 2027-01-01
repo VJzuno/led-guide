@@ -41,21 +41,23 @@ input[type=range]{width:100%;accent-color:var(--point)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .note{font-size:11.5px;color:#9a93bd;margin:0}
 main{display:flex;flex-direction:column;min-width:0;padding:22px 26px;gap:14px}
-.monitor{position:relative;width:100%;max-width:calc((100vh - 150px)*16/9);margin:0 auto;aspect-ratio:16/9;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#000}
+.monitor{position:relative;width:100%;max-width:calc((100vh - 150px)*1472/512);margin:0 auto;aspect-ratio:1472/512;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#000}
 .monitor.checker{background:repeating-conic-gradient(#2a2838 0 25%,#1c1a28 0 50%) 0 0/32px 32px}
 .monitor canvas{display:block;width:100%;height:100%}
 .hud{position:absolute;left:12px;top:10px;font:500 11px var(--f-mono);letter-spacing:.1em;color:rgba(217,217,217,.55);pointer-events:none}
 .hud.r{left:auto;right:12px}
-/* ACE MAIN 가이드: 미리보기에만 겹침 (내보내기에는 안 들어감) */
+/* ACE MAIN 가이드: DJ LOGO 와 같은 자리 (미리보기에만 겹침, 내보내기에는 안 들어감) */
 .ace-guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ace-guide[hidden]{display:none}
-.ace-guide .ln{fill:none;stroke:#7FFFD2;stroke-opacity:.55;stroke-width:1;vector-effect:non-scaling-stroke}
-.ace-guide .dash{stroke-dasharray:6 5}
-.ace-guide .mid{stroke-opacity:.25}
-.ace-guide .venue{fill:rgba(255,184,107,.10);stroke:#FFB86B;stroke-opacity:.75}
-.ace-guide text{font:500 22px var(--f-mono);fill:#7FFFD2;fill-opacity:.7}
-.ace-guide text.v{fill:#FFB86B;fill-opacity:.9;text-anchor:middle}
-.timeline{width:100%;max-width:calc((100vh - 150px)*16/9);margin:0 auto;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+.ace-guide .ln{fill:none;stroke:#7FFFD2;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.ace-guide .dash{stroke-dasharray:7 5}
+.ace-guide .ig{stroke:#FFB86B}
+.ace-guide text{font:700 16px 'Paperlogy',sans-serif;fill:#0B0B0B;dominant-baseline:central}
+.ace-guide .ace-t{fill:#8c8c8c;text-anchor:middle}
+.ace-guide .tm{fill:#7FFFD2}.ace-guide .to{fill:#FFB86B}
+.ace-guide .short{display:none}
+@media (max-width:860px){.ace-guide .full{display:none}.ace-guide .short{display:inline}.ace-guide .short text{font-size:34px}}
+.timeline{width:100%;max-width:calc((100vh - 150px)*1472/512);margin:0 auto;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
 .play{width:38px;height:38px;border-radius:50%;border:1px solid var(--slate);background:var(--deep);color:#fff;cursor:pointer;font-size:14px}
 .track{position:relative;height:30px}
 .track .phase{position:absolute;top:0;height:8px;border-radius:3px;font:500 10px/1 var(--f-mono);letter-spacing:.08em}
@@ -96,7 +98,7 @@ main{display:flex;flex-direction:column;min-width:0;padding:22px 26px;gap:14px}
 </head>
 <body>
 <aside>
-  <h1>Metal Logo Loop<small>1920×1080 · 10s · ALPHA</small></h1>
+  <h1>Metal Logo Loop<small>1472×512 · 10s · ALPHA</small></h1>
 
   <div class="grp">
     <h2>로고</h2>
@@ -214,7 +216,7 @@ main{display:flex;flex-direction:column;min-width:0;padding:22px 26px;gap:14px}
       <button data-v="on" aria-pressed="true">ACE 가이드 켜기</button>
       <button data-v="off">끄기</button>
     </div>
-    <p class="note">화면 전체가 MAIN 안에 들어가요. 민트 선은 가운데 668(3D 로고 자리), 주황 박스는 업장 로고 자리. 가이드는 저장 파일에 안 들어가요.</p>
+    <p class="note">화면 전체 = 메인 전광 1472×512. 민트 = 로고 자리, 주황 = 하단 인스타 자리 (DJ LOGO와 같아요). 가이드는 저장 파일에 안 들어가요.</p>
     <button class="btn" id="expHap">HAP 알파 · 윈도우/맥</button>
     <button class="btn" id="expPng">PNG 시퀀스 (ZIP)</button>
     <button class="btn" id="expHevc">HEVC 알파 · 맥/아이폰</button>
@@ -227,15 +229,24 @@ main{display:flex;flex-direction:column;min-width:0;padding:22px 26px;gap:14px}
 
 <main>
   <div class="monitor" id="mon">
-    <canvas id="cv" width="1920" height="1080"></canvas>
-    <div class="hud">PREVIEW 1920×1080</div>
-    <!-- 1920×1080 전체가 MAIN 안에 fit 으로 보임. 가운데 668 = 3D 로고 자리, 업장 로고 위치는 현장 화면 캡처(261228, 클립 46%)에서 잰 값 -->
-    <svg class="ace-guide" id="aceGuide" viewBox="0 0 1920 1080" aria-hidden="true">
-      <path class="ln dash mid" d="M960 0V1080M0 540H1920"/>
-      <path class="ln dash" d="M0 206H1920M0 874H1920"/>
-      <rect class="ln venue" x="712" y="118" width="496" height="128" rx="4"/>
-      <text class="v" x="960" y="190">업장 로고</text>
-      <text x="20" y="862">3D 로고 668</text>
+    <canvas id="cv" width="1472" height="512"></canvas>
+    <div class="hud">PREVIEW 1472×512</div>
+    <!-- 메인 전광 1472×512 기준. 자리 값은 DJ LOGO(dj-logo.html 의 MAIN)와 같게 유지 -->
+    <svg class="ace-guide" id="aceGuide" viewBox="0 0 1472 512" aria-hidden="true">
+      <text class="ace-t" x="738" y="64" style="font-size:24px">CLUB ACE</text>
+      <text class="ace-t" x="738" y="88" style="font-size:14px">SEOUL</text>
+      <rect class="ln dash" x="135" y="111" width="1202" height="290"/>
+      <rect class="ln dash ig" x="36" y="395" width="402" height="116"/>
+      <rect class="ln ig" x="140" y="429" width="203" height="47" rx="23.5"/>
+      <circle class="ln ig" cx="163.5" cy="452.5" r="23.5"/>
+      <g class="full">
+        <rect class="tm" x="135" y="111" width="340" height="26"/><text x="143" y="124">로고 1202×290 · X 135~1337 · Y 111~401</text>
+        <rect class="to" x="36" y="369" width="322" height="26"/><text x="44" y="382">인스타 402×117 · X 36~438 · Y 395~512</text>
+      </g>
+      <g class="short">
+        <rect class="tm" x="135" y="111" width="84" height="46"/><text x="145" y="134">로고</text>
+        <rect class="to" x="36" y="349" width="116" height="46"/><text x="46" y="372">인스타</text>
+      </g>
     </svg>
     <div class="hud r" id="phaseHud">ROTATE</div>
   </div>
@@ -254,7 +265,7 @@ main{display:flex;flex-direction:column;min-width:0;padding:22px 26px;gap:14px}
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const W = 1920, H = 1080, DUR = 10, HALF = 5;
+const W = 1472, H = 512, /* CLUB ACE 메인 전광 크기 (HAP 때문에 4의 배수여야 함) */ DUR = 10, HALF = 5;
 const $ = id => document.getElementById(id);
 const S = { mask:'alpha', mat:'chrome', env:'neutral', dir:1, move:'f', eRot:'inout', eMove:'inout', fps:30, bg:'black' };
 
@@ -751,7 +762,7 @@ const exportAlpha = (label, enc) => async () => {
   const fps = S.fps, N = DUR*fps;
   try{
     setStatus(`${label} 인코딩 시작…`);
-    const out = await enc.encode({ width:1920, height:1080, rate:fps*1000, tick:1000, frames:N,
+    const out = await enc.encode({ width:W, height:H, rate:fps*1000, tick:1000, frames:N,
       draw: i => { renderAt(i/fps); return canvas; },
       onProgress: (p, k) => { setBar(p); setStatus(`${label} 인코딩 ${k}/${N}`); } });
     const r = await save(out, `${baseName}_3D.mov`);
